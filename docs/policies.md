@@ -44,6 +44,7 @@ public class Policy
 | `PostFilters` | `PostFilters` | `postFilters` | Cleanup applied to replacements (see [PostFilters](#postfilters)). |
 | `Analysis` | `Analysis` | `analysis` | Analysis options. |
 | `Review` | `Review` | `review` | Selects a share of requests for human spot review (see [Review Sampling](#review-sampling)). |
+| `Email` | `Email` | `email` | Email headers removed outright, attachments, and inline images (see [Email](#email)). |
 
 ### Splitting
 
@@ -118,6 +119,39 @@ Selection does not change the redacted output. It is reported by `ReviewSampled`
 such as queuing it for a reviewer, is up to the application. Word and Excel redaction calls the filter once per
 paragraph or cell, so for those documents call `ReviewSampler.IsSelected(policy)` once for the document (see
 [Word & Excel Redaction](office-redaction.md#review-sampling)).
+
+### Email
+
+How email messages are redacted beyond their text: which headers are removed outright, and what happens to
+attachments and inline images. The text fields (`Subject`, `From`, `To`, `Cc`, `Thread-Topic`, `Keywords`,
+`Comments`, and every text body part) are always redacted by the policy's identifiers.
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `Headers.RemoveTechnical` | `headers.removeTechnical` | `true` | Removes `Received`, `Return-Path`, `Message-ID`, `User-Agent`, `X-Mailer`, `X-MimeOLE`, `DKIM-Signature`, `Authentication-Results`, `Received-SPF`, `Autocrypt`, and every header beginning `X-` or `ARC-`. |
+| `Headers.RemoveIdentity` | `headers.removeIdentity` | `true` | Removes `Bcc`, `Reply-To`, `Sender`, `Delivered-To`, `Disposition-Notification-To`, `Return-Receipt-To`, and every header beginning `Resent-`. |
+| `Headers.RemoveDate` | `headers.removeDate` | `false` | Removes the `Date` header. |
+| `Headers.RemoveSubject` | `headers.removeSubject` | `false` | Removes `Subject` and `Thread-Topic` instead of redacting them. |
+| `Attachments` | `attachments` | `remove` | `keep`, `remove`, or `redact`. `redact` redacts PDF, Word, Excel, and plain-text attachments with the policy and removes and reports any other. |
+| `InlineImages` | `inlineImages` | `remove` | `keep` or `remove`. Independent of `attachments`. |
+
+```json
+{
+   "config": {
+      "email": {
+         "headers": { "removeTechnical": true, "removeIdentity": true, "removeDate": false, "removeSubject": false },
+         "attachments": "redact",
+         "inlineImages": "remove"
+      }
+   }
+}
+```
+
+Attachments and inline images default to `remove`, so a policy that says nothing about them does not return content
+nobody inspected; `keep` must be chosen explicitly. The block is read strictly, with or without schema validation: an
+unknown key, a header setting that is not a boolean, or an `attachments` or `inlineImages` value outside its list is
+refused with a `PolicyValidationException`. In runtimes and calls that never process email the block has no effect.
+See [Email Redaction](email-redaction.md).
 
 ---
 

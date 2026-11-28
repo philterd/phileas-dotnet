@@ -25,6 +25,7 @@ variety of ways: the information can be redacted, masked, hashed, or replaced wi
 to handle each type of sensitive information through policies.
 
 Other capabilities include referential integrity for redactions, conditional logic for redactions, and a CLI.
+Besides text, Phileas redacts PDF documents, Word and Excel documents, and email messages (`.eml` and Outlook `.msg`).
 
 Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended to be lightweight and easy to use.
 
