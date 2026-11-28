@@ -12,6 +12,7 @@ phileas-dotnet is a .NET library for detecting and filtering Personally Identifi
 - **Span disambiguation** that resolves competing classifications of the same text by surrounding context
 - **PDF redaction** that detects and redacts PII in PDFs, rasterizing pages so no text is recoverable
 - **Word & Excel redaction** that detects and redacts PII in `.docx`/`.xlsx` documents in place (.NET port only)
+- **Email redaction** of `.eml` and Outlook `.msg` messages, written out as `.eml`: headers, bodies, nested messages, and PDF, Word, Excel, and plain-text attachments, with the policy's `config.email` deciding which headers, attachments, and inline images are removed
 - An optional cross-platform **REST service** (`Phileas.Rest`) for filtering text and documents, with MongoDB-backed policy/context management and OCR
 - **Extensibility** through `IContextService`, which lets you persist replacement mappings in any store (Redis, database, etc.)
 

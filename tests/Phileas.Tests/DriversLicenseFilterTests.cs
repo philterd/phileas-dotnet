@@ -83,6 +83,100 @@ public class DriversLicenseFilterTests
         Assert.Equal(FilterType.DriversLicenseNumber, result.Spans[0].FilterType);
     }
 
+    [Theory]
+    [InlineData("the number is 123456789.")]
+    [InlineData("Address: 1234 Oak Street, Austin, TX 78701.")]
+    [InlineData("The visit lasted 45 minutes and cost 2500 dollars.")]
+    [InlineData("Account 12345678 was closed.")]
+    [InlineData("Call 1234567890 for details.")]
+    [InlineData("The reference is 12-3456789.")]
+    [InlineData("Order 1234-56-7890 shipped.")]
+    [InlineData("Hemoglobin 1350 mg per dL today.")]
+    [InlineData("Volume 2500 dl recorded.")]
+    public void Filter_NumbersWithoutContextAreNotLicenses(string input)
+    {
+        var filter = CreateFilter();
+        var policy = CreatePolicy();
+        var result = filter.Filter(policy, "test", 0, input);
+        Assert.Empty(result.Spans);
+    }
+
+    [Theory]
+    [InlineData("Driver's license 12345678 on file.", "12345678")]
+    [InlineData("drivers license number: 12345678", "12345678")]
+    [InlineData("DL# 12345678", "12345678")]
+    [InlineData("DLN: 12345678", "12345678")]
+    [InlineData("DLN 12345678", "12345678")]
+    [InlineData("D.L. 12345678 issued in Texas.", "12345678")]
+    [InlineData("Licence no. 12345678.", "12345678")]
+    [InlineData("12345678 is the license on file.", "12345678")]
+    [InlineData("the license number is 123456789.", "123456789")]
+    [InlineData("License D1234567 on file.", "D1234567")]
+    [InlineData("Here is D1234567 for you.", "D1234567")]
+    public void Filter_NumbersWithContextAreLicenses(string input, string expected)
+    {
+        var result = CreateFilter().Filter(CreatePolicy(), "test", 0, input);
+
+        var span = Assert.Single(result.Spans);
+        Assert.Equal(expected, span.Text);
+        Assert.Equal(expected, input.Substring(span.CharacterStart, span.CharacterEnd - span.CharacterStart));
+        Assert.Equal(FilterType.DriversLicenseNumber, span.FilterType);
+    }
+
+    // The window's words keep the punctuation around them; any of it, not only some, is ignored.
+    [Theory]
+    [InlineData("Her license, 12345678, expired.")]
+    [InlineData("(DL 12345678) on file.")]
+    [InlineData("Her driver\u2019s 12345678 expired.")]
+    [InlineData("Lic.: 12345678")]
+    [InlineData("\"License\" 12345678")]
+    [InlineData("license; 12345678")]
+    public void Filter_PunctuationAroundAContextualTermIsIgnored(string input)
+    {
+        var span = Assert.Single(CreateFilter().Filter(CreatePolicy(), "test", 0, input).Spans);
+        Assert.Equal("12345678", span.Text);
+    }
+
+    // Matching does not depend on the culture: in Turkish, "LICENSE".ToLower() is "l\u0131cense", with a dotless i.
+    [Theory]
+    [InlineData("tr-TR")]
+    [InlineData("az-Latn-AZ")]
+    [InlineData("en-US")]
+    public void Filter_ContextualTermsMatchInAnyCulture(string culture)
+    {
+        var original = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            var span = Assert.Single(CreateFilter().Filter(CreatePolicy(), "test", 0, "LICENSE 12345678").Spans);
+            Assert.Equal("12345678", span.Text);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = original;
+        }
+    }
+
+    // DL and DLN count only in capitals, with or without punctuation, so the deciliter unit does not.
+    [Theory]
+    [InlineData("Hemoglobin 1350 mg per dL. today")]
+    [InlineData("Volume 2500 (dl) recorded.")]
+    [InlineData("dln 12345678")]
+    public void Filter_LowercaseDlIsNotAContextualTerm(string input)
+    {
+        Assert.Empty(CreateFilter().Filter(CreatePolicy(), "test", 0, input).Spans);
+    }
+
+    [Theory]
+    [InlineData("The license was renewed and then on a later visit the patient paid 2500 dollars.")]
+    public void Filter_ContextOutsideTheWindowIsNotEnough(string input)
+    {
+        var filter = CreateFilter();
+        var policy = CreatePolicy();
+        var result = filter.Filter(policy, "test", 0, input);
+        Assert.Empty(result.Spans);
+    }
+
     [Fact]
     public void Filter_EmptyInput_ReturnsNoSpans()
     {

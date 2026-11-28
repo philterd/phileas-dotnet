@@ -42,4 +42,11 @@ public class Config
     /// <summary>Gets or sets the review sampling configuration.</summary>
     [JsonPropertyName("review")]
     public Review Review { get; set; } = new();
+
+    /// <summary>
+    ///     Gets or sets the email redaction configuration: headers removed outright, attachments, and inline
+    ///     images. Defaults to the schema's defaults when the policy has no <c>config.email</c>.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public Email Email { get; set; } = new();
 }

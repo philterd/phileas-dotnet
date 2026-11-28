@@ -93,6 +93,13 @@ public class FilterService : IFilterService
         _contextService = contextService;
     }
 
+    /// <summary>
+    ///     The context service this filter service was created with, or <see langword="null" />. A caller that
+    ///     filters one document in several calls uses it, or one store of its own, for all of them, so the
+    ///     document's replacements stay consistent.
+    /// </summary>
+    internal IContextService? ContextService => _contextService;
+
     /// <inheritdoc />
     public TextFilterResult Filter(PhileasPolicy policy, string context, int piece, string input,
         IContextService? contextService = null)

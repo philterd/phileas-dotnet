@@ -56,11 +56,15 @@
         <!-- Phone number detection (PhoneNumberFilter): the maintained C# port of Google's libphonenumber
              scans text with FindNumbers, detecting international formats the NANP-only regex missed. -->
         <PackageReference Include="libphonenumber-csharp" Version="9.0.34" />
+        <!-- Email redaction (Services/Email): MimeKit parses and writes .eml; MsgReader reads Outlook .msg,
+             which is converted to MIME and written out as .eml. -->
+        <PackageReference Include="MimeKit" Version="4.18.2" />
+        <PackageReference Include="MsgReader" Version="6.2.1" />
     </ItemGroup>
     <ItemGroup>
         <!-- PhiSQL .NET reference library (Philterd.PhiSql on NuGet). Provides the PhiSQL
              compiler and the canonical redaction policy schema used for all policy operations. -->
-        <PackageReference Include="Philterd.PhiSql" Version="1.5.0" />
+        <PackageReference Include="Philterd.PhiSql" Version="1.6.0" />
     </ItemGroup>
     <ItemGroup>
         <None Include="..\..\README.md" Pack="true" PackagePath="\" />
