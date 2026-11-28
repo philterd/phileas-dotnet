@@ -404,7 +404,6 @@ var policy = new Policy
 
 ```json
 {
-  "name": "date-shift-policy",
   "identifiers": {
     "date": {
       "dateFilterStrategies": [{
@@ -427,7 +426,6 @@ The shift is kept through `IContextService.ComputeValueIfAbsent`; see [Values ke
 
 ```json
 {
-  "name": "date-shift-context-policy",
   "identifiers": {
     "date": {
       "dateFilterStrategies": [{

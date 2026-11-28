@@ -299,16 +299,12 @@ Conditions can also be specified in JSON policy files:
 
 ```json
 {
-  "name": "json-conditions",
   "identifiers": {
     "emailAddress": {
       "emailAddressFilterStrategies": [
         {
           "strategy": "MASK",
           "condition": "confidence > 0.8 and context == \"internal\""
-        },
-        {
-          "strategy": "SAME"
         }
       ]
     }
