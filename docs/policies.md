@@ -43,6 +43,8 @@ public class Policy
 | `Pdf` | `Pdf` | `pdf` | PDF redaction rendering options. |
 | `PostFilters` | `PostFilters` | `postFilters` | Cleanup applied to replacements (see [PostFilters](#postfilters)). |
 | `Analysis` | `Analysis` | `analysis` | Analysis options. |
+| `Review` | `Review` | `review` | Selects a share of requests for human spot review (see [Review Sampling](#review-sampling)). |
+| `Email` | `Email` | `email` | Email headers removed outright, attachments, and inline images (see [Email](#email)). |
 
 ### Splitting
 
@@ -84,6 +86,72 @@ piece separately and concatenating the results, and on that path span offsets in
 than the input and the input's whitespace is not preserved.
 
 > The per-filter context **window size** is configured on each identifier via `WindowSize` (see [Common Options](#common-identifier-options)), not on `Config`.
+
+### Review Sampling
+
+A policy can select a share of filter requests for human spot review, so a person can check whole documents for
+values that were not detected.
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `SamplingRate` | `samplingRate` | `0.0` | The probability, from `0.0` to `1.0`, that a request is selected. `0.0` selects none; `1.0` selects every request. |
+
+```json
+{
+   "config": {
+      "review": {
+         "samplingRate": 0.10
+      }
+   }
+}
+```
+
+A request is selected when a value drawn uniformly from [0, 1) is below the rate. The draw is made once per
+request: once per `FilterService.Filter` call, whether or not the input is split into pieces, and once per
+`PdfFilterService.Filter` call, whatever the page count. No count is kept between requests, so the share selected
+converges on the rate but is not exact over a small number of requests. A rate outside `0.0` to `1.0` is refused
+when the policy is loaded, with or without schema validation, and a policy built in code with such a rate is
+refused when it is used.
+
+Selection does not change the redacted output. It is reported by `ReviewSampled` on the
+[`TextFilterResult`](api-reference.md#textfilterresult) or
+[`BinaryDocumentFilterResult`](pdf-redaction.md#binarydocumentfilterresult). What to do with a selected request,
+such as queuing it for a reviewer, is up to the application. Word and Excel redaction calls the filter once per
+paragraph or cell, so for those documents call `ReviewSampler.IsSelected(policy)` once for the document (see
+[Word & Excel Redaction](office-redaction.md#review-sampling)).
+
+### Email
+
+How email messages are redacted beyond their text: which headers are removed outright, and what happens to
+attachments and inline images. The text fields (`Subject`, `From`, `To`, `Cc`, `Thread-Topic`, `Keywords`,
+`Comments`, and every text body part) are always redacted by the policy's identifiers.
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `Headers.RemoveTechnical` | `headers.removeTechnical` | `true` | Removes `Received`, `Return-Path`, `Message-ID`, `User-Agent`, `X-Mailer`, `X-MimeOLE`, `DKIM-Signature`, `Authentication-Results`, `Received-SPF`, `Autocrypt`, and every header beginning `X-` or `ARC-`. |
+| `Headers.RemoveIdentity` | `headers.removeIdentity` | `true` | Removes `Bcc`, `Reply-To`, `Sender`, `Delivered-To`, `Disposition-Notification-To`, `Return-Receipt-To`, and every header beginning `Resent-`. |
+| `Headers.RemoveDate` | `headers.removeDate` | `false` | Removes the `Date` header. |
+| `Headers.RemoveSubject` | `headers.removeSubject` | `false` | Removes `Subject` and `Thread-Topic` instead of redacting them. |
+| `Attachments` | `attachments` | `remove` | `keep`, `remove`, or `redact`. `redact` redacts PDF, Word, Excel, and plain-text attachments with the policy and removes and reports any other. |
+| `InlineImages` | `inlineImages` | `remove` | `keep` or `remove`. Independent of `attachments`. |
+
+```json
+{
+   "config": {
+      "email": {
+         "headers": { "removeTechnical": true, "removeIdentity": true, "removeDate": false, "removeSubject": false },
+         "attachments": "redact",
+         "inlineImages": "remove"
+      }
+   }
+}
+```
+
+Attachments and inline images default to `remove`, so a policy that says nothing about them does not return content
+nobody inspected; `keep` must be chosen explicitly. The block is read strictly, with or without schema validation: an
+unknown key, a header setting that is not a boolean, or an `attachments` or `inlineImages` value outside its list is
+refused with a `PolicyValidationException`. In runtimes and calls that never process email the block has no effect.
+See [Email Redaction](email-redaction.md).
 
 ---
 
