@@ -24,17 +24,19 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 /// </summary>
 public class DriversLicenseFilter : RegexFilter
 {
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>
+    ///     Words near a match that raise its confidence, and one of which a match with no letter needs; the Java
+    ///     port's list. Compared ignoring case, with punctuation removed, so <c>driver's</c> is <c>drivers</c>.
+    /// </summary>
     private static readonly HashSet<string> ContextualTerms = new() { "license", "licence", "lic", "driver", "drivers" };
+
+    /// <summary>
+    ///     Contextual terms that count only in capitals (<c>D.L.</c> becomes <c>DL</c>), because lowercase <c>dl</c> or
+    ///     <c>dL</c> is usually the deciliter unit in clinical text.
+    /// </summary>
     private static readonly HashSet<string> CapitalisedTerms = new() { "DL", "DLN" };
 
     private static readonly Analyzer DriversLicenseAnalyzer = new(ContextualTerms,
-        new FilterPattern.Builder().WithPattern(@"\b[A-Z][0-9]{7}\b").WithInitialConfidence(0.50).Build(),
-        new FilterPattern.Builder().WithPattern(@"\b[A-Z]{2}[0-9]{6}\b").WithInitialConfidence(0.50).Build(),
-        // 1 letter + 12 digits (13-char): Florida, Maryland, and Michigan-style license numbers.
-        new FilterPattern.Builder().WithPattern(@"\b[A-Z][0-9]{12}\b").WithInitialConfidence(0.50).Build(),
-        new FilterPattern.Builder().WithPattern(@"\b[0-9]{9}\b").WithInitialConfidence(0.50).Build(),
-
         // ALABAMA + HAWAII + SOUTH DAKOTA + TEXAS
         new FilterPattern.Builder().WithPattern(@"\b[\d]{8}\b").WithInitialConfidence(0.50).Build(),
         // ALASKA + DELAWARE + DISTRICT OF COLUMBIA + OREGON + RHODE ISLAND
@@ -71,7 +73,7 @@ public class DriversLicenseFilter : RegexFilter
         new FilterPattern.Builder().WithPattern(@"\b[A-Z]-[\d]{3}-[\d]{3}-[\d]{3}-[\d]{3}\b").WithInitialConfidence(0.50).Build(),
         // MASSACHUSETTS
         new FilterPattern.Builder().WithPattern(@"\b[Ss][1][\d]{8}\b").WithInitialConfidence(0.50).Build(),
-        // MICHIGAN + MINNESOTA
+        // MICHIGAN + MINNESOTA (1 letter + 12 digits; also Florida and Maryland numbers written without their hyphens)
         new FilterPattern.Builder().WithPattern(@"\b[A-Z][\d]{12}\b").WithInitialConfidence(0.50).Build(),
         // MISSOURI
         new FilterPattern.Builder().WithPattern(@"\b([A-Z][\d]{5,9})\b").WithInitialConfidence(0.50).Build(),
@@ -129,44 +131,32 @@ public class DriversLicenseFilter : RegexFilter
     {
         var spans = FindSpans(policy, DriversLicenseAnalyzer, input, context, piece);
         spans = PostFilter(spans, input);
+
+        // A number with no letter cannot be told from an account number, amount, or ZIP code by its shape, so it
+        // is kept only with a contextual term in its window. Dropped before overlaps are resolved, as in Java, so a
+        // dropped span cannot displace one that is kept.
+        spans = spans.Where(span => span.Text.Any(char.IsLetter) || HasContextualTerm(span.Window)).ToList();
+
         spans = Span.DropOverlappingSpans(spans);
-
-        var spansToRemove = new List<Span>();
-        foreach (Span span in spans)
-        {
-            if (!span.Text.Any(char.IsLetter) && !HasContextualTerm(span.Window))
-                spansToRemove.Add(span);
-        }
-
-        foreach (Span span in spansToRemove)
-        {
-            spans.Remove(span);
-        }
-
         return new Filtered(context, piece, spans);
     }
 
-    private bool HasContextualTerm(string[] window)
+    private static bool HasContextualTerm(string[]? window)
     {
-        if (window == null || window.Length == 0)
+        if (window == null)
             return false;
 
-        foreach (string word in window)
+        foreach (var word in window)
         {
-            if (CapitalisedTerms.Contains(RemovePunctuation(word)) || ContextualTerms.Contains(RemovePunctuation(word).ToLower()))
+            var term = WithoutPunctuation(word);
+            if (CapitalisedTerms.Contains(term) || ContextualTerms.Contains(term.ToLowerInvariant()))
                 return true;
         }
 
         return false;
     }
 
-    private string RemovePunctuation(string word)
-    {
-        word = word.Replace(" ", string.Empty);
-        word = word.Replace(":", string.Empty);
-        word = word.Replace(".", string.Empty);
-        word = word.Replace("#", string.Empty);
-        word = word.Replace("'", string.Empty);
-        return word;
-    }
+    // The window's words keep their punctuation ("license:", "(DL", or "driver's" with a curly apostrophe), so only
+    // letters and digits are compared. Java removes ASCII punctuation only, so it does not read a curly apostrophe.
+    private static string WithoutPunctuation(string word) => new(word.Where(char.IsLetterOrDigit).ToArray());
 }

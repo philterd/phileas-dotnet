@@ -437,6 +437,10 @@ contextual terms appears within `windowSize` words of it, ignoring case and punc
 `Driver's license 194784357` and `DL# 194784357` but not in `the number is 194784357`. A match that contains a letter,
 such as `D1234567`, is identified without a contextual term.
 
+Some states' formats are broad, and a match that contains a letter needs no contextual term, so a letter followed by
+three to nine digits (such as a room number `B204`, or an ICD-10 code written without its dot, such as `E1165`) and
+any 12 capital letters or digits (such as `CONFIDENTIAL`) are also identified. The Java port behaves the same way.
+
 ```csharp
 Identifiers = new Identifiers { DriversLicense = new DriversLicense() }
 ```
