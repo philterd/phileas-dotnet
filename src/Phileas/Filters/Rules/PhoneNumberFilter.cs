@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Phileas.Model;
 using PhoneNumbers;
@@ -51,7 +52,13 @@ public class PhoneNumberFilter : RulesFilter
     // dropped (#176). A number punctuated differently from the "1", as in "Item 1 112-997-5633", is not rewritten.
     private const string BareCountryCode = @"(?<![0-9+])1([-. ])(?=\(?[0-9]{3}\)?\1[0-9]{3}\1[0-9]{4})";
 
+    // The digits a number needs before a period for the period to end the number rather than separate its groups,
+    // as in "412. 555. 0187". Seven is the length of a North American local number.
+    private const int MinDigitsBeforeNumberEnd = 7;
+
     private static readonly PhoneNumberUtil PhoneUtil = PhoneNumberUtil.GetInstance();
+
+    private static readonly HashSet<int> SupportedCallingCodes = new(PhoneUtil.GetSupportedCallingCodes());
 
     private readonly PhoneNumberUtil.Leniency _leniency;
 
@@ -113,7 +120,7 @@ public class PhoneNumberFilter : RulesFilter
         // region and a bare national-format number may match in several, so overlapping matches are de-duplicated.
         var matches = new List<PhoneNumberMatch>();
         foreach (var region in _regions)
-            matches.AddRange(PhoneUtil.FindNumbers(input, region, _leniency, long.MaxValue));
+            matches.AddRange(FindNumbers(input, region));
 
         // Also scan, once, a copy in which a bare "1" country code becomes "+1", so "1-112-997-5633" is found as
         // "+1 112-997-5633" is. "1-" and "+1" are the same length, so offsets in the copy are offsets in the input.
@@ -150,6 +157,118 @@ public class PhoneNumberFilter : RulesFilter
     }
 
     /// <summary>
+    ///     Finds the numbers in <paramref name="text" /> for <paramref name="region" />, as libphonenumber does, but
+    ///     without a number running across the end of a sentence. libphonenumber reads <c>.</c> and whitespace as
+    ///     separators, so in <c>SSN 123-45-6789. 57-year-old male.</c> it finds <c>123-45-6789. 57</c> (#190). Such a
+    ///     match is dropped, and the text is scanned again as a same-length copy in which each period that ended a
+    ///     number in it is replaced by <c>;</c>, which libphonenumber does not read as part of a number. Cutting a run
+    ///     of numbers can change how libphonenumber splits the rest of it, so a match from the copy is kept only where
+    ///     it takes in whole every match kept from the text that it overlaps, as <c>555-0187</c> in
+    ///     <c>Call 555-0187. 123 people</c> replaces <c>555-0187. 123</c>. Text with no such match is scanned once.
+    /// </summary>
+    private List<PhoneNumberMatch> FindNumbers(string text, string region)
+    {
+        var kept = new List<PhoneNumberMatch>();
+        var numberEnds = new List<int>();
+        foreach (var match in PhoneUtil.FindNumbers(text, region, _leniency, long.MaxValue))
+        {
+            var ends = FindNumberEnds(text, match.Start, match.Start + match.Length);
+            if (ends.Count == 0)
+                kept.Add(match);
+            else
+                numberEnds.AddRange(ends);
+        }
+
+        if (numberEnds.Count == 0) return kept;
+
+        var copy = text.ToCharArray();
+        foreach (var position in numberEnds)
+            copy[position] = ';';
+
+        var found = new List<PhoneNumberMatch>(kept);
+        foreach (var match in PhoneUtil.FindNumbers(new string(copy), region, _leniency, long.MaxValue))
+        {
+            var end = match.Start + match.Length;
+            if (FindNumberEnds(text, match.Start, end).Count > 0) continue;
+            if (found.All(m => m.Start + m.Length <= match.Start || end <= m.Start ||
+                               (match.Start <= m.Start && m.Start + m.Length <= end)))
+                kept.Add(match);
+        }
+
+        return kept;
+    }
+
+    /// <summary>
+    ///     Returns the positions, from <paramref name="start" /> up to <paramref name="end" />, of the periods that
+    ///     end a number: a period after a digit and before whitespace, including a non-breaking space, with at least
+    ///     <see cref="MinDigitsBeforeNumberEnd" /> digits before it, counted from <paramref name="start" /> or the
+    ///     last period that ended a number. A country code after a <c>+</c> is not counted, nor is a leading <c>1</c>
+    ///     when a configured region uses country code 1. With fewer digits the period is one of the number's
+    ///     separators, so <c>412. 555. 0187</c> stays whole and in <c>412. 555. 0187. 57</c> only the period after
+    ///     <c>0187</c> ends the number.
+    /// </summary>
+    private List<int> FindNumberEnds(string text, int start, int end)
+    {
+        var ends = new List<int>();
+        var digits = new List<int>();
+        var international = false;
+
+        for (var i = start; i < end; i++)
+        {
+            var c = text[i];
+            if (char.IsDigit(c))
+            {
+                digits.Add(CharUnicodeInfo.GetDecimalDigitValue(c));
+            }
+            else if (c == '+' && digits.Count == 0)
+            {
+                international = true;
+            }
+            else if (c == '.' && i > start && char.IsDigit(text[i - 1]) && i + 1 < end &&
+                     char.IsWhiteSpace(text[i + 1]))
+            {
+                if (digits.Count - CountryCodeLength(digits, international) < MinDigitsBeforeNumberEnd) continue;
+
+                ends.Add(i);
+                digits.Clear();
+                international = false;
+            }
+            else if (!IsSeparator(c))
+            {
+                digits.Clear();
+                international = false;
+            }
+        }
+
+        return ends;
+    }
+
+    private static bool IsSeparator(char c)
+    {
+        return char.IsWhiteSpace(c) || c is '.' or '-' or '(' or ')' or '/';
+    }
+
+    /// <summary>
+    ///     The number of leading digits that are a country code: the first one to three digits after a <c>+</c> that
+    ///     are a known calling code, which are prefix-free, or a leading <c>1</c> when a configured region uses
+    ///     country code 1, since no North American area code starts with 1.
+    /// </summary>
+    private int CountryCodeLength(List<int> digits, bool international)
+    {
+        if (!international)
+            return _northAmericanRegion != null && digits.Count > 0 && digits[0] == 1 ? 1 : 0;
+
+        var countryCode = 0;
+        for (var length = 1; length <= 3 && length <= digits.Count; length++)
+        {
+            countryCode = countryCode * 10 + digits[length - 1];
+            if (SupportedCallingCodes.Contains(countryCode)) return length;
+        }
+
+        return 0;
+    }
+
+    /// <summary>
     ///     Scans a copy of <paramref name="input" /> in which each bare <c>1</c> country code is written <c>+1</c>,
     ///     and adds the numbers found there that include a rewritten <c>1</c>. Matches elsewhere in the copy are the
     ///     input's own and are left alone. A timeout is recorded rather than thrown, so a number this scan would have
@@ -178,7 +297,7 @@ public class PhoneNumberFilter : RulesFilter
             copy[index + 1] = '1';
         }
 
-        foreach (var match in PhoneUtil.FindNumbers(new string(copy), _northAmericanRegion, _leniency, long.MaxValue))
+        foreach (var match in FindNumbers(new string(copy), _northAmericanRegion!))
         {
             var end = match.Start + match.Length;
             if (!rewrites.Any(index => match.Start <= index && index < end)) continue;
