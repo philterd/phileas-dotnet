@@ -441,4 +441,71 @@ public class PhoneNumberFilterTests
 
         Assert.Equal("call {{{REDACTED-phone-number}}} now", result.FilteredText);
     }
+
+    // -------------------------------------------------------------------------
+    // A period that ends a sentence (#190, as philterd/phileas#475). libphonenumber reads "." and whitespace as
+    // separators, so a period after a whole number's worth of digits must end the number.
+    // -------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData("SSN 123-45-6789. 57-year-old male.")]
+    [InlineData("SSN 123-45-6789.\u00A057-year-old male.")]
+    public void Filter_DoesNotReadAnSsnAndTheNextSentenceAsOneNumber(string input)
+    {
+        Assert.Empty(CreateFilter().Filter(CreatePolicy(), "test", 0, input).Spans);
+    }
+
+    [Theory]
+    [InlineData("Call 555-0187. 123 people came.", "555-0187")]
+    [InlineData("Call 1-112-997-5633. 57 people called.", "1-112-997-5633")]
+    [InlineData("Call 412-555-0187. 57 people called.", "412-555-0187")]
+    [InlineData("Call 412.555.0187. 57 people called.", "412.555.0187")]
+    [InlineData("Call 412. 555. 0187. 57 people called.", "412. 555. 0187")]
+    [InlineData("Call 412-555-0187.\u00A057 people called.", "412-555-0187")]
+    [InlineData("Call +44 20 7946 0958. 57 people called.", "+44 20 7946 0958")]
+    public void Filter_EndsANumberAtTheEndOfASentence(string input, string expected)
+    {
+        var span = Assert.Single(CreateFilter().Filter(CreatePolicy(), "test", 0, input).Spans);
+
+        Assert.Equal(expected, span.Text);
+        Assert.Equal((5, 5 + expected.Length), (span.CharacterStart, span.CharacterEnd));
+    }
+
+    [Theory]
+    [InlineData("412. 555. 0187")]
+    [InlineData("412. 555-0187")]
+    [InlineData("(412) 555. 0187")]
+    [InlineData("1 (412) 555. 0187")]
+    [InlineData("+1 (412) 555. 0187")]
+    public void Filter_ReadsAPeriodBeforeAWholeNumberOfDigitsAsASeparator(string number)
+    {
+        var span = Assert.Single(CreateFilter().Filter(CreatePolicy(), "test", 0, $"Call {number} now.").Spans);
+
+        Assert.Equal(number, span.Text);
+    }
+
+    [Theory]
+    [InlineData("SSN 123-45-6789. 57-year-old male.", "SSN {{{REDACTED-ssn}}}. {{{REDACTED-age}}} male.")]
+    [InlineData("Call 412-555-0187. 57 people called.", "Call {{{REDACTED-phone-number}}}. 57 people called.")]
+    [InlineData("Call 412.555.0187. 57 people called.", "Call {{{REDACTED-phone-number}}}. 57 people called.")]
+    [InlineData("Call 412. 555. 0187 now.", "Call {{{REDACTED-phone-number}}} now.")]
+    [InlineData("Call 412. 555. 0187. 57 people called.", "Call {{{REDACTED-phone-number}}}. 57 people called.")]
+    public void FilterService_EndsAPhoneNumberAtTheEndOfASentence(string input, string expected)
+    {
+        var policy = new PhileasPolicy
+        {
+            Name = "test",
+            Identifiers = new Identifiers
+            {
+                Ssn = new Ssn(),
+                PhoneNumber = new PhoneNumber(),
+                Date = new Date(),
+                ZipCode = new ZipCode(),
+                Age = new Age(),
+                Currency = new Currency()
+            }
+        };
+
+        Assert.Equal(expected, new FilterService().Filter(policy, "ctx", 0, input).FilteredText);
+    }
 }

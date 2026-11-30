@@ -735,6 +735,10 @@ A `1` punctuated differently from the number is not read as a country code, so `
 
 > The `region` property requires redaction policy schema 1.2.0.
 
+#### A period that ends a sentence
+
+libphonenumber reads `.` and whitespace as separators, so a number at the end of a sentence and a number at the start of the next one could be read as one phone number. A period after a digit and before whitespace, including a non-breaking space, ends a number when at least 7 digits of the number come before it, not counting a `+` country code or, with a country code 1 region, a leading `1`. So `SSN 123-45-6789. 57-year-old male.` has no phone number, and in `Call 412-555-0187. 57 people called.` only `412-555-0187` is detected. With fewer digits the period is read as a separator, so `412. 555. 0187`, `412. 555-0187` and `(412) 555. 0187` are each detected as one number.
+
 #### Leniency
 
 `leniency` sets the [libphonenumber leniency](https://github.com/google/libphonenumber) every scan uses. Each level detects a subset of what the one before it detects:
