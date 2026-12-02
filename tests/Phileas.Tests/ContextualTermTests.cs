@@ -153,7 +153,8 @@ public class ContextualTermTests
     [Theory]
     [InlineData("SIN 271835464", FilterType.CanadaSin)]
     [InlineData("NAS 271835464", FilterType.CanadaSin)]
-    [InlineData("social insurance number 271835464", FilterType.Ssn)] // "social" is an SSN term too: both boosted, a tie
+    [InlineData("social insurance number 271835464", FilterType.CanadaSin)]
+    [InlineData("Social Security number 271835464", FilterType.Ssn)]
     [InlineData("SSN 271835464", FilterType.Ssn)]
     [InlineData("number 271835464", FilterType.Ssn)] // a tie, decided by filter order
     public void ATermDecidesARunBothSsnAndSinMatch(string input, FilterType expected)

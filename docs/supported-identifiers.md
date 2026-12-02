@@ -112,7 +112,7 @@ The terms are fixed per identifier and cannot be configured:
 | `passportNumber` | passport |
 | `phoneNumber` | phone, telephone, fax, cell, mobile |
 | `phoneNumberExtension` | phone, extension, ext |
-| `ssn` | ssn, tin, social, ssid |
+| `ssn` | ssn, tin, social security, ssid |
 | `stateAbbreviation` | state |
 | `streetAddress` | address, location |
 | `trackingNumber` | tracking, shipment, shipping, mailing, sent, delivered |
@@ -225,7 +225,7 @@ The nine-digit root of a business number also passes the Luhn check, so in the d
 
 #### Overlap with the SSN identifier
 
-A separated SIN (`NNN-NNN-NNN`) never matches the SSN identifier, whose groups are `NNN-NN-NNNN`. An unformatted nine-digit run can match both. When both filters are enabled, the two spans are resolved by the existing [span disambiguation](span-disambiguation.md) and overlap rules, with no SIN-specific rule. Both start at the same confidence, so a [contextual term](#contextual-terms) decides: `SIN 271835464` is reported as `canada-sin` and `SSN 271835464` as `ssn`. With no term, or a term of each (`social insurance` also contains the SSN term `social`), the confidences tie and, without disambiguation, the filter with the higher `priority` wins; with equal priorities the run is reported as `ssn`.
+A separated SIN (`NNN-NNN-NNN`) never matches the SSN identifier, whose groups are `NNN-NN-NNNN`. An unformatted nine-digit run can match both. When both filters are enabled, the two spans are resolved by the existing [span disambiguation](span-disambiguation.md) and overlap rules, with no SIN-specific rule. Both start at the same confidence, so a [contextual term](#contextual-terms) decides: `SIN 271835464` is reported as `canada-sin` and `SSN 271835464` as `ssn`. With no term, or a term of each, the confidences tie and, without disambiguation, the filter with the higher `priority` wins; with equal priorities the run is reported as `ssn`.
 
 The JSON key for the filter strategies list is `canadaSinFilterStrategies`:
 
