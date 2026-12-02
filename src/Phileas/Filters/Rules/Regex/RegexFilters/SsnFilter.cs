@@ -29,7 +29,7 @@ public class SsnFilter : RegexFilter
 
     /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
     // "social security" is two words, so "social insurance", a Canadian SIN term, does not also raise an SSN.
-    private static readonly HashSet<string> ContextualTerms = new() { "ssn", "tin", "social security", "ssid" };
+    private static readonly HashSet<string> ContextualTerms = new() { "ssn", "social security", "ssid" };
 
     private static readonly Analyzer SsnAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder()

@@ -107,18 +107,19 @@ The terms are fixed per identifier and cannot be configured:
 | `emailAddress` | email, e-mail |
 | `ibanCode` | iban, bank |
 | `ipAddress` | ipv4, ipv6, ip, ip address |
+| `itin` | itin, tin, taxpayer, tax |
 | `macAddress` | mac, network |
 | `passportNumber` | passport |
 | `phoneNumber` | phone, telephone, fax, cell, mobile |
 | `phoneNumberExtension` | phone, extension, ext |
-| `ssn` | ssn, tin, social security, ssid |
+| `ssn` | ssn, social security, ssid |
 | `streetAddress` | address, location |
 | `trackingNumber` | tracking, shipment, shipping, mailing, sent, delivered |
 | `url` | web, webpage, website, url, uri, address |
 | `vin` | vin, car, truck, vehicle, automobile |
 | `zipCode` | zip, zipcode, postal |
 
-`itin`, the dictionary-backed identifiers, custom identifiers, sections, and PhEye have no contextual terms.
+The dictionary-backed identifiers, custom identifiers, sections, and PhEye have no contextual terms.
 
 ---
 

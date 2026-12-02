@@ -34,7 +34,11 @@ public class ItinFilter : RegexFilter
 {
     private const string Digit = IdentifierSeparators.Digit;
 
-    private static readonly Analyzer ItinAnalyzer = new(
+    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    // "tin" is here and not on SsnFilter: it labels a taxpayer identification number, which an ITIN is.
+    private static readonly HashSet<string> ContextualTerms = new() { "itin", "tin", "taxpayer", "tax" };
+
+    private static readonly Analyzer ItinAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder()
             .WithPattern(IdentifierSeparators.NotWordBefore
                          + IdentifierSeparators.Join("9" + Digit + "{2}", Digit + "{2}", Digit + "{4}")

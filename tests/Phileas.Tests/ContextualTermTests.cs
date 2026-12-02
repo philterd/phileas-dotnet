@@ -176,6 +176,7 @@ public class ContextualTermTests
     [InlineData("emailAddress", "mail jane@example.com x", "email jane@example.com x")]
     [InlineData("ibanCode", "ref GB82WEST12345698765432 x", "IBAN GB82WEST12345698765432 x")]
     [InlineData("ipAddress", "host 192.0.2.10 x", "ip 192.0.2.10 x")]
+    [InlineData("itin", "ref 912-70-1234 x", "ITIN 912-70-1234 x")]
     [InlineData("macAddress", "seen 00:1A:2B:3C:4D:5E x", "mac 00:1A:2B:3C:4D:5E x")]
     [InlineData("passportNumber", "ref A12345678 x", "passport A12345678 x")]
     [InlineData("phoneNumber", "call +44 20 7946 0958 x", "phone +44 20 7946 0958 x")]
@@ -193,10 +194,23 @@ public class ContextualTermTests
         Assert.Equal(Math.Min(1.0, Math.Round(without + RulesFilter.ContextualTermBoost, 6)), with, 6);
     }
 
-    [Fact]
-    public void ItinHasNoTerms()
+    // The Java port's lists (#240): "tin" raises an ITIN, a taxpayer identification number, and not an SSN.
+    [Theory]
+    [InlineData("ITIN 912-70-1234", 0.95)]
+    [InlineData("TIN 912-70-1234", 0.95)]
+    [InlineData("taxpayer number 912-70-1234", 0.95)]
+    [InlineData("ITIN tax id 912-70-1234", 0.95)]
+    [InlineData("ref 912-70-1234", 0.90)]
+    public void ItinTermsMatchJava(string input, double confidence)
     {
-        // Neither philterd/phisql#59 nor the Java port names any.
-        Assert.Equal(0.90, One("\"itin\": {}", "ITIN tax id 912-70-1234").Confidence, 6);
+        Assert.Equal(confidence, One("\"itin\": {}", input).Confidence, 6);
+    }
+
+    [Theory]
+    [InlineData("TIN 123-45-6789", 0.90)]
+    [InlineData("SSN 123-45-6789", 0.95)]
+    public void TinDoesNotRaiseAnSsn(string input, double confidence)
+    {
+        Assert.Equal(confidence, One("\"ssn\": {}", input).Confidence, 6);
     }
 }
