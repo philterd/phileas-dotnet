@@ -294,8 +294,8 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
         }
         catch (Exception)
         {
-            // The value cannot be format-preserving encrypted (for example its format-preservable content
-            // is outside FF3's supported length range); fall back to redaction, matching the Java reference.
+            // The value cannot be format-preserving encrypted (for example its letters and digits allow too
+            // few or too many values for FF3); fall back to redaction, matching the Java reference.
             return new Replacement(GetRedactedToken(token, classification, filterType), salt);
         }
     }

@@ -181,6 +181,12 @@ var policy = new Policy
 
 > Like the AES key, the FPE key and tweak may be supplied as `env:NAME` references.
 
+**How values are encrypted.** Each digit is replaced by a digit and each ASCII letter by a letter of the same case. Every other character, such as a hyphen, space, or period, is kept in its place, so `AB-1234567` encrypts to two letters, a hyphen, and seven digits. Values that differ in any letter or digit get different replacements, and each replacement decrypts to its original with `Encryption.FormatPreservingDecrypt` and the same key and tweak. The value's letters and digits are encrypted together with FF3 in radix 10: they are read as one number, in base 10 at each digit and base 26 at each letter (ignoring case, which is kept separately), and encrypted until the result is again a number of that form. A value of digits and separators only is encrypted with FF3 on its digits. For the same key, tweak, and value, the replacement is the same as the Java port's.
+
+> FF3 needs at least a million possible values and accepts at most 10^56. A value can be encrypted when its letters and digits allow that many: for example 6 to 56 digits, 5 to 39 letters, or 2 letters with at least 4 digits. A value outside that range (for example a 5-digit ZIP code or a 4-letter name), or one with a letter or digit outside ASCII (for example `é` or `ß`), cannot be format-preserving encrypted. In that case it is redacted with the `REDACT` placeholder instead, so a single such value does not affect the rest of the document.
+
+> **Differences from the Java port.** About 900 non-ASCII characters that Unicode classes as alphabetic but not as letters, such as circled letters (`Ⓐ`), combining Latin letters, and Indic vowel signs, are treated differently. The Java port counts them as letters and redacts a value that contains one. This library keeps them in place, like a separator, and encrypts the rest of the value, so the character stays visible and the replacement cannot be decrypted by the Java port. Every other value, including all values of ASCII letters, digits, and separators, gets the same replacement in both. Which characters count as letters also follows each runtime's Unicode version.
+
 ---
 
 ### HASH_SHA256_REPLACE
