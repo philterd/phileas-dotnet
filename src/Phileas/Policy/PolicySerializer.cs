@@ -50,8 +50,9 @@ public static class PolicySerializer
     /// <returns>The deserialized <see cref="Policy" />.</returns>
     /// <exception cref="PolicyValidationException">
     ///     The policy does not match the schema and <paramref name="validate" /> is
-    ///     <see langword="true" />, or, whatever <paramref name="validate" /> is, a strategy condition does not parse
-    ///     or <c>config.review.samplingRate</c> is not from 0.0 to 1.0.
+    ///     <see langword="true" />, or, whatever <paramref name="validate" /> is, a strategy condition does not parse,
+    ///     <c>config.review.samplingRate</c> is not from 0.0 to 1.0, or the policy sets the removed
+    ///     <c>identifiers.stateAbbreviation</c>.
     /// </exception>
     public static Policy DeserializeFromJson(string json, bool validate = true)
     {
@@ -64,7 +65,8 @@ public static class PolicySerializer
             // SHIFT_DATE alias, the deprecated dictionary key) are not reported as schema errors. What
             // is left is what the policy genuinely got wrong.
             var errors = PolicySchema.GetValidationErrors(json, normalize: true);
-            if (errors.Count > 0) throw new PolicyValidationException(errors);
+            if (errors.Count > 0)
+                throw new PolicyValidationException(errors.Select(ExplainRetiredIdentifier).ToList());
         }
 
         var policy = JsonSerializer.Deserialize<Policy>(json, JsonOptions)
@@ -76,8 +78,29 @@ public static class PolicySerializer
 
         // Also checked whether or not validate is set, as in the Java port: no rate outside 0.0 to 1.0 can be applied.
         policy.Config?.Review?.Validate();
+
+        // Refused whether or not validate is set, as in the Java port, so a policy that relied on the removed filter
+        // does not silently stop redacting state codes.
+        if (policy.Identifiers?.HasStateAbbreviation == true)
+            throw new PolicyValidationException([StateAbbreviationLocation + ": " + StateAbbreviationRemoved],
+                "The policy uses a removed identifier");
+
         return policy;
     }
+
+    private const string StateAbbreviationLocation = "/identifiers/stateAbbreviation";
+
+    private const string StateAbbreviationRemoved =
+        "the stateAbbreviation filter has been removed: it matched common words such as \"or\" and \"in\" as state "
+        + "abbreviations. Remove identifiers.stateAbbreviation from the policy. To redact full state names, use the "
+        + "state filter; to redact two-letter state codes in a particular context, such as between a city and a ZIP "
+        + "code, use a custom identifier.";
+
+    // The schema's own message for the removed key ("All values fail against the false schema") does not say why.
+    private static string ExplainRetiredIdentifier(string error)
+        => error.StartsWith(StateAbbreviationLocation + ":", StringComparison.OrdinalIgnoreCase)
+            ? StateAbbreviationLocation + ": " + StateAbbreviationRemoved
+            : error;
 
     /// <summary>
     ///     Serializes a <see cref="Policy" /> to a JSON string.

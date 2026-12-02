@@ -173,12 +173,23 @@ public class SplitOffsetTests
     [InlineData("width")]
     [InlineData("characters")]
     [InlineData("character")] // the singular the policy specification's own example uses
-    [InlineData("NEWLINE")] // names are case-insensitive
+    [InlineData("NEWLINE")] // names are case-insensitive in a policy built in code
     public void AnAcceptedSplitMethod_Filters(string method)
     {
         var result = new FilterService().Filter(Policy(method), "ctx", 0, Document);
 
         AssertOffsetsIndexTheInput(Document, result);
+    }
+
+    [Fact]
+    public void AJsonPolicysSplitMethodMustBeLowercaseToPassSchemaValidation()
+    {
+        // Schema 1.4.0 lists the four names in lowercase only; without validation any case is accepted.
+        const string json = "{\"config\":{\"splitting\":{\"enabled\":true,\"method\":\"Newline\"}}}";
+
+        Assert.Throws<PolicyValidationException>(() => PolicySerializer.DeserializeFromJson(json));
+        Assert.Equal("Newline", PolicySerializer.DeserializeFromJson(json, validate: false).Config.Splitting.Method);
+        PolicySerializer.DeserializeFromJson(json.Replace("Newline", "newline"));
     }
 
     [Fact]

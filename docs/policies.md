@@ -52,7 +52,7 @@ public class Policy
 |---|---|---|---|
 | `Enabled` | `enabled` | `false` | Enable splitting of long inputs. |
 | `Threshold` | `threshold` | `10000` | Minimum input length (characters) before splitting applies. |
-| `Method` | `method` | `"newline"` | Split method: `"newline"`, `"width"`, or `"characters"` (`"character"` is accepted as an alias). Names are case-insensitive. An unrecognised name is a policy error. |
+| `Method` | `method` | `"newline"` | Split method: `"newline"`, `"width"`, or `"characters"` (`"character"` is accepted as an alias). A JSON policy must use one of these four names in lowercase to pass schema validation; a policy built in code, or loaded with `validate: false`, accepts any case. An unrecognised name is a policy error. |
 | `Overlap` | `overlap` | `0` | Characters each piece shares with the end of the previous piece. |
 
 ```csharp
@@ -406,7 +406,7 @@ Policy loaded = PolicySerializer.DeserializeFromJson(json);
 it, and throws `PolicyValidationException` listing what failed and where:
 
 ```
-The policy does not match the redaction policy schema (1.3.0):
+The policy does not match the redaction policy schema (1.4.0):
 /identifiers/socialSecurity: All values fail against the false schema
 ```
 

@@ -243,7 +243,6 @@ IList<Span> Span.DropOverlappingSpans(IList<Span> spans);
 | `PhysicianName` | `"physician-name"` |
 | `Section` | `"section"` |
 | `Ssn` | `"ssn"` |
-| `StateAbbreviation` | `"state-abbreviation"` |
 | `StreetAddress` | `"street-address"` |
 | `Surname` | `"surname"` |
 | `TrackingNumber` | `"tracking-number"` |

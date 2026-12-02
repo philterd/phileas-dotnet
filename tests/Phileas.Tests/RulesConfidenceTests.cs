@@ -48,7 +48,6 @@ public class RulesConfidenceTests
     [InlineData("ipAddress", "", "build v1.2.3.4 released", "1.2.3.4", 0.90)]
     [InlineData("macAddress", "", "seen 00:1A:2B:3C:4D:5E today", "00:1A:2B:3C:4D:5E", 0.90)]
     [InlineData("phoneNumberExtension", "", "call 555-0199 x1234 today", "x1234", 0.75)]
-    [InlineData("stateAbbreviation", "", "moved to MD last year", "MD", 0.25)]
     [InlineData("url", "", "see https://www.example.com/path today", "https://www.example.com/path", 0.80)]
     [InlineData("url", "", "see www.example.com/path today", "www.example.com/path", 0.80)]
     [InlineData("url", "\"requireHttpWwwPrefix\":false", "see example.com today", "example.com", 0.10)]

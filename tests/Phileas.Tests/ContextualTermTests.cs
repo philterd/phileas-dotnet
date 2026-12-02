@@ -181,7 +181,6 @@ public class ContextualTermTests
     [InlineData("phoneNumber", "call +44 20 7946 0958 x", "phone +44 20 7946 0958 x")]
     [InlineData("phoneNumberExtension", "call 555-0199 x1234 now", "call 555-0199 x1234 extension")]
     [InlineData("ssn", "ref 123-45-6789 x", "SSN 123-45-6789 x")]
-    [InlineData("stateAbbreviation", "moved to MD last year", "moved to the state of MD")]
     [InlineData("streetAddress", "at 123 Main Street now", "address: 123 Main Street now")]
     [InlineData("trackingNumber", "ref 1Z999AA10123456784 x", "tracking 1Z999AA10123456784 x")]
     [InlineData("url", "see https://www.example.com/path x", "website https://www.example.com/path x")]

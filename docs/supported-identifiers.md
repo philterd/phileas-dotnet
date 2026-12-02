@@ -26,7 +26,6 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `PhoneNumber` | `phoneNumber` | US and international phone numbers |
 | `PhoneNumberExtension` | `phoneNumberExtension` | Phone number extensions (e.g. "ext. 123") |
 | `Ssn` | `ssn` | US Social Security Numbers (`NNN-NN-NNNN`) |
-| `StateAbbreviation` | `stateAbbreviation` | Two-letter US state codes |
 | `StreetAddress` | `streetAddress` | US street addresses |
 | `TrackingNumber` | `trackingNumber` | Shipping/parcel tracking numbers |
 | `Url` | `url` | HTTP/HTTPS URLs |
@@ -113,7 +112,6 @@ The terms are fixed per identifier and cannot be configured:
 | `phoneNumber` | phone, telephone, fax, cell, mobile |
 | `phoneNumberExtension` | phone, extension, ext |
 | `ssn` | ssn, tin, social security, ssid |
-| `stateAbbreviation` | state |
 | `streetAddress` | address, location |
 | `trackingNumber` | tracking, shipment, shipping, mailing, sent, delivered |
 | `url` | web, webpage, website, url, uri, address |
@@ -860,16 +858,6 @@ The JSON key for the filter strategies list is `ssnFilterStrategies`:
     { "strategy": "MASK" }
   ]
 }
-```
-
----
-
-### State Abbreviation
-
-Detects two-letter US state abbreviations (e.g. `CA`, `NY`, `TX`).
-
-```csharp
-Identifiers = new Identifiers { StateAbbreviation = new StateAbbreviation() }
 ```
 
 ---

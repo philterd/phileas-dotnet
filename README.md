@@ -53,7 +53,6 @@ Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended
 | `PhoneNumber`          | Phone numbers                                                                                   |
 | `PhoneNumberExtension` | Phone number extensions                                                                         |
 | `Ssn`                  | US Social Security numbers                                                                      |
-| `StateAbbreviation`    | US state abbreviations                                                                          |
 | `StreetAddress`        | Street addresses                                                                                |
 | `TrackingNumber`       | Parcel tracking numbers                                                                         |
 | `Url`                  | URLs                                                                                            |

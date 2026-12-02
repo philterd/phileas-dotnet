@@ -422,10 +422,6 @@ public class FilterService : IFilterService
             filters.Add(new IbanCodeFilter(ibanConfig, identifiers.IbanCode.OnlyValidIBANCodes,
                 identifiers.IbanCode.AllowSpaces));
         }
-        if (IsEnabled(identifiers.StateAbbreviation))
-            filters.Add(
-                BuildFilter<StateAbbreviationFilter, StateAbbreviationFilterStrategy>(identifiers.StateAbbreviation,
-                    policy, contextService));
         if (IsEnabled(identifiers.Currency))
             filters.Add(
                 BuildFilter<CurrencyFilter, CurrencyFilterStrategy>(identifiers.Currency, policy, contextService));

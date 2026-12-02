@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Phileas.Model;
 using Phileas.Policy.Filters;
@@ -155,9 +156,14 @@ public class Identifiers
     [JsonPropertyName("ssn")]
     public Ssn? Ssn { get; set; }
 
-    /// <summary>Gets or sets the US state abbreviation filter configuration.</summary>
+    // Retired: it matched common words such as "or" and "in" as states (philterd/phisql#93). Kept only so a policy
+    // that still sets it can be refused when it is loaded, rather than silently ignored, as in the Java port.
+    [JsonInclude]
     [JsonPropertyName("stateAbbreviation")]
-    public StateAbbreviation? StateAbbreviation { get; set; }
+    internal JsonElement? RetiredStateAbbreviation { get; set; }
+
+    /// <summary>Whether the policy sets the retired <c>stateAbbreviation</c> identifier to anything but null.</summary>
+    internal bool HasStateAbbreviation => RetiredStateAbbreviation is { ValueKind: not JsonValueKind.Null };
 
     /// <summary>Gets or sets the street address filter configuration.</summary>
     [JsonPropertyName("streetAddress")]
@@ -264,7 +270,6 @@ public class Identifiers
             FilterType.PhoneNumber => PhoneNumber is { Enabled: true },
             FilterType.PhoneNumberExtension => PhoneNumberExtension is { Enabled: true },
             FilterType.Ssn => Ssn is { Enabled: true },
-            FilterType.StateAbbreviation => StateAbbreviation is { Enabled: true },
             FilterType.StreetAddress => StreetAddress is { Enabled: true },
             FilterType.TrackingNumber => TrackingNumber is { Enabled: true },
             FilterType.Url => Url is { Enabled: true },
