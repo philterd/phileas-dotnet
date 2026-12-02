@@ -181,12 +181,12 @@ See [CRYPTO_REPLACE in Filter Strategies](filter-strategies.md#crypto_replace) f
 
 ## Fpe
 
-`Fpe` provides the key and tweak used by the `FPE_ENCRYPT_REPLACE` (Format Preserving Encryption, FF3-1) strategy.
+`Fpe` provides the key and tweak used by the `FPE_ENCRYPT_REPLACE` (Format Preserving Encryption, FF3) strategy. A 56-bit tweak gives FF3-1 and a 64-bit tweak the original FF3; see [Filter Strategies](filter-strategies.md).
 
 | Property | Type | JSON key | Description |
 |---|---|---|---|
-| `Key` | `string?` | `key` | **Hex-encoded** FF3-1 key, or an `env:NAME` reference. |
-| `Tweak` | `string?` | `tweak` | **Hex-encoded** tweak (required by FF3-1; 56- or 64-bit), or an `env:NAME` reference. |
+| `Key` | `string?` | `key` | **Hex-encoded** FF3 key, or an `env:NAME` reference. |
+| `Tweak` | `string?` | `tweak` | **Hex-encoded** tweak (required; 56-bit for FF3-1, recommended, or 64-bit for the original FF3), or an `env:NAME` reference. |
 
 See [FPE_ENCRYPT_REPLACE in Filter Strategies](filter-strategies.md#fpe_encrypt_replace).
 

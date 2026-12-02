@@ -6,7 +6,7 @@ phileas-dotnet is a .NET library for detecting and filtering Personally Identifi
 
 - A comprehensive set of **built-in PII identifiers** covering SSN, ITIN, Canadian SIN, email, phone, credit card, IP, URL, date, ZIP, street address, names, locations, hospitals, custom dictionaries, custom regex identifiers, sections, and more
 - **AI-powered entity detection** through the PhEye filter, backed by a remote NER service
-- **Multiple filter strategies**, including redact, mask, hash, encrypt (AES-GCM / FF3-1 format-preserving), realistic random replacement, static replacement, and others
+- **Multiple filter strategies**, including redact, mask, hash, encrypt (AES-GCM / FF3 format-preserving), realistic random replacement, static replacement, and others
 - **Policy-driven configuration** that defines what to detect and how to replace it using plain C# objects, JSON, or PhiSQL
 - **Referential integrity** through the opt-in `CONTEXT` replacement scope, which keeps random replacements consistent across documents
 - **Span disambiguation** that resolves competing classifications of the same text by surrounding context

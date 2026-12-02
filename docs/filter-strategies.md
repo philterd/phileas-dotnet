@@ -20,7 +20,7 @@ Every other filter type still falls back to `REDACT`.
 | `RANDOM_REPLACE` | `AbstractFilterStrategy.RandomReplace` | Replace with a realistic, type-appropriate fake value |
 | `STATIC_REPLACE` | `AbstractFilterStrategy.StaticReplace` | Replace with a fixed string |
 | `CRYPTO_REPLACE` | `AbstractFilterStrategy.CryptoReplace` | Replace with AES-GCM encrypted ciphertext |
-| `FPE_ENCRYPT_REPLACE` | `AbstractFilterStrategy.FpeEncryptReplace` | Format-preserving encryption (FF3-1) |
+| `FPE_ENCRYPT_REPLACE` | `AbstractFilterStrategy.FpeEncryptReplace` | Format-preserving encryption (FF3; FF3-1 with a 56-bit tweak) |
 | `HASH_SHA256_REPLACE` | `AbstractFilterStrategy.HashSha256Replace` | Replace with the SHA-256 hex digest |
 | `LAST_4` | `AbstractFilterStrategy.Last4` | Keep only the last 4 characters |
 | `MASK` | `AbstractFilterStrategy.Mask` | Overwrite characters with a mask character |
@@ -155,7 +155,7 @@ var policy = new Policy
 
 ### FPE_ENCRYPT_REPLACE
 
-Format-preserving encryption using the **FF3-1** cipher. Requires an `Fpe` block on the `Policy` with a **hex-encoded** `key` and a `tweak`. The tweak is **required** (FF3-1 needs a 56- or 64-bit tweak); the strategy falls back to `REDACT` when the `Fpe` block, key, or tweak is missing.
+Format-preserving encryption using **FF3**, as FF3-1 when the `tweak` is 56 bits (14 hexadecimal characters) and as the original FF3 when it is 64 bits (16 hexadecimal characters). Use a 56-bit tweak: FF3-1 revised FF3's tweak after a published attack on it. NIST's 2025 draft revision of SP 800-38G (https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd) specifies only FF1, citing a later weakness that affects both FF3 and FF3-1. Changing the tweak changes every replacement, and a value decrypts only with the key and tweak that encrypted it. Requires an `Fpe` block on the `Policy` with a **hex-encoded** `key` and a `tweak`. The tweak is **required** (56 or 64 bits); the strategy falls back to `REDACT` when the `Fpe` block, key, or tweak is missing.
 
 ```csharp
 var policy = new Policy
