@@ -114,6 +114,8 @@ public abstract class RegexFilter : RulesFilter
                 span.AlwaysValid = filterPattern.AlwaysValid;
                 span.Classification = filterPattern.Classification ?? Classification;
                 span.Pattern = filterPattern.Format;
+                span.Replacer = token => GetReplacement(policy, context, token, window, confidence,
+                    filterPattern.Classification ?? Classification, filterPattern);
 
                 spans.Add(span);
             }
