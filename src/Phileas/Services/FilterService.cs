@@ -215,7 +215,7 @@ public class FilterService : IFilterService
             ? _disambiguationService.Disambiguate(context, spans)
             : spans;
 
-        var finalSpans = Span.DropOverlappingSpans(disambiguatedSpans);
+        var finalSpans = Span.ResolveOverlappingSpans(disambiguatedSpans, input);
         finalSpans = ApplyGlobalIgnored(policy, finalSpans);
         finalSpans = ApplyGlobalIgnoredPatterns(policy, finalSpans, regexTimeouts);
         var (filteredText, incrementalRedactions) = ApplyReplacements(input, finalSpans);

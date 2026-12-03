@@ -205,6 +205,10 @@ Span.DoesSpanExist(characterStart, characterEnd, spans);
 // Resolve overlapping spans, keeping the longest (then highest confidence,
 // then highest priority, then earliest) and discarding the rest
 IList<Span> Span.DropOverlappingSpans(IList<Span> spans);
+
+// Resolve overlapping spans as FilterService does: as DropOverlappingSpans, but a span
+// that partly overlaps a span of another filter is trimmed rather than dropped
+IList<Span> Span.ResolveOverlappingSpans(IList<Span> spans, string input);
 ```
 
 ---

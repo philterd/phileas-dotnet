@@ -256,6 +256,115 @@ public class Span
     }
 
     /// <summary>
+    ///     Resolves overlapping spans so that no text covered by a span of one filter is left in the output
+    ///     because a span of another filter overlaps part of it. Spans are first resolved as by
+    ///     <see cref="DropOverlappingSpans" />. A dropped span that partly overlaps a kept span of another
+    ///     filter is then restored: the earlier of the two stays whole and the later is trimmed to the text
+    ///     the earlier does not cover. A span that is ignored or not applied changes no text, so it covers
+    ///     nothing here, and is kept only where it overlaps no other span. The given list and spans are not
+    ///     modified. See philterd/phileas#495.
+    /// </summary>
+    /// <param name="spans">The spans, potentially containing overlaps.</param>
+    /// <param name="input">The text the span offsets refer to.</param>
+    /// <returns>A new list of non-overlapping spans ordered by character position.</returns>
+    public static IList<Span> ResolveOverlappingSpans(IList<Span> spans, string input)
+    {
+        var kept = DropOverlappingSpans(spans);
+
+        if (kept.Count == spans.Count)
+            return kept;
+
+        var keptSpans = new HashSet<Span>(kept, ReferenceEqualityComparer.Instance);
+
+        // The earlier of two candidates stays whole, so sort by start, and the longer first at the same start.
+        var candidates = spans
+            .Where(span => ChangesText(span) && (keptSpans.Contains(span) || PartlyOverlapsAnotherFilter(span, kept)))
+            .OrderBy(span => span.CharacterStart)
+            .ThenByDescending(span => span.CharacterEnd)
+            .ToList();
+
+        var resolved = new List<Span>();
+        var coveredTo = 0;
+
+        foreach (var candidate in candidates)
+        {
+            if (candidate.CharacterEnd <= coveredTo)
+                continue;
+
+            if (candidate.CharacterStart >= coveredTo)
+            {
+                resolved.Add(candidate);
+                coveredTo = candidate.CharacterEnd;
+                continue;
+            }
+
+            var trimmed = TrimStart(candidate, coveredTo, input);
+            if (trimmed != null)
+            {
+                resolved.Add(trimmed);
+                coveredTo = candidate.CharacterEnd;
+            }
+        }
+
+        foreach (var span in kept)
+        {
+            if (!ChangesText(span) && !resolved.Any(other => Overlaps(span, other)))
+                resolved.Add(span);
+        }
+
+        return resolved.OrderBy(s => s.CharacterStart).ToList();
+    }
+
+    private static bool ChangesText(Span span)
+    {
+        return span.Applied && !span.Ignored;
+    }
+
+    private static bool Overlaps(Span span1, Span span2)
+    {
+        return span1.CharacterStart < span2.CharacterEnd && span2.CharacterStart < span1.CharacterEnd;
+    }
+
+    // Whether the span overlaps part of a kept span of another filter and lies inside no kept span.
+    private static bool PartlyOverlapsAnotherFilter(Span span, IList<Span> kept)
+    {
+        var partlyOverlaps = false;
+
+        foreach (var other in kept)
+        {
+            if (ReferenceEquals(span, other) || !Overlaps(span, other))
+                continue;
+
+            if (span.CharacterStart >= other.CharacterStart && span.CharacterEnd <= other.CharacterEnd)
+                return false;
+
+            if (span.FilterType != other.FilterType)
+                partlyOverlaps = true;
+        }
+
+        return partlyOverlaps;
+    }
+
+    // A copy of the span starting at the first non-whitespace character at or after start, or null if what is
+    // left has no letter or digit to redact.
+    private static Span? TrimStart(Span span, int start, string input)
+    {
+        var trimmedStart = start;
+        while (trimmedStart < span.CharacterEnd && char.IsWhiteSpace(input[trimmedStart]))
+            trimmedStart++;
+
+        var text = input[trimmedStart..span.CharacterEnd];
+        if (!text.Any(char.IsLetterOrDigit))
+            return null;
+
+        var trimmed = span.Copy();
+        trimmed.CharacterStart = trimmedStart;
+        trimmed.Text = text;
+
+        return trimmed;
+    }
+
+    /// <summary>
     ///     Determines whether <paramref name="span2" /> directly follows <paramref name="span1" /> in
     ///     <paramref name="text" />, separated only by whitespace or a comma.
     /// </summary>

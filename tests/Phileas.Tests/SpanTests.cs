@@ -376,4 +376,88 @@ public class SpanTests
     {
         Assert.Single(Span.DropOverlappingSpans(new List<Span> { S(0, 11), S(10, 22) }));
     }
+
+    private static Span S(int start, int end, FilterType type, string input, bool applied = true)
+    {
+        return Span.Make(start, end, type, "context", 0.8, input[start..end], "***", "salt", false, applied,
+            Array.Empty<string>(), 0);
+    }
+
+    [Fact]
+    public void ResolveOverlappingSpansTrimsTheLaterSpanOfDifferentFilters()
+    {
+        const string input = "DOB 1/2/20 CAD stable.";
+
+        var result = Span.ResolveOverlappingSpans(
+            new List<Span> { S(4, 10, FilterType.Date, input), S(8, 14, FilterType.Currency, input) }, input);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(("1/2/20", FilterType.Date), (result[0].Text, result[0].FilterType));
+        Assert.Equal(("CAD", FilterType.Currency), (result[1].Text, result[1].FilterType));
+        Assert.Equal((11, 14), (result[1].CharacterStart, result[1].CharacterEnd));
+    }
+
+    [Fact]
+    public void ResolveOverlappingSpansKeepsTheOverlapOfTheSameFilterAsDropped()
+    {
+        const string input = "Age: 69 years";
+
+        var result = Span.ResolveOverlappingSpans(
+            new List<Span> { S(0, 7, FilterType.Age, input), S(5, 13, FilterType.Age, input) }, input);
+
+        Assert.Equal("69 years", Assert.Single(result).Text);
+    }
+
+    [Fact]
+    public void ResolveOverlappingSpansDropsASpanInsideAnother()
+    {
+        const string input = "Zip 90210 USD paid";
+
+        var result = Span.ResolveOverlappingSpans(
+            new List<Span> { S(4, 9, FilterType.ZipCode, input), S(4, 13, FilterType.Currency, input) }, input);
+
+        Assert.Equal(FilterType.Currency, Assert.Single(result).FilterType);
+    }
+
+    [Fact]
+    public void ResolveOverlappingSpansDropsARemainderWithNothingToRedact()
+    {
+        const string input = "1/2/20 -";
+
+        var result = Span.ResolveOverlappingSpans(
+            new List<Span> { S(0, 6, FilterType.Date, input), S(4, 8, FilterType.Currency, input) }, input);
+
+        Assert.Equal(FilterType.Date, Assert.Single(result).FilterType);
+    }
+
+    [Fact]
+    public void ResolveOverlappingSpansDoesNotLetASpanThatChangesNoTextHideAnother()
+    {
+        const string input = "Call 555-0187 USD today.";
+
+        // The longer currency span wins the ranking but changes no text, so the phone number is kept. The
+        // date span changes no text either and overlaps nothing, so it stays.
+        var result = Span.ResolveOverlappingSpans(new List<Span>
+        {
+            S(5, 13, FilterType.PhoneNumber, input),
+            S(9, 18, FilterType.Currency, input, applied: false),
+            S(18, 23, FilterType.Date, input, applied: false)
+        }, input);
+
+        Assert.Equal(new[] { FilterType.PhoneNumber, FilterType.Date }, result.Select(s => s.FilterType));
+    }
+
+    [Fact]
+    public void ResolveOverlappingSpansLeavesTheInputAndItsSpansUnchanged()
+    {
+        const string input = "DOB 1/2/20 CAD stable.";
+        var later = S(8, 14, FilterType.Currency, input);
+        var spans = new List<Span> { S(4, 10, FilterType.Date, input), later };
+
+        Span.ResolveOverlappingSpans(spans, input);
+
+        Assert.Equal(2, spans.Count);
+        Assert.Equal(8, later.CharacterStart);
+        Assert.Equal("20 CAD", later.Text);
+    }
 }
