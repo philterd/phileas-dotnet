@@ -146,8 +146,10 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
         var window = GetWindow(text, characterStart, characterEnd);
         var replacement = GetReplacement(policy, context, token, window, confidence, Classification, null);
         if (replacement == null) return null;
-        return Span.Make(characterStart, characterEnd, FilterType, context, confidence, token, replacement.Value,
+        var span = Span.Make(characterStart, characterEnd, FilterType, context, confidence, token, replacement.Value,
             replacement.Salt, ignored, replacement.Applied, window, Priority, replacement.Color);
+        span.Replacer = t => GetReplacement(policy, context, t, window, confidence, Classification, null);
+        return span;
     }
 
     private int GetMaxNgrams()

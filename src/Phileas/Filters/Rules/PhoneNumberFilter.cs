@@ -139,9 +139,11 @@ public class PhoneNumberFilter : RulesFilter
             var replacement = GetReplacement(policy, context, text, window, confidence, Classification, null);
             if (replacement == null) continue; // no strategy's condition was satisfied: leave it
 
-            spans.Add(Span.Make(start, end, FilterType, context, confidence, text,
+            var span = Span.Make(start, end, FilterType, context, confidence, text,
                 replacement.Value, replacement.Salt, IsIgnored(text), replacement.Applied, window, Priority,
-                replacement.Color));
+                replacement.Color);
+            span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null);
+            spans.Add(span);
         }
 
         var filtered = PostFilter(spans, input);

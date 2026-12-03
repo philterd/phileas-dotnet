@@ -448,6 +448,35 @@ public class SpanTests
     }
 
     [Fact]
+    public void ReplaceTrimmedTextMakesTheReplacementFromTheTrimmedText()
+    {
+        const string input = "DOB 1/2/20 CAD stable.";
+        var spans = new List<Span> { S(4, 10, FilterType.Date, input), S(8, 14, FilterType.Currency, input) };
+        foreach (var span in spans)
+            span.Replacer = token => new Replacement("<" + token + ">", string.Empty);
+
+        var result = Span.ResolveOverlappingSpans(spans, input);
+        foreach (var span in result)
+            span.ReplaceTrimmedText();
+
+        Assert.Equal((null, "***"), (result[0].MatchedText, result[0].Replacement));
+        Assert.Equal(("20 CAD", "<CAD>"), (result[1].MatchedText, result[1].Replacement));
+    }
+
+    [Fact]
+    public void ReplaceTrimmedTextKeepsTheReplacementWhenNoStrategyApplies()
+    {
+        const string input = "DOB 1/2/20 CAD stable.";
+        var later = S(8, 14, FilterType.Currency, input);
+        later.Replacer = _ => null;
+
+        var result = Span.ResolveOverlappingSpans(new List<Span> { S(4, 10, FilterType.Date, input), later }, input);
+        result[1].ReplaceTrimmedText();
+
+        Assert.Equal("***", result[1].Replacement);
+    }
+
+    [Fact]
     public void ResolveOverlappingSpansLeavesTheInputAndItsSpansUnchanged()
     {
         const string input = "DOB 1/2/20 CAD stable.";

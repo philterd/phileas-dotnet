@@ -115,6 +115,20 @@ public class Span
     public string? Color { get; set; }
 
     /// <summary>
+    ///     Gets or sets what makes this span's replacement for a token, as the filter that found the span would, or
+    ///     <see langword="null" /> when the filter set none. Used when overlap resolution trims the span. Not serialized.
+    /// </summary>
+    [JsonIgnore]
+    public Func<string, Replacement?>? Replacer { get; set; }
+
+    /// <summary>
+    ///     Gets or sets what the span's filter matched, when overlap resolution trimmed the span to less than that;
+    ///     otherwise <see langword="null" />. Not serialized.
+    /// </summary>
+    [JsonIgnore]
+    public string? MatchedText { get; set; }
+
+    /// <summary>
     ///     Creates a new <see cref="Span" /> with the specified values.
     /// </summary>
     /// <param name="characterStart">Zero-based start index of the entity in the input text.</param>
@@ -189,8 +203,31 @@ public class Span
             LowerLeftY = LowerLeftY,
             UpperRightX = UpperRightX,
             UpperRightY = UpperRightY,
-            Color = Color
+            Color = Color,
+            Replacer = Replacer,
+            MatchedText = MatchedText
         };
+    }
+
+    /// <summary>
+    ///     Makes this span's replacement again from its current text, after overlap resolution trimmed it, so the
+    ///     replacement holds none of the text another span covers. The replacement is kept if the span was not
+    ///     trimmed, its filter set no <see cref="Replacer" />, or no strategy applies to the trimmed text, so the
+    ///     text the span covers is still replaced. See philterd/phileas#503.
+    /// </summary>
+    public void ReplaceTrimmedText()
+    {
+        if (MatchedText == null || Replacer == null)
+            return;
+
+        var remade = Replacer(Text);
+
+        if (remade is { Applied: true })
+        {
+            Replacement = remade.Value;
+            Salt = remade.Salt;
+            Color = remade.Color;
+        }
     }
 
     /// <summary>Returns copies of <paramref name="spans" /> with their character offsets shifted by <paramref name="offset" />.</summary>
@@ -360,6 +397,7 @@ public class Span
         var trimmed = span.Copy();
         trimmed.CharacterStart = trimmedStart;
         trimmed.Text = text;
+        trimmed.MatchedText = span.MatchedText ?? span.Text;
 
         return trimmed;
     }

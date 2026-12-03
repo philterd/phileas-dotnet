@@ -83,6 +83,21 @@ public class OverlappingSpansEndToEndTests
         Assert.Equal("Call {{{REDACTED-phone-number}}} USD today.", Filter(policy, "Call 555-0187 USD today."));
     }
 
+    [Theory]
+    [InlineData("Call 555-0187 USD today.", "Call {{{REDACTED-phone-number}}} US* today.")]
+    [InlineData("DOB 1/2/20 CAD stable.", "DOB {{{REDACTED-date}}} CA* stable.")]
+    public void ATrimmedSpan_IsReplacedFromTheTextItCovers(string input, string expected)
+    {
+        // Made from the whole match, the replacement would put back the start of the other span: 0187**** and 20 C**.
+        var policy = CreatePolicy();
+        policy.Identifiers.Currency = new Currency
+        {
+            Strategies = new List<CurrencyFilterStrategy> { new() { Strategy = AbstractFilterStrategy.Truncate } }
+        };
+
+        Assert.Equal(expected, Filter(policy, input));
+    }
+
     [Fact]
     public void AnIgnoredSpan_DoesNotHideTheSpanItOverlaps()
     {
