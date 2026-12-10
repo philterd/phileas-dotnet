@@ -39,6 +39,7 @@ public abstract class AbstractFilterStrategy
     public const string CryptoReplace = "CRYPTO_REPLACE";
     public const string FpeEncryptReplace = "FPE_ENCRYPT_REPLACE";
     public const string HashSha256Replace = "HASH_SHA256_REPLACE";
+    public const string HmacSha256Replace = "HMAC_SHA256_REPLACE";
     public const string Last4 = "LAST_4";
     public const string Mask = "MASK";
     public const string Same = "SAME";
@@ -50,6 +51,8 @@ public abstract class AbstractFilterStrategy
     public const string TruncateToYear = "TRUNCATE_TO_YEAR";
     public const string Shift = "SHIFT";
     public const string Relative = "RELATIVE";
+    public const string ZeroLeading = "ZERO_LEADING";
+    public const string SafeHarbor = "SAFE_HARBOR";
 
     // Replacement scope.
     public const string ReplacementScopeDocument = "DOCUMENT";
@@ -145,6 +148,21 @@ public abstract class AbstractFilterStrategy
     /// </summary>
     [JsonPropertyName("salt")]
     public bool Salt { get; set; } = false;
+
+    /// <summary>
+    ///     Gets or sets how many lowercase hex characters of the HMAC the <c>HMAC_SHA256_REPLACE</c> strategy keeps,
+    ///     from 16 to 64. Defaults to 64 when unset.
+    /// </summary>
+    [JsonPropertyName("hmacLength")]
+    public int? HmacLength { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the template of an <c>HMAC_SHA256_REPLACE</c> replacement: <c>%h</c> is the token, <c>%t</c>
+    ///     the filter-type slug, and <c>%l</c> the classification label (empty when there is none). It must contain
+    ///     <c>%h</c> and must not contain <c>%v</c>. Defaults to <c>"%h"</c> when unset.
+    /// </summary>
+    [JsonPropertyName("hmacFormat")]
+    public string? HmacFormat { get; set; }
 
     /// <summary>
     ///     Gets or sets how the <c>RANDOM_REPLACE</c> strategy produces replacement values:

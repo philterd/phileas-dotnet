@@ -11,6 +11,7 @@ public class Policy
     public Config Config { get; set; }
     public Crypto? Crypto { get; set; }
     public Fpe? Fpe { get; set; }
+    public Hmac? Hmac { get; set; }
     public Identifiers Identifiers { get; set; }
     public List<Ignored> Ignored { get; set; }
     public List<IgnoredPattern> IgnoredPatterns { get; set; }
@@ -192,6 +193,22 @@ See [FPE_ENCRYPT_REPLACE in Filter Strategies](filter-strategies.md#fpe_encrypt_
 
 ---
 
+## Hmac
+
+`Hmac` provides the key used by the `HMAC_SHA256_REPLACE` strategy.
+
+| Property | Type | JSON key | Description |
+|---|---|---|---|
+| `Key` | `string?` | `key` | The HMAC key, used as the UTF-8 bytes of its text, or an `env:NAME` reference. |
+
+```json
+{ "hmac": { "key": "env:HMAC_KEY" } }
+```
+
+See [HMAC_SHA256_REPLACE in Filter Strategies](filter-strategies.md#hmac_sha256_replace).
+
+---
+
 ## Identifiers
 
 `Identifiers` lists which PII types the policy should detect. Set the corresponding property to a non-`null` value to enable that filter. See [Supported Identifiers](supported-identifiers.md) for the full list.
@@ -216,7 +233,7 @@ Each identifier class extends `AbstractPolicyFilter` and supports these common o
 | `Ignored` | `ignored` | `List<string>?` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `List<string>?` | `null` | Files whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `List<IgnoredPattern>?` | `null` | Regex patterns whose matches are not redacted. |
-| `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and used by span disambiguation; `0` uses the default (5). |
+| `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `int` | `0` | Higher-priority filter spans win when spans overlap. |
 
 ---

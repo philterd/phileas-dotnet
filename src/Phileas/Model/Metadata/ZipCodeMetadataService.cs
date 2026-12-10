@@ -26,6 +26,7 @@ namespace Phileas.Model.Metadata;
 public class ZipCodeMetadataService
 {
     private readonly Dictionary<string, int> _zipCodesFromCensus = new();
+    private readonly Dictionary<string, int> _prefixPopulations = new();
 
     /// <summary>Creates the service, loading the bundled census data.</summary>
     public ZipCodeMetadataService()
@@ -42,7 +43,12 @@ public class ZipCodeMetadataService
         {
             if (line.StartsWith('#')) continue;
             var parts = line.Split(',');
-            _zipCodesFromCensus[parts[0]] = int.Parse(parts[1], CultureInfo.InvariantCulture);
+            var population = int.Parse(parts[1], CultureInfo.InvariantCulture);
+            _zipCodesFromCensus[parts[0]] = population;
+
+            if (parts[0].Length < 3) continue;
+            var prefix = parts[0][..3];
+            _prefixPopulations[prefix] = _prefixPopulations.GetValueOrDefault(prefix) + population;
         }
     }
 
@@ -55,5 +61,14 @@ public class ZipCodeMetadataService
         return _zipCodesFromCensus.TryGetValue(zipCode, out var population)
             ? (population, true)
             : (-1, false);
+    }
+
+    /// <summary>
+    ///     Returns the total population of the ZIP codes that start with the three-digit <paramref name="prefix" />, or
+    ///     0 when the census data has none.
+    /// </summary>
+    public int GetPopulationForPrefix(string prefix)
+    {
+        return _prefixPopulations.GetValueOrDefault(prefix);
     }
 }

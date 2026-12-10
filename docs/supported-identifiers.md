@@ -77,7 +77,7 @@ public abstract class AbstractPolicyFilter
 | `Ignored` | `ignored` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `null` | Files whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `null` | Regex patterns whose matches are not redacted. |
-| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and used by span disambiguation; `0` uses the default (5). |
+| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `0` | Higher-priority filter spans win when spans overlap. |
 
 In addition, each identifier exposes a `Strategies` list that lets you override the default `REDACT` behaviour. See [Filter Strategies](filter-strategies.md) for all available strategies.
@@ -744,6 +744,10 @@ A `1` punctuated differently from the number is not read as a country code, so `
 
 > The `region` property requires redaction policy schema 1.2.0.
 
+#### A period that ends a sentence
+
+libphonenumber reads `.` and whitespace as separators, so a number at the end of a sentence and a number at the start of the next one could be read as one phone number. A period after a digit and before whitespace, including a non-breaking space, ends a number when at least 7 digits of the number come before it, not counting a `+` country code or, with a country code 1 region, a leading `1`. So `SSN 123-45-6789. 57-year-old male.` has no phone number, and in `Call 412-555-0187. 57 people called.` only `412-555-0187` is detected. Numbers that end consecutive sentences, as in `Call (412) 555-0187. 412-555-0188. 78 people.`, are each detected. With fewer digits the period is read as a separator, so `412. 555. 0187`, `412. 555-0187` and `(412) 555. 0187` are each detected as one number.
+
 #### Leniency
 
 `leniency` sets the [libphonenumber leniency](https://github.com/google/libphonenumber) every scan uses. Each level detects a subset of what the one before it detects:
@@ -979,6 +983,8 @@ Identifiers = new Identifiers
 ```
 
 > The ZIP code strategies list uses the (singular) JSON key `zipCodeFilterStrategy`. The `population` [filter condition](filter-conditions.md#population-conditions) also uses the bundled census data.
+
+Two strategies apply only to ZIP codes: [`ZERO_LEADING`](filter-strategies.md#zero_leading) and [`SAFE_HARBOR`](filter-strategies.md#safe_harbor).
 
 ---
 

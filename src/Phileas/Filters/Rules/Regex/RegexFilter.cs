@@ -15,6 +15,7 @@
  */
 
 using System.Text.RegularExpressions;
+using Phileas.Filters.Conditions;
 using Phileas.Model;
 
 namespace Phileas.Filters.Rules.Regex;
@@ -101,8 +102,14 @@ public abstract class RegexFilter : RulesFilter
                 var confidence = ApplyContextualTerms(analyzer.ContextualTerms,
                     ApplyConfidenceModifiers(filterPattern, input, matchStart, matchEnd), input, matchStart, matchEnd);
 
+                // Only a date class, as in 'token is "birthdate"', is decided from the surrounding words.
+                var conditionWindow = FilterType == FilterType.Date
+                                      && Strategies.Any(strategy => !string.IsNullOrEmpty(strategy.Condition))
+                    ? DateClasses.GetWindow(input, matchStart, matchEnd, WindowSize)
+                    : null;
+
                 var replacement = GetReplacement(policy, context, matchText, window, confidence,
-                    filterPattern.Classification ?? Classification, filterPattern);
+                    filterPattern.Classification ?? Classification, filterPattern, conditionWindow);
                 if (replacement == null) continue; // no strategy's condition was satisfied: leave it
 
                 var span = Span.Make(

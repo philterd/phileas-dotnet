@@ -641,12 +641,24 @@ public class FilterService : IFilterService
             .WithIgnoredPatterns(policyFilter.IgnoredPatterns ?? new List<IgnoredPattern>())
             .WithCrypto(policy.Crypto)
             .WithFpe(policy.Fpe)
+            .WithHmac(policy.Hmac)
+            .WithHmacCaseInsensitive(policyFilter is Policy.Filters.Identifier identifier
+                                     && IsCaseInsensitive(identifier, policy))
             .WithWindowSize(policyFilter.GetWindowSizeOrDefault(DefaultWindowSize))
             .WithPriority(policyFilter.Priority)
             .WithPostFilters(policy.Config.PostFilters)
             .Build();
     }
 
+
+    // Custom identifiers with one classification share one set of values, so a value is lowercased before it is hashed
+    // only when none of them is case-sensitive.
+    private static bool IsCaseInsensitive(Policy.Filters.Identifier identifier, PhileasPolicy policy)
+    {
+        return policy.Identifiers.CustomIdentifiers?
+            .Where(other => other.Classification == identifier.Classification)
+            .All(other => !other.CaseSensitive) ?? !identifier.CaseSensitive;
+    }
 
     private static AbstractFilterStrategy CreateDictionaryRuntimeStrategy(FilterType filterType)
     {

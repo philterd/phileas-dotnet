@@ -299,6 +299,7 @@ public class Policy
     public Config Config { get; set; }
     public Crypto? Crypto { get; set; }
     public Fpe? Fpe { get; set; }
+    public Hmac? Hmac { get; set; }
     public Identifiers Identifiers { get; set; }
     public List<Ignored> Ignored { get; set; }
     public List<IgnoredPattern> IgnoredPatterns { get; set; }
@@ -332,6 +333,8 @@ var config = new FilterConfiguration.Builder()
 | `WithIgnoredPatterns(IList<IgnoredPattern>)` | Sets the list of ignored regex patterns. |
 | `WithCrypto(Crypto?)` | Provides the AES key for `CRYPTO_REPLACE`. |
 | `WithFpe(Fpe?)` | Provides FPE key/tweak for `FPE_ENCRYPT_REPLACE`. |
+| `WithHmac(Hmac?)` | Provides the key for `HMAC_SHA256_REPLACE`. |
+| `WithHmacCaseInsensitive(bool)` | Lowercases a value before `HMAC_SHA256_REPLACE` hashes it. |
 | `WithWindowSize(int)` | Sets the context window size. |
 | `WithPriority(int)` | Sets the filter priority. |
 | `WithPostFilters(Policy.PostFilters?)` | Sets the post-filter cleanup options. |

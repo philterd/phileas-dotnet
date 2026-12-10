@@ -35,7 +35,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
         string? classification, FilterPattern? filterPattern)
     {
         if (string.IsNullOrEmpty(Condition)) return true;
-        return ConditionEvaluator.Evaluate(Condition, context, token, confidence, classification);
+        return ConditionEvaluator.Evaluate(Condition, context, token, confidence, classification, window);
     }
 
     /// <summary>
@@ -110,6 +110,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
             Abbreviate => new Replacement(AbbreviateToken(token), salt),
             Last4 => new Replacement(token.Length >= 4 ? token[^4..] : token, salt),
             HashSha256Replace => new Replacement(HashSha256(token + salt), salt),
+            HmacSha256Replace => new Replacement(HmacToken(token, classification, filterType), string.Empty),
             CryptoReplace => crypto != null
                 ? new Replacement("{{" + Utils.Encryption.Encrypt(token, crypto) + "}}", salt)
                 : new Replacement(GetRedactedToken(token, classification, filterType), salt),
@@ -283,6 +284,17 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
         return Convert.ToHexString(bytes).ToLower();
+    }
+
+    private string HmacToken(string token, string? classification, FilterType filterType)
+    {
+        // Checked when the filter is built, so this is reached only by a strategy used without its filter.
+        var key = Hmac?.GetKey();
+        if (string.IsNullOrEmpty(key))
+            throw new InvalidOperationException("HMAC_SHA256_REPLACE needs the policy's hmac key.");
+
+        return HmacReplacement.Create(token, filterType, classification, key, HmacCaseInsensitive, HmacLength,
+            HmacFormat);
     }
 
     private Replacement FpeReplacement(string context, string token, string[] window, double confidence,

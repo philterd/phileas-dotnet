@@ -51,6 +51,7 @@ public static class PolicySerializer
     /// <exception cref="PolicyValidationException">
     ///     The policy does not match the schema and <paramref name="validate" /> is
     ///     <see langword="true" />, or, whatever <paramref name="validate" /> is, a strategy condition does not parse,
+    ///     an <c>HMAC_SHA256_REPLACE</c> setting or key is missing or invalid, a date strategy sets <c>shiftKey</c>,
     ///     <c>config.review.samplingRate</c> is not from 0.0 to 1.0, or the policy sets the removed
     ///     <c>identifiers.stateAbbreviation</c>.
     /// </exception>
@@ -75,6 +76,9 @@ public static class PolicySerializer
         // Checked whether or not validate is set: a condition that does not parse cannot be applied under any
         // schema version, and rejecting it here is better than failing on the first document. See #143.
         PolicyConditions.Validate(policy);
+
+        // Also whatever validate is: ignoring these settings would give output the policy did not ask for.
+        PolicyStrategies.Validate(policy);
 
         // Also checked whether or not validate is set, as in the Java port: no rate outside 0.0 to 1.0 can be applied.
         policy.Config?.Review?.Validate();

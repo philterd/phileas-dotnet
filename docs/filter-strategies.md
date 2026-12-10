@@ -2,7 +2,7 @@
 
 A **filter strategy** controls what happens to a detected PII token. Each identifier type supports a `Strategies` list; the first strategy whose `condition` evaluates to `true`, or that has no condition, is applied. If every strategy has a condition and none is satisfied, the value is left unchanged. If the list is empty, the default `REDACT` strategy is used.
 
-Every strategy is available on every identifier type, including the dictionary-backed ones
+Except for the strategies marked below as date or ZIP code only, every strategy is available on every identifier type, including the dictionary-backed ones
 (`surname`, `firstName`, `city`, `county`, `state`, `hospital`) and the custom `dictionaries`
 list, and behaves the same on each.
 
@@ -22,6 +22,7 @@ Every other filter type still falls back to `REDACT`.
 | `CRYPTO_REPLACE` | `AbstractFilterStrategy.CryptoReplace` | Replace with AES-GCM encrypted ciphertext |
 | `FPE_ENCRYPT_REPLACE` | `AbstractFilterStrategy.FpeEncryptReplace` | Format-preserving encryption (FF3; FF3-1 with a 56-bit tweak) |
 | `HASH_SHA256_REPLACE` | `AbstractFilterStrategy.HashSha256Replace` | Replace with the SHA-256 hex digest |
+| `HMAC_SHA256_REPLACE` | `AbstractFilterStrategy.HmacSha256Replace` | Replace with a keyed hash (HMAC-SHA256), the same for a value in every document |
 | `LAST_4` | `AbstractFilterStrategy.Last4` | Keep only the last 4 characters |
 | `MASK` | `AbstractFilterStrategy.Mask` | Overwrite characters with a mask character |
 | `ABBREVIATE` | `AbstractFilterStrategy.Abbreviate` | Reduce the token to the initials of its words |
@@ -31,6 +32,8 @@ Every other filter type still falls back to `REDACT`.
 | `SHIFT` | `AbstractFilterStrategy.Shift` | Shift a detected date by a configurable offset (date filters only). `SHIFT_DATE` is accepted as an alias |
 | `TRUNCATE_TO_YEAR` | `AbstractFilterStrategy.TruncateToYear` | Replace a detected date with its year (date filters only) |
 | `RELATIVE` | `AbstractFilterStrategy.Relative` | Replace a detected date with a readable interval from today (date filters only) |
+| `ZERO_LEADING` | `AbstractFilterStrategy.ZeroLeading` | Replace the first three digits of a ZIP code with `000` (ZIP code filters only) |
+| `SAFE_HARBOR` | `AbstractFilterStrategy.SafeHarbor` | Apply the HIPAA Safe Harbor rule for ZIP codes (ZIP code filters only) |
 
 ---
 
@@ -204,6 +207,53 @@ new EmailAddressFilterStrategy
 ```json
 { "strategy": "HASH_SHA256_REPLACE", "salt": true }
 ```
+
+---
+
+### HMAC_SHA256_REPLACE
+
+Replaces the token with its HMAC-SHA256 under a secret key. The same value gets the same replacement in every document, context, and machine that uses the key, with no stored mapping. Unlike `HASH_SHA256_REPLACE`, a replacement cannot be looked up by hashing candidate values without the key. Anyone with the key can compute the replacement of a value they know, so this is pseudonymization: keep the key secret.
+
+The key is set in the policy's `hmac` block (see [Hmac](policies.md#hmac)):
+
+```json
+{
+  "hmac": { "key": "env:HMAC_KEY" },
+  "identifiers": {
+    "ssn": {
+      "ssnFilterStrategies": [{
+        "strategy": "HMAC_SHA256_REPLACE",
+        "hmacLength": 16,
+        "hmacFormat": "[%t-%h]"
+      }]
+    }
+  }
+}
+```
+
+With the key `test-key`, `123-45-6789` becomes `[ssn-e14a1195aad4a72f]`.
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `HmacLength` | `hmacLength` | `64` | How many hex characters of the HMAC to keep, from 16 to 64. |
+| `HmacFormat` | `hmacFormat` | `%h` | The template of the replacement. `%h` is the hash, `%t` the filter type name, and `%l` the classification label, as in `redactionFormat`. It must contain `%h` and must not contain `%v`. Any other character is written as it is. |
+
+`salt` has no effect on this strategy. It can also be the `fallbackStrategy` of [MAP_REPLACE](#map_replace).
+
+A policy that uses the strategy on an enabled filter is refused when it is loaded if it has no `hmac` key, the key names an environment variable that is not set or is empty, or either property above is invalid. A policy built in code is refused when it is first used.
+
+**Reproducing a replacement.** The Java port gives the same hash for the same value and key, except for a case-insensitive custom identifier whose value has a Greek capital sigma (`Σ`) at the end of a word, which Java lowercases to `ς` and .NET to `σ`. The text around the hash can differ, because the ports have different names for some filter types: `%t` is `identifier` for a custom identifier here and `id` in Java. To compute the hash yourself:
+
+1. Normalize the value with Unicode NFKC. Then, by filter:
+    - `ssn`, `itin`, and `canadaSin`: keep only the digits 0 to 9, so `123-45-6789` and `123456789` give the same hash.
+    - `driversLicense` and `passportNumber`: convert to uppercase and remove spaces and hyphens.
+    - Any other filter: remove surrounding whitespace. A custom identifier's value is then lowercased if every custom identifier with its classification has `caseSensitive` set to `false`.
+2. Compute the HMAC-SHA256 of the value's UTF-8 bytes, with the key's UTF-8 bytes as the HMAC key.
+3. Write it as lowercase hex and keep the first `hmacLength` characters.
+
+> Use a long random key, and do not reuse a key used for `shiftKey` in the Java port. That date shift is computed from the same HMAC, so a replacement made under the same key would reveal it.
+
+> .NET skips the NFKC step when an application runs in [globalization-invariant mode](https://learn.microsoft.com/dotnet/core/runtime-config/globalization), as the [REST service](rest-service.md) does. A value with characters that NFKC changes, such as a non-breaking space, an accent stored as a separate character, or full-width digits, then gets a different hash than it does elsewhere. ASCII values are not affected.
 
 ---
 
@@ -422,6 +472,8 @@ var policy = new Policy
 }
 ```
 
+> The policy schema's `shiftKey` property, a shift computed from a subject's identifier, is not supported yet. A policy that sets it is refused when it is loaded.
+
 #### Random shift in a context
 
 With `shiftRandom` and the default `replacementScope` of `DOCUMENT`, each date is shifted by its own random amount, so the dates in a document lose their order and the days between them.
@@ -510,6 +562,32 @@ A detected token that cannot be parsed as a date falls back to `REDACT`.
 |---|---|
 | `DOB: January 15, 1990` | `DOB: 36 years 8 months ago` |
 | `Admitted: 3/1/2024` | `Admitted: 2 years 6 months ago` |
+
+---
+
+### ZERO_LEADING
+
+> **ZIP code filters only.**
+
+Replaces the first three digits of a ZIP code with `000` and keeps the last two, dropping a ZIP+4 extension: `90210` and `90210-0110` both become `00010`.
+
+```json
+{ "identifiers": { "zipCode": { "zipCodeFilterStrategy": [{ "strategy": "ZERO_LEADING" }] } } }
+```
+
+---
+
+### SAFE_HARBOR
+
+> **ZIP code filters only.**
+
+Applies the HIPAA Safe Harbor rule for ZIP codes (45 CFR 164.514(b)(2)(i)(B)): the ZIP code is replaced with its first three digits when more than 20,000 people live in all the ZIP codes that share them, and with `000` otherwise. `90210` becomes `902`, and `05901` becomes `000`. Digits with no population data also become `000`.
+
+```json
+{ "identifiers": { "zipCode": { "zipCodeFilterStrategy": [{ "strategy": "SAFE_HARBOR" }] } } }
+```
+
+The population comes from the bundled census data, which is an approximation. This strategy covers only the ZIP code part of the Safe Harbor method; validate the output against your own data and requirements.
 
 ---
 

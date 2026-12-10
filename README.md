@@ -302,9 +302,12 @@ var policy = new PhileasPolicy
 | `AbstractFilterStrategy.Mask`              | `MASK`                | Replace with a mask character (default `*`)                                        |
 | `AbstractFilterStrategy.Last4`             | `LAST_4`              | Keep the last 4 characters, mask the rest                                          |
 | `AbstractFilterStrategy.HashSha256Replace` | `HASH_SHA256_REPLACE` | Replace with the SHA-256 hash of the original value                                |
+| `AbstractFilterStrategy.HmacSha256Replace` | `HMAC_SHA256_REPLACE` | Replace with a keyed hash (HMAC-SHA256) of the value                               |
 | `AbstractFilterStrategy.CryptoReplace`     | `CRYPTO_REPLACE`      | Encrypt the value                                                                  |
 | `AbstractFilterStrategy.FpeEncryptReplace` | `FPE_ENCRYPT_REPLACE` | Format-preserving encryption                                                       |
 | `AbstractFilterStrategy.ShiftDate`         | `SHIFT_DATE`          | Shift a detected date by configured days, months, and/or years (date filters only) |
+| `AbstractFilterStrategy.ZeroLeading`       | `ZERO_LEADING`        | Replace the first three digits of a ZIP code with `000` (ZIP code filters only)    |
+| `AbstractFilterStrategy.SafeHarbor`        | `SAFE_HARBOR`         | Apply the HIPAA Safe Harbor rule for ZIP codes (ZIP code filters only)             |
 
 ### Static replacement example
 
