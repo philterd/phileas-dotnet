@@ -484,6 +484,24 @@ public class PhoneNumberFilterTests
         Assert.Equal(number, span.Text);
     }
 
+    // libphonenumber can find nothing in a run of numbers, or split it in the wrong place.
+    [Theory]
+    [InlineData("US", "Call (412) 555-0187. 412-555-0188. 78 people.", "(412) 555-0187|412-555-0188")]
+    [InlineData("US", "Call 412-555-0187. 412-555-0188. 412-555-0189. 5 people.",
+        "412-555-0187|412-555-0188|412-555-0189")]
+    [InlineData("DE", "Call +49 30 2345678. 0171 2345678. 089 234567. Danke.",
+        "+49 30 2345678|0171 2345678|089 234567")]
+    [InlineData("GB", "Call 07700 900123. 78 people.", "07700 900123")]
+    [InlineData("US", "Call 412-555-0187 412. 555. 0188. Thanks.", "412-555-0187|412. 555. 0188")]
+    public void Filter_FindsEachNumberInARunOfNumbers(string region, string input, string expected)
+    {
+        var filter = CreateFilter(region);
+
+        var spans = filter.Filter(CreatePolicy(), "test", 0, input).Spans.OrderBy(span => span.CharacterStart);
+
+        Assert.Equal(expected.Split('|'), spans.Select(span => span.Text));
+    }
+
     [Theory]
     [InlineData("SSN 123-45-6789. 57-year-old male.", "SSN {{{REDACTED-ssn}}}. {{{REDACTED-age}}} male.")]
     [InlineData("Call 412-555-0187. 57 people called.", "Call {{{REDACTED-phone-number}}}. 57 people called.")]

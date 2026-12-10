@@ -159,43 +159,54 @@ public class PhoneNumberFilter : RulesFilter
     /// <summary>
     ///     Finds the numbers in <paramref name="text" /> for <paramref name="region" />, as libphonenumber does, but
     ///     without a number running across the end of a sentence. libphonenumber reads <c>.</c> and whitespace as
-    ///     separators, so in <c>SSN 123-45-6789. 57-year-old male.</c> it finds <c>123-45-6789. 57</c> (#190). Such a
-    ///     match is dropped, and the text is scanned again as a same-length copy in which each period that ended a
-    ///     number in it is replaced by <c>;</c>, which libphonenumber does not read as part of a number. Cutting a run
-    ///     of numbers can change how libphonenumber splits the rest of it, so a match from the copy is kept only where
-    ///     it takes in whole every match kept from the text that it overlaps, as <c>555-0187</c> in
-    ///     <c>Call 555-0187. 123 people</c> replaces <c>555-0187. 123</c>. Text with no such match is scanned once.
+    ///     separators, so in <c>SSN 123-45-6789. 57-year-old male.</c> it finds <c>123-45-6789. 57</c> (#190), and in
+    ///     a run of numbers such as <c>(412) 555-0187. 412-555-0188. 78 people</c> it can find nothing at all. So a
+    ///     same-length copy is also scanned, in which every period that ends a number is replaced by <c>;</c>, which
+    ///     libphonenumber does not read as part of a number.
     /// </summary>
     private List<PhoneNumberMatch> FindNumbers(string text, string region)
     {
-        var kept = new List<PhoneNumberMatch>();
-        var numberEnds = new List<int>();
-        foreach (var match in PhoneUtil.FindNumbers(text, region, _leniency, long.MaxValue))
-        {
-            var ends = FindNumberEnds(text, match.Start, match.Start + match.Length);
-            if (ends.Count == 0)
-                kept.Add(match);
-            else
-                numberEnds.AddRange(ends);
-        }
+        var matches = PhoneUtil.FindNumbers(text, region, _leniency, long.MaxValue).ToList();
 
-        if (numberEnds.Count == 0) return kept;
+        var numberEnds = FindNumberEnds(text, 0, text.Length);
+        if (numberEnds.Count == 0) return matches;
 
         var copy = text.ToCharArray();
         foreach (var position in numberEnds)
             copy[position] = ';';
 
-        var found = new List<PhoneNumberMatch>(kept);
-        foreach (var match in PhoneUtil.FindNumbers(new string(copy), region, _leniency, long.MaxValue))
+        var copyMatches = PhoneUtil.FindNumbers(new string(copy), region, _leniency, long.MaxValue).ToList();
+
+        // Drop the text's matches that run across the end of a number: one with enough digits before it in the match
+        // itself, or one where a number in the copy ends, as "316717. 78" does in "07840 316717. 78 people".
+        var copyEnds = copyMatches.Select(match => match.Start + match.Length).ToHashSet();
+        var confirmedEnds = numberEnds.Where(copyEnds.Contains).ToList();
+        var kept = matches.Where(match =>
         {
             var end = match.Start + match.Length;
-            if (FindNumberEnds(text, match.Start, end).Count > 0) continue;
-            if (found.All(m => m.Start + m.Length <= match.Start || end <= m.Start ||
-                               (match.Start <= m.Start && m.Start + m.Length <= end)))
-                kept.Add(match);
+            var next = confirmedEnds.BinarySearch(match.Start);
+            if (next < 0) next = ~next;
+            return (next == confirmedEnds.Count || confirmedEnds[next] >= end) &&
+                   FindNumberEnds(text, match.Start, end).Count == 0;
+        }).ToList();
+
+        // Keep a match from the copy only where it takes in whole every kept match it overlaps, because the copy can
+        // be cut inside a number, as after "412" in "412-555-0187 412. 555. 0188". Both lists are in text order.
+        var found = new List<PhoneNumberMatch>(kept);
+        var first = 0;
+        foreach (var match in copyMatches)
+        {
+            var end = match.Start + match.Length;
+            while (first < kept.Count && kept[first].Start + kept[first].Length <= match.Start) first++;
+
+            var takesInWhole = true;
+            for (var i = first; i < kept.Count && kept[i].Start < end; i++)
+                takesInWhole &= match.Start <= kept[i].Start && kept[i].Start + kept[i].Length <= end;
+
+            if (takesInWhole) found.Add(match);
         }
 
-        return kept;
+        return found;
     }
 
     /// <summary>
