@@ -237,15 +237,18 @@ public abstract class AbstractFilter
     /// <param name="confidence">Confidence score of the detection.</param>
     /// <param name="classification">Optional entity classification label.</param>
     /// <param name="filterPattern">The <see cref="FilterPattern" /> that produced the match, or <see langword="null" />.</param>
+    /// <param name="conditionWindow">
+    ///     The surrounding words conditions are evaluated with, when they differ from <paramref name="window" />.
+    /// </param>
     /// <returns>
     ///     A <see cref="Replacement" /> containing the replacement value and salt, or <see langword="null" />
     ///     when no strategy's condition is satisfied.
     /// </returns>
     protected Replacement? GetReplacement(Policy.Policy policy, string context, string token, string[] window,
-        double confidence, string? classification, FilterPattern? filterPattern)
+        double confidence, string? classification, FilterPattern? filterPattern, string[]? conditionWindow = null)
     {
         foreach (var strategy in Strategies)
-            if (strategy.EvaluateCondition(context, token, window, confidence, classification, filterPattern))
+            if (strategy.EvaluateCondition(context, token, conditionWindow ?? window, confidence, classification, filterPattern))
             {
                 var replacement = strategy.GetReplacement(context, token, window, confidence, classification,
                     filterPattern, Crypto, Fpe);

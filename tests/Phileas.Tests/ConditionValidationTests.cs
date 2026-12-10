@@ -55,22 +55,16 @@ public class ConditionValidationTests
 
     // A quoted class name used to be compared with the token's text, so 'is' never matched and 'is not' always did.
     [Theory]
-    [InlineData("token is \"birthdate\"", "'token is' with the class \"birthdate\"", "use '=='")]
-    [InlineData("token is not \"birthdate\"", "'token is not' with the class \"birthdate\"", "use '!='")]
-    [InlineData("token is \"deathdate\"", "\"deathdate\"", "use '=='")]
-    [InlineData("token is \"birthdate or deathdate\"", "\"birthdate or deathdate\"", "use '=='")]
     [InlineData("token is \"residential\"", "\"residential\"", "use '=='")]
     [InlineData("token is not \"organizational\"", "\"organizational\"", "use '!='")]
     [InlineData("token is \"role-unknown\"", "\"role-unknown\"", "use '=='")]
     [InlineData("token is \"minor\"", "\"minor\"", "use '=='")]
     [InlineData("token is \"adult\"", "\"adult\"", "use '=='")]
     [InlineData("token is \"age-unknown\"", "\"age-unknown\"", "use '=='")]
-    [InlineData("TOKEN IS \" BirthDate \"", "\"birthdate\"", "use '=='")]
     [InlineData("token is not \"ROLE_UNKNOWN\"", "\"role-unknown\"", "use '!='")]
     [InlineData("token is \"age unknown\"", "\"age-unknown\"", "use '=='")]
-    [InlineData("token is \"birthdate  or  deathdate\"", "\"birthdate or deathdate\"", "use '=='")]
-    [InlineData("confidence > 0.5 and token is \"birthdate\"", "\"birthdate\"", "use '=='")]
-    public void AQuotedClassIsRejectedAtLoad(string condition, string names, string alternative)
+    [InlineData("confidence > 0.5 and TOKEN IS \" Minor \"", "\"minor\"", "use '=='")]
+    public void AClassThatIsNotSupportedIsRejectedAtLoad(string condition, string names, string alternative)
     {
         var error = Assert.Single(Rejected(condition).Errors);
         Assert.Contains(names, error);
@@ -89,18 +83,6 @@ public class ConditionValidationTests
     {
         PolicySerializer.DeserializeFromJson(SsnPolicy(condition));
         Assert.Equal(expected, ConditionEvaluator.Evaluate(condition, "ctx", token, 0.9, null));
-    }
-
-    [Fact]
-    public void ABirthDateConditionCompiledFromPhiSqlDoesNotLeaveTheDateInTheText()
-    {
-        // What PhiSQL compiles 'REDACT DATE WITH REDACT WHERE TOKEN IS BIRTHDATE' to. It used to load, and the birth
-        // date was left in the output with no error.
-        const string json = "{\"identifiers\": {\"date\": {\"dateFilterStrategies\": [" +
-                            "{\"strategy\": \"REDACT\", \"condition\": \"token is \\\"birthdate\\\"\"}]}}}";
-
-        var e = Assert.Throws<PolicyValidationException>(() => PolicySerializer.DeserializeFromJson(json));
-        Assert.StartsWith("/identifiers/date/dateFilterStrategies/0:", Assert.Single(e.Errors));
     }
 
     // The other ways a condition used to count as satisfied without being understood.

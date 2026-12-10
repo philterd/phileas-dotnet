@@ -35,7 +35,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
         string? classification, FilterPattern? filterPattern)
     {
         if (string.IsNullOrEmpty(Condition)) return true;
-        return ConditionEvaluator.Evaluate(Condition, context, token, confidence, classification);
+        return ConditionEvaluator.Evaluate(Condition, context, token, confidence, classification, window);
     }
 
     /// <summary>

@@ -24,7 +24,14 @@ namespace Phileas.Filters.Conditions;
 /// <param name="Operator">The operator, lowercased, with <c>is not</c> as one operator.</param>
 /// <param name="Text">The value of a quoted string, without the quotes, or the digits of a number.</param>
 /// <param name="Number">The value as a number when it was written as one; otherwise <see langword="null" />.</param>
-public sealed record ConditionClause(string Field, string Operator, string Text, double? Number);
+public sealed record ConditionClause(string Field, string Operator, string Text, double? Number)
+{
+    /// <summary>
+    ///     The date class the comparison names, such as <c>birthdate</c> in <c>token is "birthdate"</c>, or
+    ///     <see langword="null" /> when it compares text or numbers.
+    /// </summary>
+    public string? DateClass { get; init; }
+}
 
 /// <summary>Thrown for a strategy condition that does not parse. The message never contains the condition.</summary>
 public class InvalidConditionException : Exception
@@ -49,7 +56,7 @@ public static class ConditionParser
     private static readonly HashSet<string> EqualityOperators = new() { "==", "!=", "is", "is not" };
 
     // The classes the redaction policy language defines or proposes for 'token is' (philterd/phisql#49, #50, #56).
-    // None is implemented here, and comparing one with the token's text would silently never match.
+    // Comparing one with the token's text would silently never match, so those not implemented are rejected.
     private static readonly HashSet<string> TokenClasses = new(StringComparer.OrdinalIgnoreCase)
     {
         "birthdate", "deathdate", "birthdate or deathdate",
@@ -227,16 +234,27 @@ public static class ConditionParser
 
         if (value.Kind == Kind.Word)
             throw new InvalidConditionException(field == "token" && value.Text is "birthdate" or "deathdate"
-                ? $"uses 'token {op} {value.Text}', which is not supported yet"
+                ? $"uses 'token {op} {value.Text}' without quotes; write the class in double quotes"
                 : $"compares '{field}' with a value that is neither a quoted string nor a number");
         if (value.Kind == Kind.Symbol)
             throw new InvalidConditionException($"has no value after '{field} {op}'");
 
         if (field == "token" && op is "is" or "is not" && value.Kind == Kind.String
             && ClassNamed(value.Text) is { } className)
+        {
+            if (DateClasses.Supports(className))
+            {
+                // Java accepts only this spelling, in any case, so another one would not work in every port.
+                if (!value.Text.Equals(className, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidConditionException(
+                        $"uses 'token {op}' with a misspelled class; write \"{className}\"");
+                return new ConditionClause(field, op, value.Text, null) { DateClass = className };
+            }
+
             throw new InvalidConditionException(
                 $"uses 'token {op}' with the class \"{className}\", which is not supported "
                 + $"yet; to compare the token's text, use '{(op == "is" ? "==" : "!=")}'");
+        }
 
         double? number = value.Kind == Kind.Number
             ? double.Parse(value.Text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)

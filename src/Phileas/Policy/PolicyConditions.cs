@@ -61,8 +61,7 @@ public static class PolicyConditions
             case null or string:
                 return;
             case AbstractFilterStrategy strategy:
-                if (!string.IsNullOrWhiteSpace(strategy.Condition)
-                    && ConditionParser.GetError(strategy.Condition) is { } reason)
+                if (!string.IsNullOrWhiteSpace(strategy.Condition) && GetError(strategy) is { } reason)
                 {
                     var id = string.IsNullOrEmpty(strategy.Id) ? "" : $" (id \"{strategy.Id}\")";
                     errors.Add($"{path}{id}: the condition {reason}");
@@ -79,6 +78,18 @@ public static class PolicyConditions
 
         foreach (var (property, name) in Properties.GetOrAdd(value.GetType(), PropertiesOf))
             Walk(property.GetValue(value), $"{path}/{name}", errors);
+    }
+
+    private static string? GetError(AbstractFilterStrategy strategy)
+    {
+        if (ConditionParser.GetError(strategy.Condition!) is { } reason) return reason;
+
+        // Only a date can be a birth date or a death date.
+        return strategy is not DateFilterStrategy
+               && ConditionParser.Parse(strategy.Condition!).FirstOrDefault(c => c.DateClass != null) is { } clause
+            ? $"uses 'token {clause.Operator}' with the class \"{clause.DateClass}\", which applies only to the date "
+              + $"filter; to compare the token's text, use '{(clause.Operator == "is" ? "==" : "!=")}'"
+            : null;
     }
 
     // Only the policy model holds strategies, so a type outside its namespace has nothing to walk. Value-typed
