@@ -122,7 +122,7 @@ public abstract class RegexFilter : RulesFilter
                 span.Classification = filterPattern.Classification ?? Classification;
                 span.Pattern = filterPattern.Format;
                 span.Replacer = token => GetReplacement(policy, context, token, window, confidence,
-                    filterPattern.Classification ?? Classification, filterPattern);
+                    filterPattern.Classification ?? Classification, filterPattern, conditionWindow, matchText);
 
                 spans.Add(span);
             }

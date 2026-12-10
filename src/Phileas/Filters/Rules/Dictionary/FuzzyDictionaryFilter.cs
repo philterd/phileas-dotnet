@@ -148,7 +148,8 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
         if (replacement == null) return null;
         var span = Span.Make(characterStart, characterEnd, FilterType, context, confidence, token, replacement.Value,
             replacement.Salt, ignored, replacement.Applied, window, Priority, replacement.Color);
-        span.Replacer = t => GetReplacement(policy, context, t, window, confidence, Classification, null);
+        span.Replacer = t => GetReplacement(policy, context, t, window, confidence, Classification, null,
+            conditionToken: token);
         return span;
     }
 

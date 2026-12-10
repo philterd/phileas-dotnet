@@ -149,7 +149,8 @@ public class PhoneNumberFilter : RulesFilter
             var span = Span.Make(start, end, FilterType, context, confidence, text,
                 replacement.Value, replacement.Salt, IsIgnored(text), replacement.Applied, window, Priority,
                 replacement.Color);
-            span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null);
+            span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null,
+                conditionToken: text);
             spans.Add(span);
         }
 

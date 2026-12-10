@@ -94,7 +94,8 @@ public class SetDictionaryFilter : AbstractDictionaryFilter
             var span = Span.Make(characterStart, characterEnd, FilterType, context, confidence, originalToken,
                 replacement.Value, replacement.Salt, isIgnored, replacement.Applied, window, Priority,
                 replacement.Color);
-            span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null);
+            span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null,
+                conditionToken: originalToken);
             spans.Add(span);
         }
 

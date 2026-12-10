@@ -135,7 +135,7 @@ public class PhEyeFilter : AbstractFilter, IDisposable
                 window, Priority, replacement.Color);
             span.Classification = phEyeSpan.Label;
             span.Replacer = token => GetReplacement(policy, context, token, window, phEyeSpan.Score, phEyeSpan.Label,
-                null);
+                null, conditionToken: phEyeSpan.Text);
 
             spans.Add(span);
         }

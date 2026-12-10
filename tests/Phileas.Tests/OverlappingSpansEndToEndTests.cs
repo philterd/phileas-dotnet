@@ -106,4 +106,69 @@ public class OverlappingSpansEndToEndTests
 
         Assert.Equal("Call {{{REDACTED-phone-number}}} USD today.", Filter(policy, "Call 555-0187 USD today."));
     }
+
+    [Fact]
+    public void ATrimmedSpan_UsesTheStrategyItsFullMatchChose()
+    {
+        // The condition holds for "0187 USD" and not for "USD". Made from the full match, the replacement would put
+        // back the end of the phone number.
+        var policy = CreatePolicy();
+        policy.Identifiers.Currency = new Currency
+        {
+            Strategies = new List<CurrencyFilterStrategy>
+            {
+                new() { Strategy = AbstractFilterStrategy.Truncate, Condition = "token startswith \"0\"" }
+            }
+        };
+
+        Assert.Equal("Call {{{REDACTED-phone-number}}} US* today.", Filter(policy, "Call 555-0187 USD today."));
+    }
+
+    [Fact]
+    public void ATrimmedDate_UsesTheStrategyItsDateClassChose()
+    {
+        // TRUNCATE rather than REDACT shows that the deathdate strategy was chosen again for "/2/1990". Only the
+        // window for date classes reads a cue across a line break.
+        var policy = new PhileasPolicy
+        {
+            Name = "test",
+            Identifiers = new Identifiers
+            {
+                CustomIdentifiers = new List<Identifier> { new() { Pattern = "Ref: 1" } },
+                Date = new Date
+                {
+                    Strategies = new List<DateFilterStrategy>
+                    {
+                        new() { Strategy = AbstractFilterStrategy.Truncate, Condition = "token is \"deathdate\"" },
+                        new() { Strategy = AbstractFilterStrategy.Redact }
+                    }
+                }
+            }
+        };
+
+        Assert.Equal("Passed\naway {{{REDACTED-identifier}}}/2/1***",
+            Filter(policy, "Passed\naway Ref: 1/2/1990"));
+    }
+
+    [Theory]
+    [InlineData("0187 usd")]
+    [InlineData("usd")]
+    public void ATrimmedSpan_IsIgnoredByItsTextOrItsFullMatch(string term)
+    {
+        var policy = CreatePolicy();
+        policy.Ignored.Add(new Ignored { Terms = new List<string> { term } });
+
+        Assert.Equal("Call {{{REDACTED-phone-number}}} USD today.", Filter(policy, "Call 555-0187 USD today."));
+    }
+
+    [Theory]
+    [InlineData("^[0-9]{4} USD$")]
+    [InlineData("^USD$")]
+    public void ATrimmedSpan_IsIgnoredByAPatternForItsTextOrItsFullMatch(string pattern)
+    {
+        var policy = CreatePolicy();
+        policy.IgnoredPatterns.Add(new IgnoredPattern { Pattern = pattern });
+
+        Assert.Equal("Call {{{REDACTED-phone-number}}} USD today.", Filter(policy, "Call 555-0187 USD today."));
+    }
 }

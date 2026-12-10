@@ -212,8 +212,8 @@ public class Span
     /// <summary>
     ///     Makes this span's replacement again from its current text, after overlap resolution trimmed it, so the
     ///     replacement holds none of the text another span covers. The replacement is kept if the span was not
-    ///     trimmed, its filter set no <see cref="Replacer" />, or no strategy applies to the trimmed text, so the
-    ///     text the span covers is still replaced. See philterd/phileas#503.
+    ///     trimmed or its filter set no <see cref="Replacer" />, so the text the span covers is still replaced. The
+    ///     filters' replacers choose the strategy by the full match, so a condition on the token still holds. See philterd/phileas#503.
     /// </summary>
     public void ReplaceTrimmedText()
     {

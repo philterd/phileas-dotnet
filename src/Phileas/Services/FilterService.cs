@@ -280,8 +280,11 @@ public class FilterService : IFilterService
             if (terms.Count == 0)
                 continue;
 
-            result = result.Where(span =>
-                !terms.Contains(ignored.CaseSensitive ? span.Text : span.Text.ToLowerInvariant())).ToList();
+            // A span trimmed where it overlapped another is also compared with what its filter matched.
+            bool IsIgnored(string? text) =>
+                text != null && terms.Contains(ignored.CaseSensitive ? text : text.ToLowerInvariant());
+
+            result = result.Where(span => !IsIgnored(span.Text) && !IsIgnored(span.MatchedText)).ToList();
         }
 
         return result;

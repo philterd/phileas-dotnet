@@ -126,7 +126,9 @@ The dictionary-backed identifiers, custom identifiers, sections, and PhEye have 
 When spans from different filters overlap in part, the earlier span stays whole and the later span is trimmed to the
 text the earlier one does not cover, so none of the text they cover is left in the output. For example,
 `Call 555-0187 USD` gives a phone number span for `555-0187` and a currency span for `USD`. The trimmed span's
-replacement is made from the text it covers, so with `TRUNCATE` the currency span gives `US*`, not `0187****`. A span
+replacement is made from the text it covers, so with `TRUNCATE` the currency span gives `US*`, not `0187****`. Its strategy
+is chosen by conditions on the full match, and the policy's `ignored` terms and `ignoredPatterns` are compared with both
+the trimmed text and the full match. A span
 that is ignored, or whose strategy is `SAME`, changes no text, so it does not hide a span it overlaps in part. When
 one span is fully inside another, or the spans come from the same filter, one span is kept: the longest, then the one
 with the highest confidence, then the one with the highest priority.
