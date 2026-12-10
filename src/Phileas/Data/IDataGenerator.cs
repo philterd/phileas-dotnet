@@ -39,7 +39,6 @@ public interface IDataGenerator
     IGenerator<string> MacAddresses();
     IGenerator<string> PassportNumbers();
     IGenerator<string> States();
-    IGenerator<string> StateAbbreviations();
     IGenerator<string> ZipCodes();
     IGenerator<string> BitcoinAddresses();
     IGenerator<string> Vin();

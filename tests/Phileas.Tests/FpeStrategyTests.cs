@@ -19,6 +19,7 @@ using Phileas.Filters.Rules.Regex.RegexFilters;
 using Phileas.Filters.Strategies.Rules;
 using Phileas.Policy;
 using Phileas.Policy.Filters;
+using Phileas.Services;
 using Xunit;
 using PhileasPolicy = Phileas.Policy.Policy;
 
@@ -114,6 +115,26 @@ public class FpeStrategyTests
         var r2 = filter.Filter(policy, "ctx", 0, "SSN: 456-78-9012");
 
         Assert.NotEqual(r1.Spans[0].Replacement, r2.Spans[0].Replacement);
+    }
+
+    [Theory]
+    [InlineData("vin", "vinFilterStrategies", "VIN 1HGCM82633A004352 on file.", "1HGCM82633A004352")]
+    [InlineData("ibanCode", "ibanCodeFilterStrategies", "IBAN GB82WEST12345698765432 x", "GB82WEST12345698765432")]
+    public void AValueWithLettersIsEncryptedThroughThePolicyAndDecryptsToTheOriginal(string key, string strategiesKey,
+        string text, string value)
+    {
+        var policy = PolicySerializer.DeserializeFromJson("{\"identifiers\": {\"" + key + "\": {\"" + strategiesKey
+            + "\": [{\"strategy\": \"FPE_ENCRYPT_REPLACE\"}]}}}");
+        var fpe = new Fpe { Key = TestKey, Tweak = TestTweak };
+        policy.Fpe = fpe;
+
+        var filtered = new FilterService().Filter(policy, "ctx", 0, text).FilteredText;
+        var start = text.IndexOf(value, StringComparison.Ordinal);
+        var replacement = filtered.Substring(start, value.Length);
+
+        Assert.Equal(text.Replace(value, replacement), filtered);
+        Assert.NotEqual(value, replacement);
+        Assert.Equal(value, Utils.Encryption.FormatPreservingDecrypt(fpe, replacement));
     }
 
     [Fact]

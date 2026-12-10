@@ -95,9 +95,6 @@ public static class AnonymizationServiceFactory
             FilterType.LocationState => WithMethod(
                 (c, r, m) => new StateAnonymizationService(c, r, m),
                 (c, r, l) => new StateAnonymizationService(c, r, l)),
-            FilterType.StateAbbreviation => WithMethod(
-                (c, r, m) => new StateAbbreviationAnonymizationService(c, r, m),
-                (c, r, l) => new StateAbbreviationAnonymizationService(c, r, l)),
             FilterType.StreetAddress => WithMethod(
                 (c, r, m) => new StreetAddressAnonymizationService(c, r, m),
                 (c, r, l) => new StreetAddressAnonymizationService(c, r, l)),

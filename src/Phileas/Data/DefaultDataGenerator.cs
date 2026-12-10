@@ -43,7 +43,6 @@ public class DefaultDataGenerator : AbstractGenerator<object?>, IDataGenerator
     private readonly IGenerator<string> _macAddresses;
     private readonly IGenerator<string> _passportNumbers;
     private readonly IGenerator<string> _states;
-    private readonly IGenerator<string> _stateAbbreviations;
     private readonly IGenerator<string> _zipCodes;
     private readonly IGenerator<string> _bitcoinAddresses;
     private readonly IGenerator<string> _vin;
@@ -80,7 +79,6 @@ public class DefaultDataGenerator : AbstractGenerator<object?>, IDataGenerator
         _macAddresses = new MacAddressGenerator(random);
         _passportNumbers = new PassportNumberGenerator(random);
         _states = new StateGenerator(random);
-        _stateAbbreviations = new StateAbbreviationGenerator(random);
         _zipCodes = new ZipCodeGenerator(random);
         _bitcoinAddresses = new BitcoinAddressGenerator(random);
         _vin = new VinGenerator(random);
@@ -112,7 +110,6 @@ public class DefaultDataGenerator : AbstractGenerator<object?>, IDataGenerator
     public IGenerator<string> MacAddresses() => _macAddresses;
     public IGenerator<string> PassportNumbers() => _passportNumbers;
     public IGenerator<string> States() => _states;
-    public IGenerator<string> StateAbbreviations() => _stateAbbreviations;
     public IGenerator<string> ZipCodes() => _zipCodes;
     public IGenerator<string> BitcoinAddresses() => _bitcoinAddresses;
     public IGenerator<string> Vin() => _vin;

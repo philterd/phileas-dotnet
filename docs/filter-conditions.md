@@ -326,6 +326,43 @@ Conditions can also be specified in JSON policy files:
 
 6. **Numbers**: A number is written with a `.` as the decimal point in every culture: `confidence > 0.9`.
 
+## Classes
+
+On the `date` filter, `token is` and `token is not` with a class test what kind of date was detected, from the words near it, rather than its text:
+
+| Class | Satisfied when the words near the date include |
+|---|---|
+| `"birthdate"` | `dob`, `birth`, or `born`, including in longer words and phrases such as `birthday` and `date of birth` |
+| `"deathdate"` | `died`, `death`, or `passed away`, including in longer words and phrases such as `death date` and `died on` |
+| `"birthdate or deathdate"` | Either |
+
+This policy reduces birth dates to the year and redacts every other date:
+
+```json
+{
+  "identifiers": {
+    "date": {
+      "dateFilterStrategies": [
+        { "strategy": "TRUNCATE_TO_YEAR", "condition": "token is \"birthdate\"" },
+        { "strategy": "REDACT" }
+      ]
+    }
+  }
+}
+```
+
+PhiSQL's `TOKEN IS BIRTHDATE` compiles to this condition. The results match the Java port's.
+
+- The words searched are the filter's `windowSize` (default 5) words on each side of the date. Case, digits, and punctuation are ignored.
+- A date with no such word nearby is in neither class, so a birth date written without one falls through to the next strategy. End the list with a strategy that is safe for a birth date.
+- A date near both kinds of word is in both classes.
+- The words are found inside other words too: `Adobe` contains `dob`, so a date near it counts as a birth date.
+- The class must be in double quotes, in any case. On any filter but `date` it is rejected.
+
+The classes `residential`, `organizational`, `role-unknown`, `minor`, `adult`, and `age-unknown` are not supported yet. A policy that uses `is` or `is not` on `token` with one of them is rejected, in any case and with a space or an underscore in place of a hyphen.
+
+To compare the token's text with one of these words, use `==` or `!=`: `token == "minor"`. With any other quoted value, `token is` and `token is not` compare the text, as `==` and `!=` do.
+
 ## Rejected conditions
 
 Every strategy condition is checked when the policy is loaded, by `PolicySerializer.DeserializeFromJson` (with or without schema validation) and by `FilterService.Filter` for a policy built in code. A condition that does not parse throws `PolicyValidationException` before any text is filtered. A condition is never treated as satisfied unless it parses. `PUT /policies/{name}` returns `400` with the same detail.
@@ -344,7 +381,9 @@ These are rejected:
 | `confidence > 0.9 && context == "medical"` | `&&` is not supported | `confidence > 0.9 and context == "medical"` |
 | `confidence = 0.9` | `=` is not an operator | `confidence == 0.9` |
 | `(confidence > 0.5)` | Parentheses are not supported | `confidence > 0.5` |
-| `token is birthdate` | Not supported yet | Remove the condition, or match the token another way |
+| `token is birthdate` | A [class](#classes) is written in quotes | `token is "birthdate"` |
+| `token is "birthdate"` on a filter other than `date` | The date [classes](#classes) apply only to dates | `token == "birthdate"` to compare the text |
+| `token is not "residential"` | This [class](#classes) is not supported yet | Remove the condition, or match the token another way |
 | `confidence > "high"`, `population == "many"` | `confidence` and `population` compare numbers | A number, unquoted |
 | `confidence startswith 5` | `startswith` applies to `token` and `context` | A comparison operator |
 | `type > "PER"` | `type` supports only `==`, `!=`, `is`, and `is not` | An equality operator |

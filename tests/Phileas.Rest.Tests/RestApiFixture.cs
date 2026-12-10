@@ -40,6 +40,10 @@ public sealed class RestApiFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
 
+    /// <summary>The MongoDB the service stores policies in, for tests that write to it directly.</summary>
+    public MongoDB.Driver.IMongoDatabase Database =>
+        new MongoDB.Driver.MongoClient(_mongo!.GetConnectionString()).GetDatabase("phileas_test");
+
     public async Task InitializeAsync()
     {
         try

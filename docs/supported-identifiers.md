@@ -26,7 +26,6 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `PhoneNumber` | `phoneNumber` | US and international phone numbers |
 | `PhoneNumberExtension` | `phoneNumberExtension` | Phone number extensions (e.g. "ext. 123") |
 | `Ssn` | `ssn` | US Social Security Numbers (`NNN-NN-NNNN`) |
-| `StateAbbreviation` | `stateAbbreviation` | Two-letter US state codes |
 | `StreetAddress` | `streetAddress` | US street addresses |
 | `TrackingNumber` | `trackingNumber` | Shipping/parcel tracking numbers |
 | `Url` | `url` | HTTP/HTTPS URLs |
@@ -78,7 +77,7 @@ public abstract class AbstractPolicyFilter
 | `Ignored` | `ignored` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `null` | Files whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `null` | Regex patterns whose matches are not redacted. |
-| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and used by span disambiguation; `0` uses the default (5). |
+| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `0` | Higher-priority filter spans win when spans overlap. |
 
 In addition, each identifier exposes a `Strategies` list that lets you override the default `REDACT` behaviour. See [Filter Strategies](filter-strategies.md) for all available strategies.
@@ -108,19 +107,31 @@ The terms are fixed per identifier and cannot be configured:
 | `emailAddress` | email, e-mail |
 | `ibanCode` | iban, bank |
 | `ipAddress` | ipv4, ipv6, ip, ip address |
+| `itin` | itin, tin, taxpayer, tax |
 | `macAddress` | mac, network |
 | `passportNumber` | passport |
 | `phoneNumber` | phone, telephone, fax, cell, mobile |
 | `phoneNumberExtension` | phone, extension, ext |
-| `ssn` | ssn, tin, social, ssid |
-| `stateAbbreviation` | state |
+| `ssn` | ssn, social security, ssid |
 | `streetAddress` | address, location |
 | `trackingNumber` | tracking, shipment, shipping, mailing, sent, delivered |
 | `url` | web, webpage, website, url, uri, address |
 | `vin` | vin, car, truck, vehicle, automobile |
 | `zipCode` | zip, zipcode, postal |
 
-`itin`, the dictionary-backed identifiers, custom identifiers, sections, and PhEye have no contextual terms.
+The dictionary-backed identifiers, custom identifiers, sections, and PhEye have no contextual terms.
+
+### Overlapping spans
+
+When spans from different filters overlap in part, the earlier span stays whole and the later span is trimmed to the
+text the earlier one does not cover, so none of the text they cover is left in the output. For example,
+`Call 555-0187 USD` gives a phone number span for `555-0187` and a currency span for `USD`. The trimmed span's
+replacement is made from the text it covers, so with `TRUNCATE` the currency span gives `US*`, not `0187****`. Its strategy
+is chosen by conditions on the full match, and the policy's `ignored` terms and `ignoredPatterns` are compared with both
+the trimmed text and the full match. A span
+that is ignored, or whose strategy is `SAME`, changes no text, so it does not hide a span it overlaps in part. When
+one span is fully inside another, or the spans come from the same filter, one span is kept: the longest, then the one
+with the highest confidence, then the one with the highest priority.
 
 ---
 
@@ -230,7 +241,7 @@ The nine-digit root of a business number also passes the Luhn check, so in the d
 
 #### Overlap with the SSN identifier
 
-A separated SIN (`NNN-NNN-NNN`) never matches the SSN identifier, whose groups are `NNN-NN-NNNN`. An unformatted nine-digit run can match both. When both filters are enabled, the two spans are resolved by the existing [span disambiguation](span-disambiguation.md) and overlap rules, with no SIN-specific rule. Both start at the same confidence, so a [contextual term](#contextual-terms) decides: `SIN 271835464` is reported as `canada-sin` and `SSN 271835464` as `ssn`. With no term, or a term of each (`social insurance` also contains the SSN term `social`), the confidences tie and, without disambiguation, the filter with the higher `priority` wins; with equal priorities the run is reported as `ssn`.
+A separated SIN (`NNN-NNN-NNN`) never matches the SSN identifier, whose groups are `NNN-NN-NNNN`. An unformatted nine-digit run can match both. When both filters are enabled, the two spans are resolved by the existing [span disambiguation](span-disambiguation.md) and overlap rules, with no SIN-specific rule. Both start at the same confidence, so a [contextual term](#contextual-terms) decides: `SIN 271835464` is reported as `canada-sin` and `SSN 271835464` as `ssn`. With no term, or a term of each, the confidences tie and, without disambiguation, the filter with the higher `priority` wins; with equal priorities the run is reported as `ssn`.
 
 The JSON key for the filter strategies list is `canadaSinFilterStrategies`:
 
@@ -740,6 +751,10 @@ A `1` punctuated differently from the number is not read as a country code, so `
 
 > The `region` property requires redaction policy schema 1.2.0.
 
+#### A period that ends a sentence
+
+libphonenumber reads `.` and whitespace as separators, so a number at the end of a sentence and a number at the start of the next one could be read as one phone number. A period after a digit and before whitespace, including a non-breaking space, ends a number when at least 7 digits of the number come before it, not counting a `+` country code or, with a country code 1 region, a leading `1`. So `SSN 123-45-6789. 57-year-old male.` has no phone number, and in `Call 412-555-0187. 57 people called.` only `412-555-0187` is detected. Numbers that end consecutive sentences, as in `Call (412) 555-0187. 412-555-0188. 78 people.`, are each detected. With fewer digits the period is read as a separator, so `412. 555. 0187`, `412. 555-0187` and `(412) 555. 0187` are each detected as one number.
+
 #### Leniency
 
 `leniency` sets the [libphonenumber leniency](https://github.com/google/libphonenumber) every scan uses. Each level detects a subset of what the one before it detects:
@@ -869,16 +884,6 @@ The JSON key for the filter strategies list is `ssnFilterStrategies`:
 
 ---
 
-### State Abbreviation
-
-Detects two-letter US state abbreviations (e.g. `CA`, `NY`, `TX`).
-
-```csharp
-Identifiers = new Identifiers { StateAbbreviation = new StateAbbreviation() }
-```
-
----
-
 ### Street Address
 
 Detects US street addresses (e.g. `123 Main St`, `456 Oak Ave Apt 7`).
@@ -985,6 +990,8 @@ Identifiers = new Identifiers
 ```
 
 > The ZIP code strategies list uses the (singular) JSON key `zipCodeFilterStrategy`. The `population` [filter condition](filter-conditions.md#population-conditions) also uses the bundled census data.
+
+Two strategies apply only to ZIP codes: [`ZERO_LEADING`](filter-strategies.md#zero_leading) and [`SAFE_HARBOR`](filter-strategies.md#safe_harbor).
 
 ---
 

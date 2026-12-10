@@ -47,6 +47,9 @@ public abstract class AbstractFilterStrategy
     /// <summary>Replacement strategy constant: replace with the SHA-256 hash of the entity.</summary>
     public const string HashSha256Replace = "HASH_SHA256_REPLACE";
 
+    /// <summary>Replacement strategy constant: replace with a keyed hash (HMAC-SHA256) of the entity.</summary>
+    public const string HmacSha256Replace = "HMAC_SHA256_REPLACE";
+
     /// <summary>Replacement strategy constant: keep only the last four characters.</summary>
     public const string Last4 = "LAST_4";
 
@@ -77,6 +80,12 @@ public abstract class AbstractFilterStrategy
 
     /// <summary>Replaces a date with a readable interval from today. Date filters only.</summary>
     public const string Relative = "RELATIVE";
+
+    /// <summary>Replaces the first three digits of a ZIP code with zeros. ZIP code filters only.</summary>
+    public const string ZeroLeading = "ZERO_LEADING";
+
+    /// <summary>Applies the HIPAA Safe Harbor rule for ZIP codes. ZIP code filters only.</summary>
+    public const string SafeHarbor = "SAFE_HARBOR";
 
     /// <summary>Replacement strategy constant: keep only the first character.</summary>
     public const string Truncate = "TRUNCATE";
@@ -149,6 +158,29 @@ public abstract class AbstractFilterStrategy
     ///     <see langword="false" />.
     /// </summary>
     public bool Salt { get; set; } = false;
+
+    /// <summary>
+    ///     Gets or sets how many hex characters the <see cref="HmacSha256Replace" /> strategy keeps, from 16 to 64.
+    ///     <see langword="null" /> means 64.
+    /// </summary>
+    public int? HmacLength { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the template of an <see cref="HmacSha256Replace" /> replacement. <see langword="null" /> means
+    ///     <c>"%h"</c>, the token alone.
+    /// </summary>
+    public string? HmacFormat { get; set; }
+
+    /// <summary>The policy's HMAC key. Set when the filter is built. Not serialized.</summary>
+    [JsonIgnore]
+    public Hmac? Hmac { get; set; }
+
+    /// <summary>
+    ///     Whether the value is lowercased before it is hashed, for a case-insensitive custom identifier. Set when the
+    ///     filter is built. Not serialized.
+    /// </summary>
+    [JsonIgnore]
+    public bool HmacCaseInsensitive { get; set; }
 
     /// <summary>
     ///     Gets or sets the context service used to persist random replacements across calls. May be

@@ -2,7 +2,7 @@
 
 A **filter strategy** controls what happens to a detected PII token. Each identifier type supports a `Strategies` list; the first strategy whose `condition` evaluates to `true`, or that has no condition, is applied. If every strategy has a condition and none is satisfied, the value is left unchanged. If the list is empty, the default `REDACT` strategy is used.
 
-Every strategy is available on every identifier type, including the dictionary-backed ones
+Except for the strategies marked below as date or ZIP code only, every strategy is available on every identifier type, including the dictionary-backed ones
 (`surname`, `firstName`, `city`, `county`, `state`, `hospital`) and the custom `dictionaries`
 list, and behaves the same on each.
 
@@ -20,8 +20,9 @@ Every other filter type still falls back to `REDACT`.
 | `RANDOM_REPLACE` | `AbstractFilterStrategy.RandomReplace` | Replace with a realistic, type-appropriate fake value |
 | `STATIC_REPLACE` | `AbstractFilterStrategy.StaticReplace` | Replace with a fixed string |
 | `CRYPTO_REPLACE` | `AbstractFilterStrategy.CryptoReplace` | Replace with AES-GCM encrypted ciphertext |
-| `FPE_ENCRYPT_REPLACE` | `AbstractFilterStrategy.FpeEncryptReplace` | Format-preserving encryption (FF3-1) |
+| `FPE_ENCRYPT_REPLACE` | `AbstractFilterStrategy.FpeEncryptReplace` | Format-preserving encryption (FF3; FF3-1 with a 56-bit tweak) |
 | `HASH_SHA256_REPLACE` | `AbstractFilterStrategy.HashSha256Replace` | Replace with the SHA-256 hex digest |
+| `HMAC_SHA256_REPLACE` | `AbstractFilterStrategy.HmacSha256Replace` | Replace with a keyed hash (HMAC-SHA256), the same for a value in every document |
 | `LAST_4` | `AbstractFilterStrategy.Last4` | Keep only the last 4 characters |
 | `MASK` | `AbstractFilterStrategy.Mask` | Overwrite characters with a mask character |
 | `ABBREVIATE` | `AbstractFilterStrategy.Abbreviate` | Reduce the token to the initials of its words |
@@ -31,6 +32,8 @@ Every other filter type still falls back to `REDACT`.
 | `SHIFT` | `AbstractFilterStrategy.Shift` | Shift a detected date by a configurable offset (date filters only). `SHIFT_DATE` is accepted as an alias |
 | `TRUNCATE_TO_YEAR` | `AbstractFilterStrategy.TruncateToYear` | Replace a detected date with its year (date filters only) |
 | `RELATIVE` | `AbstractFilterStrategy.Relative` | Replace a detected date with a readable interval from today (date filters only) |
+| `ZERO_LEADING` | `AbstractFilterStrategy.ZeroLeading` | Replace the first three digits of a ZIP code with `000` (ZIP code filters only) |
+| `SAFE_HARBOR` | `AbstractFilterStrategy.SafeHarbor` | Apply the HIPAA Safe Harbor rule for ZIP codes (ZIP code filters only) |
 
 ---
 
@@ -155,7 +158,7 @@ var policy = new Policy
 
 ### FPE_ENCRYPT_REPLACE
 
-Format-preserving encryption using the **FF3-1** cipher. Requires an `Fpe` block on the `Policy` with a **hex-encoded** `key` and a `tweak`. The tweak is **required** (FF3-1 needs a 56- or 64-bit tweak); the strategy falls back to `REDACT` when the `Fpe` block, key, or tweak is missing.
+Format-preserving encryption using **FF3**, as FF3-1 when the `tweak` is 56 bits (14 hexadecimal characters) and as the original FF3 when it is 64 bits (16 hexadecimal characters). Use a 56-bit tweak: FF3-1 revised FF3's tweak after a published attack on it. NIST's 2025 draft revision of SP 800-38G (https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd) specifies only FF1, citing a later weakness that affects both FF3 and FF3-1. Changing the tweak changes every replacement, and a value decrypts only with the key and tweak that encrypted it. Requires an `Fpe` block on the `Policy` with a **hex-encoded** `key` and a `tweak`. The tweak is **required** (56 or 64 bits); the strategy falls back to `REDACT` when the `Fpe` block, key, or tweak is missing.
 
 ```csharp
 var policy = new Policy
@@ -181,6 +184,12 @@ var policy = new Policy
 
 > Like the AES key, the FPE key and tweak may be supplied as `env:NAME` references.
 
+**How values are encrypted.** Each digit is replaced by a digit and each ASCII letter by a letter of the same case. Every other character, such as a hyphen, space, or period, is kept in its place, so `AB-1234567` encrypts to two letters, a hyphen, and seven digits. Values that differ in any letter or digit get different replacements, and each replacement decrypts to its original with `Encryption.FormatPreservingDecrypt` and the same key and tweak. The value's letters and digits are encrypted together with FF3 in radix 10: they are read as one number, in base 10 at each digit and base 26 at each letter (ignoring case, which is kept separately), and encrypted until the result is again a number of that form. A value of digits and separators only is encrypted with FF3 on its digits. For the same key, tweak, and value, the replacement is the same as the Java port's.
+
+> FF3 needs at least a million possible values and accepts at most 10^56. A value can be encrypted when its letters and digits allow that many: for example 6 to 56 digits, 5 to 39 letters, or 2 letters with at least 4 digits. A value outside that range (for example a 5-digit ZIP code or a 4-letter name), or one with a letter or digit outside ASCII (for example `é` or `ß`), cannot be format-preserving encrypted. In that case it is redacted with the `REDACT` placeholder instead, so a single such value does not affect the rest of the document.
+
+> **Differences from the Java port.** About 900 non-ASCII characters that Unicode classes as alphabetic but not as letters, such as circled letters (`Ⓐ`), combining Latin letters, and Indic vowel signs, are treated differently. The Java port counts them as letters and redacts a value that contains one. This library keeps them in place, like a separator, and encrypts the rest of the value, so the character stays visible and the replacement cannot be decrypted by the Java port. Every other value, including all values of ASCII letters, digits, and separators, gets the same replacement in both. Which characters count as letters also follows each runtime's Unicode version.
+
 ---
 
 ### HASH_SHA256_REPLACE
@@ -198,6 +207,53 @@ new EmailAddressFilterStrategy
 ```json
 { "strategy": "HASH_SHA256_REPLACE", "salt": true }
 ```
+
+---
+
+### HMAC_SHA256_REPLACE
+
+Replaces the token with its HMAC-SHA256 under a secret key. The same value gets the same replacement in every document, context, and machine that uses the key, with no stored mapping. Unlike `HASH_SHA256_REPLACE`, a replacement cannot be looked up by hashing candidate values without the key. Anyone with the key can compute the replacement of a value they know, so this is pseudonymization: keep the key secret.
+
+The key is set in the policy's `hmac` block (see [Hmac](policies.md#hmac)):
+
+```json
+{
+  "hmac": { "key": "env:HMAC_KEY" },
+  "identifiers": {
+    "ssn": {
+      "ssnFilterStrategies": [{
+        "strategy": "HMAC_SHA256_REPLACE",
+        "hmacLength": 16,
+        "hmacFormat": "[%t-%h]"
+      }]
+    }
+  }
+}
+```
+
+With the key `test-key`, `123-45-6789` becomes `[ssn-e14a1195aad4a72f]`.
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `HmacLength` | `hmacLength` | `64` | How many hex characters of the HMAC to keep, from 16 to 64. |
+| `HmacFormat` | `hmacFormat` | `%h` | The template of the replacement. `%h` is the hash, `%t` the filter type name, and `%l` the classification label, as in `redactionFormat`. It must contain `%h` and must not contain `%v`. Any other character is written as it is. |
+
+`salt` has no effect on this strategy. It can also be the `fallbackStrategy` of [MAP_REPLACE](#map_replace).
+
+A policy that uses the strategy on an enabled filter is refused when it is loaded if it has no `hmac` key, the key names an environment variable that is not set or is empty, or either property above is invalid. A policy built in code is refused when it is first used.
+
+**Reproducing a replacement.** The Java port gives the same hash for the same value and key, except for a case-insensitive custom identifier whose value has a Greek capital sigma (`Σ`) at the end of a word, which Java lowercases to `ς` and .NET to `σ`. The text around the hash can differ, because the ports have different names for some filter types: `%t` is `identifier` for a custom identifier here and `id` in Java. To compute the hash yourself:
+
+1. Normalize the value with Unicode NFKC. Then, by filter:
+    - `ssn`, `itin`, and `canadaSin`: keep only the digits 0 to 9, so `123-45-6789` and `123456789` give the same hash.
+    - `driversLicense` and `passportNumber`: convert to uppercase and remove spaces and hyphens.
+    - Any other filter: remove surrounding whitespace. A custom identifier's value is then lowercased if every custom identifier with its classification has `caseSensitive` set to `false`.
+2. Compute the HMAC-SHA256 of the value's UTF-8 bytes, with the key's UTF-8 bytes as the HMAC key.
+3. Write it as lowercase hex and keep the first `hmacLength` characters.
+
+> Use a long random key, and do not reuse a key used for `shiftKey` in the Java port. That date shift is computed from the same HMAC, so a replacement made under the same key would reveal it.
+
+> .NET skips the NFKC step when an application runs in [globalization-invariant mode](https://learn.microsoft.com/dotnet/core/runtime-config/globalization), as the [REST service](rest-service.md) does. A value with characters that NFKC changes, such as a non-breaking space, an accent stored as a separate character, or full-width digits, then gets a different hash than it does elsewhere. ASCII values are not affected.
 
 ---
 
@@ -416,6 +472,8 @@ var policy = new Policy
 }
 ```
 
+> The policy schema's `shiftKey` property, a shift computed from a subject's identifier, is not supported yet. A policy that sets it is refused when it is loaded.
+
 #### Random shift in a context
 
 With `shiftRandom` and the default `replacementScope` of `DOCUMENT`, each date is shifted by its own random amount, so the dates in a document lose their order and the days between them.
@@ -504,6 +562,32 @@ A detected token that cannot be parsed as a date falls back to `REDACT`.
 |---|---|
 | `DOB: January 15, 1990` | `DOB: 36 years 8 months ago` |
 | `Admitted: 3/1/2024` | `Admitted: 2 years 6 months ago` |
+
+---
+
+### ZERO_LEADING
+
+> **ZIP code filters only.**
+
+Replaces the first three digits of a ZIP code with `000` and keeps the last two, dropping a ZIP+4 extension: `90210` and `90210-0110` both become `00010`.
+
+```json
+{ "identifiers": { "zipCode": { "zipCodeFilterStrategy": [{ "strategy": "ZERO_LEADING" }] } } }
+```
+
+---
+
+### SAFE_HARBOR
+
+> **ZIP code filters only.**
+
+Applies the HIPAA Safe Harbor rule for ZIP codes (45 CFR 164.514(b)(2)(i)(B)): the ZIP code is replaced with its first three digits when more than 20,000 people live in all the ZIP codes that share them, and with `000` otherwise. `90210` becomes `902`, and `05901` becomes `000`. Digits with no population data also become `000`.
+
+```json
+{ "identifiers": { "zipCode": { "zipCodeFilterStrategy": [{ "strategy": "SAFE_HARBOR" }] } } }
+```
+
+The population comes from the bundled census data, which is an approximation. This strategy covers only the ZIP code part of the Safe Harbor method; validate the output against your own data and requirements.
 
 ---
 

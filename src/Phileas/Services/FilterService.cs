@@ -215,7 +215,11 @@ public class FilterService : IFilterService
             ? _disambiguationService.Disambiguate(context, spans)
             : spans;
 
-        var finalSpans = Span.DropOverlappingSpans(disambiguatedSpans);
+        var finalSpans = Span.ResolveOverlappingSpans(disambiguatedSpans, input);
+
+        // A span trimmed to the text another span does not cover is replaced by what its filter makes of that text.
+        foreach (var span in finalSpans)
+            span.ReplaceTrimmedText();
         finalSpans = ApplyGlobalIgnored(policy, finalSpans);
         finalSpans = ApplyGlobalIgnoredPatterns(policy, finalSpans, regexTimeouts);
         var (filteredText, incrementalRedactions) = ApplyReplacements(input, finalSpans);
@@ -276,8 +280,11 @@ public class FilterService : IFilterService
             if (terms.Count == 0)
                 continue;
 
-            result = result.Where(span =>
-                !terms.Contains(ignored.CaseSensitive ? span.Text : span.Text.ToLowerInvariant())).ToList();
+            // A span trimmed where it overlapped another is also compared with what its filter matched.
+            bool IsIgnored(string? text) =>
+                text != null && terms.Contains(ignored.CaseSensitive ? text : text.ToLowerInvariant());
+
+            result = result.Where(span => !IsIgnored(span.Text) && !IsIgnored(span.MatchedText)).ToList();
         }
 
         return result;
@@ -422,10 +429,6 @@ public class FilterService : IFilterService
             filters.Add(new IbanCodeFilter(ibanConfig, identifiers.IbanCode.OnlyValidIBANCodes,
                 identifiers.IbanCode.AllowSpaces));
         }
-        if (IsEnabled(identifiers.StateAbbreviation))
-            filters.Add(
-                BuildFilter<StateAbbreviationFilter, StateAbbreviationFilterStrategy>(identifiers.StateAbbreviation,
-                    policy, contextService));
         if (IsEnabled(identifiers.Currency))
             filters.Add(
                 BuildFilter<CurrencyFilter, CurrencyFilterStrategy>(identifiers.Currency, policy, contextService));
@@ -641,12 +644,24 @@ public class FilterService : IFilterService
             .WithIgnoredPatterns(policyFilter.IgnoredPatterns ?? new List<IgnoredPattern>())
             .WithCrypto(policy.Crypto)
             .WithFpe(policy.Fpe)
+            .WithHmac(policy.Hmac)
+            .WithHmacCaseInsensitive(policyFilter is Policy.Filters.Identifier identifier
+                                     && IsCaseInsensitive(identifier, policy))
             .WithWindowSize(policyFilter.GetWindowSizeOrDefault(DefaultWindowSize))
             .WithPriority(policyFilter.Priority)
             .WithPostFilters(policy.Config.PostFilters)
             .Build();
     }
 
+
+    // Custom identifiers with one classification share one set of values, so a value is lowercased before it is hashed
+    // only when none of them is case-sensitive.
+    private static bool IsCaseInsensitive(Policy.Filters.Identifier identifier, PhileasPolicy policy)
+    {
+        return policy.Identifiers.CustomIdentifiers?
+            .Where(other => other.Classification == identifier.Classification)
+            .All(other => !other.CaseSensitive) ?? !identifier.CaseSensitive;
+    }
 
     private static AbstractFilterStrategy CreateDictionaryRuntimeStrategy(FilterType filterType)
     {

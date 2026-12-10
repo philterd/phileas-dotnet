@@ -11,6 +11,7 @@ public class Policy
     public Config Config { get; set; }
     public Crypto? Crypto { get; set; }
     public Fpe? Fpe { get; set; }
+    public Hmac? Hmac { get; set; }
     public Identifiers Identifiers { get; set; }
     public List<Ignored> Ignored { get; set; }
     public List<IgnoredPattern> IgnoredPatterns { get; set; }
@@ -52,7 +53,7 @@ public class Policy
 |---|---|---|---|
 | `Enabled` | `enabled` | `false` | Enable splitting of long inputs. |
 | `Threshold` | `threshold` | `10000` | Minimum input length (characters) before splitting applies. |
-| `Method` | `method` | `"newline"` | Split method: `"newline"`, `"width"`, or `"characters"` (`"character"` is accepted as an alias). Names are case-insensitive. An unrecognised name is a policy error. |
+| `Method` | `method` | `"newline"` | Split method: `"newline"`, `"width"`, or `"characters"` (`"character"` is accepted as an alias). A JSON policy must use one of these four names in lowercase to pass schema validation; a policy built in code, or loaded with `validate: false`, accepts any case. An unrecognised name is a policy error. |
 | `Overlap` | `overlap` | `0` | Characters each piece shares with the end of the previous piece. |
 
 ```csharp
@@ -181,14 +182,30 @@ See [CRYPTO_REPLACE in Filter Strategies](filter-strategies.md#crypto_replace) f
 
 ## Fpe
 
-`Fpe` provides the key and tweak used by the `FPE_ENCRYPT_REPLACE` (Format Preserving Encryption, FF3-1) strategy.
+`Fpe` provides the key and tweak used by the `FPE_ENCRYPT_REPLACE` (Format Preserving Encryption, FF3) strategy. A 56-bit tweak gives FF3-1 and a 64-bit tweak the original FF3; see [Filter Strategies](filter-strategies.md).
 
 | Property | Type | JSON key | Description |
 |---|---|---|---|
-| `Key` | `string?` | `key` | **Hex-encoded** FF3-1 key, or an `env:NAME` reference. |
-| `Tweak` | `string?` | `tweak` | **Hex-encoded** tweak (required by FF3-1; 56- or 64-bit), or an `env:NAME` reference. |
+| `Key` | `string?` | `key` | **Hex-encoded** FF3 key, or an `env:NAME` reference. |
+| `Tweak` | `string?` | `tweak` | **Hex-encoded** tweak (required; 56-bit for FF3-1, recommended, or 64-bit for the original FF3), or an `env:NAME` reference. |
 
 See [FPE_ENCRYPT_REPLACE in Filter Strategies](filter-strategies.md#fpe_encrypt_replace).
+
+---
+
+## Hmac
+
+`Hmac` provides the key used by the `HMAC_SHA256_REPLACE` strategy.
+
+| Property | Type | JSON key | Description |
+|---|---|---|---|
+| `Key` | `string?` | `key` | The HMAC key, used as the UTF-8 bytes of its text, or an `env:NAME` reference. |
+
+```json
+{ "hmac": { "key": "env:HMAC_KEY" } }
+```
+
+See [HMAC_SHA256_REPLACE in Filter Strategies](filter-strategies.md#hmac_sha256_replace).
 
 ---
 
@@ -216,7 +233,7 @@ Each identifier class extends `AbstractPolicyFilter` and supports these common o
 | `Ignored` | `ignored` | `List<string>?` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `List<string>?` | `null` | Files whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `List<IgnoredPattern>?` | `null` | Regex patterns whose matches are not redacted. |
-| `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and used by span disambiguation; `0` uses the default (5). |
+| `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `int` | `0` | Higher-priority filter spans win when spans overlap. |
 
 ---
@@ -406,7 +423,7 @@ Policy loaded = PolicySerializer.DeserializeFromJson(json);
 it, and throws `PolicyValidationException` listing what failed and where:
 
 ```
-The policy does not match the redaction policy schema (1.3.0):
+The policy does not match the redaction policy schema (1.4.0):
 /identifiers/socialSecurity: All values fail against the false schema
 ```
 

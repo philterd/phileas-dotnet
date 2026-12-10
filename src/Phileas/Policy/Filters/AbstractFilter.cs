@@ -91,6 +91,9 @@ public abstract class AbstractFilter
         var random = new Random();
         foreach (var strategy in Strategies)
         {
+            strategy.Hmac = configuration.Hmac;
+            strategy.HmacCaseInsensitive = configuration.HmacCaseInsensitive;
+
             if (strategy.AnonymizationService != null) continue;
             strategy.AnonymizationService = AnonymizationServiceFactory.Create(
                 filterType,
@@ -237,15 +240,24 @@ public abstract class AbstractFilter
     /// <param name="confidence">Confidence score of the detection.</param>
     /// <param name="classification">Optional entity classification label.</param>
     /// <param name="filterPattern">The <see cref="FilterPattern" /> that produced the match, or <see langword="null" />.</param>
+    /// <param name="conditionWindow">
+    ///     The surrounding words conditions are evaluated with, when they differ from <paramref name="window" />.
+    /// </param>
+    /// <param name="conditionToken">
+    ///     The text conditions are evaluated with, when it differs from <paramref name="token" />: what the filter
+    ///     matched, when <paramref name="token" /> is the rest of it after overlap resolution trimmed the span.
+    /// </param>
     /// <returns>
     ///     A <see cref="Replacement" /> containing the replacement value and salt, or <see langword="null" />
     ///     when no strategy's condition is satisfied.
     /// </returns>
     protected Replacement? GetReplacement(Policy.Policy policy, string context, string token, string[] window,
-        double confidence, string? classification, FilterPattern? filterPattern)
+        double confidence, string? classification, FilterPattern? filterPattern, string[]? conditionWindow = null,
+        string? conditionToken = null)
     {
         foreach (var strategy in Strategies)
-            if (strategy.EvaluateCondition(context, token, window, confidence, classification, filterPattern))
+            if (strategy.EvaluateCondition(context, conditionToken ?? token, conditionWindow ?? window, confidence,
+                    classification, filterPattern))
             {
                 var replacement = strategy.GetReplacement(context, token, window, confidence, classification,
                     filterPattern, Crypto, Fpe);

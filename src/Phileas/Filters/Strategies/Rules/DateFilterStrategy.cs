@@ -103,7 +103,7 @@ public class DateFilterStrategy : StandardFilterStrategy
     private static readonly string[] KnownStrategies =
     {
         Redact, RandomReplace, StaticReplace, CryptoReplace, FpeEncryptReplace, HashSha256Replace,
-        Last4, Mask, Abbreviate, MapReplace, Same, Truncate,
+        HmacSha256Replace, Last4, Mask, Abbreviate, MapReplace, Same, Truncate,
         AbstractFilterStrategy.TruncateToYear, AbstractFilterStrategy.Shift, ShiftDate,
         AbstractFilterStrategy.Relative
     };

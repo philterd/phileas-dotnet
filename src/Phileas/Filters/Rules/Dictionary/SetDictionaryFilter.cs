@@ -91,9 +91,12 @@ public class SetDictionaryFilter : AbstractDictionaryFilter
             var replacement = GetReplacement(policy, context, originalToken, window, confidence, Classification, null);
             if (replacement == null) continue; // no strategy's condition was satisfied: leave it
 
-            spans.Add(Span.Make(characterStart, characterEnd, FilterType, context, confidence, originalToken,
+            var span = Span.Make(characterStart, characterEnd, FilterType, context, confidence, originalToken,
                 replacement.Value, replacement.Salt, isIgnored, replacement.Applied, window, Priority,
-                replacement.Color));
+                replacement.Color);
+            span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null,
+                conditionToken: originalToken);
+            spans.Add(span);
         }
 
         // Nothing downstream reads the ignored flag: IgnoredTermsPostFilter drops a span only when its
