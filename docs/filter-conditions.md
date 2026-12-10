@@ -344,11 +344,17 @@ These are rejected:
 | `confidence > 0.9 && context == "medical"` | `&&` is not supported | `confidence > 0.9 and context == "medical"` |
 | `confidence = 0.9` | `=` is not an operator | `confidence == 0.9` |
 | `(confidence > 0.5)` | Parentheses are not supported | `confidence > 0.5` |
-| `token is birthdate` | Not supported yet | Remove the condition, or match the token another way |
+| `token is "birthdate"`, `token is not "residential"` | Classes are not supported yet. See [below](#classes) | Remove the condition, or match the token another way |
 | `confidence > "high"`, `population == "many"` | `confidence` and `population` compare numbers | A number, unquoted |
 | `confidence startswith 5` | `startswith` applies to `token` and `context` | A comparison operator |
 | `type > "PER"` | `type` supports only `==`, `!=`, `is`, and `is not` | An equality operator |
 | `name == "x"` | `name` is not a field | `token`, `context`, `confidence`, `population`, or `type` |
+
+### Classes
+
+PhiSQL's `TOKEN IS BIRTHDATE` compiles to `token is "birthdate"`, which asks what kind of value was detected rather than what its text is. phileas-dotnet does not support classes yet, so a policy that uses `is` or `is not` on `token` with one of these names is rejected, quoted or not, in any case and with a space or an underscore in place of a hyphen: `birthdate`, `deathdate`, `birthdate or deathdate`, `residential`, `organizational`, `role-unknown`, `minor`, `adult`, and `age-unknown`.
+
+To compare the token's text with one of these words, use `==` or `!=`: `token == "minor"`. With any other quoted value, `token is` and `token is not` compare the text, as `==` and `!=` do.
 
 ## Common Patterns
 
