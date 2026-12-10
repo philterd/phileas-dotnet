@@ -91,6 +91,9 @@ public abstract class AbstractFilter
         var random = new Random();
         foreach (var strategy in Strategies)
         {
+            strategy.Hmac = configuration.Hmac;
+            strategy.HmacCaseInsensitive = configuration.HmacCaseInsensitive;
+
             if (strategy.AnonymizationService != null) continue;
             strategy.AnonymizationService = AnonymizationServiceFactory.Create(
                 filterType,

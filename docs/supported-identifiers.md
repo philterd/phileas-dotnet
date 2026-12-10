@@ -970,6 +970,8 @@ Identifiers = new Identifiers
 
 > The ZIP code strategies list uses the (singular) JSON key `zipCodeFilterStrategy`. The `population` [filter condition](filter-conditions.md#population-conditions) also uses the bundled census data.
 
+Two strategies apply only to ZIP codes: [`ZERO_LEADING`](filter-strategies.md#zero_leading) and [`SAFE_HARBOR`](filter-strategies.md#safe_harbor).
+
 ---
 
 ### Names and Locations (dictionary-backed)

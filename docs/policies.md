@@ -11,6 +11,7 @@ public class Policy
     public Config Config { get; set; }
     public Crypto? Crypto { get; set; }
     public Fpe? Fpe { get; set; }
+    public Hmac? Hmac { get; set; }
     public Identifiers Identifiers { get; set; }
     public List<Ignored> Ignored { get; set; }
     public List<IgnoredPattern> IgnoredPatterns { get; set; }
@@ -189,6 +190,22 @@ See [CRYPTO_REPLACE in Filter Strategies](filter-strategies.md#crypto_replace) f
 | `Tweak` | `string?` | `tweak` | **Hex-encoded** tweak (required; 56-bit for FF3-1, recommended, or 64-bit for the original FF3), or an `env:NAME` reference. |
 
 See [FPE_ENCRYPT_REPLACE in Filter Strategies](filter-strategies.md#fpe_encrypt_replace).
+
+---
+
+## Hmac
+
+`Hmac` provides the key used by the `HMAC_SHA256_REPLACE` strategy.
+
+| Property | Type | JSON key | Description |
+|---|---|---|---|
+| `Key` | `string?` | `key` | The HMAC key, used as the UTF-8 bytes of its text, or an `env:NAME` reference. |
+
+```json
+{ "hmac": { "key": "env:HMAC_KEY" } }
+```
+
+See [HMAC_SHA256_REPLACE in Filter Strategies](filter-strategies.md#hmac_sha256_replace).
 
 ---
 
