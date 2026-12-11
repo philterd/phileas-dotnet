@@ -49,10 +49,20 @@ public class PdfFontNotEmbeddedTests
         "/Subtype /TrueType /BaseFont /Arial"
     };
 
-    /// <summary>A one-page PDF holding only <see cref="Ssn" />, in a font with metrics but no font program.</summary>
-    private static byte[] PdfInFontNotEmbedded(string font)
+    /// <summary>The fonts, with the text matrix of text turned each way on the page.</summary>
+    public static TheoryData<string, string> TurnedFonts()
     {
-        var content = $"BT /F1 {FontSize} Tf 72 {Baseline} Td ({Ssn}) Tj ET";
+        var data = new TheoryData<string, string>();
+        foreach (var font in new[] { Type1, "/Subtype /TrueType /BaseFont /Arial" })
+            foreach (var turn in new[] { "0 1 -1 0", "-1 0 0 -1", "0 -1 1 0" })
+                data.Add(font, $"{turn} 306 {Baseline}");
+        return data;
+    }
+
+    /// <summary>A one-page PDF holding only <see cref="Ssn" />, in a font with metrics but no font program.</summary>
+    private static byte[] PdfInFontNotEmbedded(string font, string textMatrix = "1 0 0 1 72 400")
+    {
+        var content = $"BT /F1 {FontSize} Tf {textMatrix} Tm ({Ssn}) Tj ET";
         var widths = string.Join(' ', Enumerable.Repeat("556", 95));
         var objects = new[]
         {
@@ -106,7 +116,18 @@ public class PdfFontNotEmbeddedTests
     [MemberData(nameof(Fonts))]
     public void TheDetectedValueIsCovered(string font)
     {
-        var pdf = PdfInFontNotEmbedded(font);
+        AssertValueIsCovered(PdfInFontNotEmbedded(font));
+    }
+
+    [Theory]
+    [MemberData(nameof(TurnedFonts))]
+    public void TheDetectedValueIsCoveredWhenTurned(string font, string textMatrix)
+    {
+        AssertValueIsCovered(PdfInFontNotEmbedded(font, textMatrix));
+    }
+
+    private static void AssertValueIsCovered(byte[] pdf)
+    {
         var result = new PdfFilterService().Filter(SsnPolicy(), "default", pdf, MimeType.ApplicationPdf);
 
         var span = Assert.Single(result.Spans);
