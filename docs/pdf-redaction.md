@@ -20,14 +20,19 @@ image with redaction rectangles burned in.
    optionally, replacement text) over each detected span and each [graphical bounding
    box](#graphical-bounding-boxes), and reassembles the pages into the requested output format.
 
+Text is read along the direction it runs on the page as displayed: left to right, up, down, or upside down. So
+ordinary text on a page that its `/Rotate` entry turns sideways, and a label turned to run up the side of a
+form, are detected and covered like upright text. The text that runs each way is read separately, upright text
+first. Text at an angle in between, such as a diagonal watermark, may not be detected.
+
 A glyph's box comes from its font program. For a letter in a font that isn't embedded in the PDF, which
 has none, the box runs from a quarter of the font size below the baseline to the font size above it.
 
 A span's rectangle is larger than the glyph boxes of its characters, because rendered glyphs extend past
 those boxes (round characters overshoot, and the rasterizer anti-aliases their edges). Each side is padded
-by a quarter of the rectangle's height plus one pixel at the rendering DPI, and rounded outward to whole
-pixels. The padding can cover the edges of adjacent characters. It is not configurable. Graphical bounding
-boxes are drawn exactly as given.
+by a quarter of the rectangle's height (its width, over text that runs up or down the page) plus one pixel at
+the rendering DPI, and rounded outward to whole pixels. The padding can cover the edges of adjacent characters.
+It is not configurable. Graphical bounding boxes are drawn exactly as given.
 
 ## Quick start
 
@@ -121,7 +126,7 @@ public class BinaryDocumentFilterResult
 |---|---|---|
 | `Document` | `byte[]` | The redacted output bytes (a PDF, or a ZIP of images, per the requested format). |
 | `Context` | `string` | The context name passed to `Filter`. |
-| `Spans` | `IList<Span>` | The detected spans, each carrying its `PageNumber` and bounding box (`LowerLeftX/Y`, `UpperRightX/Y`). |
+| `Spans` | `IList<Span>` | The detected spans, each carrying its `PageNumber`, bounding box (`LowerLeftX/Y`, `UpperRightX/Y`), and `TextDirection` (see [`PdfLine`](#custom-text-extraction-itextextractor)). |
 | `Tokens` | `long` | The number of whitespace-delimited tokens in the source document. |
 | `ReviewSampled` | `bool` | Whether the request was selected for human spot review by the policy's `config.review.samplingRate`, drawn once for the document. See [Review Sampling](policies.md#review-sampling). |
 
@@ -150,6 +155,7 @@ public sealed class PdfLine
     public int PageNumber { get; }
     public string Text { get; }
     public IReadOnlyList<CharBox?> CharBoxes { get; } // null entries are synthesized word separators
+    public int TextDirection { get; init; } // degrees counterclockwise: 0 (default), 90 (up), 180, or 270 (down)
 }
 
 public readonly struct CharBox  // PDF user-space points, bottom-left origin
@@ -202,7 +208,7 @@ var policy = new Policy
 | Property | JSON key | Default | Description |
 |---|---|---|---|
 | `RedactionColor` | `redactionColor` | `"black"` | Policy-wide fill color of the redaction bars, used for any span whose strategy does not set its own [`color`](filter-strategies.md#redaction-bar-color). Accepts a named color (`black`, `white`, `red`, `orange`, `yellow`, `green`, `blue`, `gray`) or a 6-digit hex string like `#ff8800`; an unrecognized or malformed value renders as black. |
-| `ShowReplacement` | `showReplacement` | `false` | Draw the strategy's replacement text inside the redaction rectangle. |
+| `ShowReplacement` | `showReplacement` | `false` | Draw the strategy's replacement text inside the redaction rectangle, running the way the text under it does. |
 | `ReplacementFont` | `replacementFont` | `"helvetica"` | Font for replacement text (`helvetica`, `times`, `courier`). |
 | `ReplacementMaxFontSize` | `replacementMaxFontSize` | `12` | Maximum replacement-text font size (shrinks to fit the box). |
 | `ReplacementFontColor` | `replacementFontColor` | `null` (white) | Replacement-text color. |
