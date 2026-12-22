@@ -198,7 +198,7 @@ public sealed class PdfFilterService
     }
 
     /// <summary>
-    ///     Sets the span's page number and bounding box from the glyphs it covers on the line. Returns
+    ///     Sets the span's page number, bounding box, and text direction from the glyphs it covers on the line. Returns
     ///     <see langword="false" /> when the span covers no positioned glyphs (and so cannot be located).
     /// </summary>
     private static bool TryLocate(PdfLine line, Span span)
@@ -240,6 +240,7 @@ public sealed class PdfFilterService
         span.LowerLeftY = bottom;
         span.UpperRightX = right;
         span.UpperRightY = top;
+        span.TextDirection = line.TextDirection;
         return true;
     }
 }

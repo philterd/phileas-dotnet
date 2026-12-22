@@ -108,6 +108,14 @@ public class Span
     public double UpperRightY { get; set; }
 
     /// <summary>
+    ///     Gets or sets the direction the span's text runs on the page as displayed (PDF documents), in degrees
+    ///     counterclockwise: 0 for upright text, 90 for text running up the page, 180 for upside-down text, and 270 for
+    ///     text running down it. Not serialized.
+    /// </summary>
+    [JsonIgnore]
+    public int TextDirection { get; set; }
+
+    /// <summary>
     ///     Gets or sets the redaction-bar color for this span, taken from the strategy that redacted it. When
     ///     <see langword="null" /> the renderer falls back to the policy-wide PDF redaction color. Not serialized.
     /// </summary>
@@ -203,6 +211,7 @@ public class Span
             LowerLeftY = LowerLeftY,
             UpperRightX = UpperRightX,
             UpperRightY = UpperRightY,
+            TextDirection = TextDirection,
             Color = Color,
             Replacer = Replacer,
             MatchedText = MatchedText

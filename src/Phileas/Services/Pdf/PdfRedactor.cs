@@ -168,7 +168,7 @@ public sealed class PdfRedactor
                 // text isn't rendered into the image) has nothing to burn in, so skip it.
                 if (rect.Width <= 0 || rect.Height <= 0)
                     continue;
-                rect = PadSpanRect(rect);
+                rect = PadSpanRect(rect, RunsVertically(span.TextDirection));
                 // The bar uses the redacting strategy's color when set, else the policy-wide PDF color,
                 // else black. A set-but-unrecognized color renders black (never left un-redacted).
                 using var redactionPaint = new SKPaint
@@ -176,7 +176,7 @@ public sealed class PdfRedactor
                 canvas.DrawRect(rect, redactionPaint);
 
                 if (pdf.ShowReplacement && !string.IsNullOrEmpty(span.Replacement))
-                    DrawReplacement(canvas, span.Replacement, rect, pdf, scaleY);
+                    DrawReplacement(canvas, span.Replacement, rect, span.TextDirection, pdf, scaleY);
             }
 
             foreach (var box in BoxesForPage(boundingBoxes, pageNumber))
@@ -237,15 +237,19 @@ public sealed class PdfRedactor
         return new SKRect(left, top, right, bottom);
     }
 
+    /// <summary>Whether text in this direction (see <see cref="Span.TextDirection" />) runs up or down the page.</summary>
+    private static bool RunsVertically(int textDirection) => textDirection is 90 or 270;
+
     /// <summary>
     ///     Grows a span's pixel rectangle so it covers the rendered glyphs: by <see cref="SpanPaddingFraction" />
     ///     of its height plus one device pixel for anti-aliasing on every side, with each edge then rounded
     ///     outward to a whole pixel, since an unantialiased fill leaves a pixel unpainted when its centre falls
-    ///     outside the rectangle.
+    ///     outside the rectangle. The height is measured across the text, so over text that runs up or down the page
+    ///     (<paramref name="vertical" />) it is the rectangle's width.
     /// </summary>
-    internal static SKRect PadSpanRect(SKRect rect)
+    internal static SKRect PadSpanRect(SKRect rect, bool vertical = false)
     {
-        var padding = rect.Height * SpanPaddingFraction + 1f;
+        var padding = (vertical ? rect.Width : rect.Height) * SpanPaddingFraction + 1f;
         return new SKRect(
             MathF.Floor(rect.Left - padding),
             MathF.Floor(rect.Top - padding),
@@ -298,8 +302,16 @@ public sealed class PdfRedactor
         return stream.ToArray();
     }
 
-    private static void DrawReplacement(SKCanvas canvas, string text, SKRect rect, PdfConfig pdf, double scaleY)
+    // Writes the replacement in the middle of the box, running the way the text under it does.
+    private static void DrawReplacement(SKCanvas canvas, string text, SKRect rect, int textDirection, PdfConfig pdf,
+        double scaleY)
     {
+        using var restore = new SKAutoCanvasRestore(canvas);
+        // Skia turns clockwise for positive degrees.
+        canvas.RotateDegrees(-textDirection, rect.MidX, rect.MidY);
+        if (RunsVertically(textDirection))
+            rect = SKRect.Create(rect.MidX - rect.Height / 2f, rect.MidY - rect.Width / 2f, rect.Height, rect.Width);
+
         var typeface = SKTypeface.FromFamilyName(MapFont(pdf.ReplacementFont)) ?? SKTypeface.Default;
 
         var maxSize = (float)(pdf.ReplacementMaxFontSize * scaleY);
