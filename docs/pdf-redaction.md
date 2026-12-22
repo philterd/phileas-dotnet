@@ -23,7 +23,8 @@ image with redaction rectangles burned in.
 Text is read along the direction it runs on the page as displayed: left to right, up, down, or upside down. So
 ordinary text on a page that its `/Rotate` entry turns sideways, and a label turned to run up the side of a
 form, are detected and covered like upright text. The text that runs each way is read separately, upright text
-first. Text at an angle in between, such as a diagonal watermark, may not be detected.
+first. Text off one of these directions only by the rounding of its rotation matrix is read as if it were exact.
+Text at an angle in between, such as a diagonal watermark or a line that slopes slightly, may not be detected.
 
 A glyph's box comes from its font program. For a letter in a font that isn't embedded in the PDF, which
 has none, the box runs from a quarter of the font size below the baseline to the font size above it.

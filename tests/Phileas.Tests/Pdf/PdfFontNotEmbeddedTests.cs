@@ -54,7 +54,12 @@ public class PdfFontNotEmbeddedTests
     {
         var data = new TheoryData<string, string>();
         foreach (var font in new[] { Type1, "/Subtype /TrueType /BaseFont /Arial" })
-            foreach (var turn in new[] { "0 1 -1 0", "-1 0 0 -1", "0 -1 1 0" })
+            foreach (var turn in new[]
+                     {
+                         "0 1 -1 0", "-1 0 0 -1", "0 -1 1 0",
+                         // Off a quarter turn by a rounding error.
+                         "1 0.00001 -0.00001 1", "-0.00001 1 -1 -0.00001", "-1 -0.00001 0.00001 -1", "0.00001 -1 1 0.00001"
+                     })
                 data.Add(font, $"{turn} 306 {Baseline}");
         return data;
     }
