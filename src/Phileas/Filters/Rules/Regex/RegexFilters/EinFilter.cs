@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Text.RegularExpressions;
 using Phileas.Model;
 using PhileasPolicy = Phileas.Policy.Policy;
 
@@ -23,8 +24,10 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 ///     Regex-based filter that detects US Employer Identification Number (EIN) entities in plain text. The form is
 ///     <c>NN-NNNNNNN</c> (two digits, a hyphen, seven digits), which is also the shape of a taxpayer identification
 ///     number written for an employer, so this filter and not <see cref="SsnFilter" /> is what detects a TIN. The
-///     hyphen position distinguishes it from an SSN (<c>NNN-NN-NNNN</c>); the hyphen is required, so an unhyphenated
-///     nine-digit run is left to the SSN filter and the shared span-disambiguation step.
+///     hyphen position distinguishes it from an SSN (<c>NNN-NN-NNNN</c>), so the hyphenated form needs no cue word.
+///     The spaced form (<c>NN NNNNNNN</c>) and the bare nine-digit form are detected only next to a cue word
+///     (<c>EIN</c>, <c>FEIN</c>, <c>Employer Identification Number</c>, <c>Tax ID</c> or <c>TIN</c>), because
+///     without one a nine-digit run could be an SSN; see philterd/phileas-dotnet#309.
 ///     <para>
 ///         The separator and boundary fragments come from <see cref="IdentifierSeparators" />, shared with
 ///         <see cref="SsnFilter" />, so the two filters agree on which hyphens count, on an identifier wrapped across
@@ -38,11 +41,47 @@ public class EinFilter : RegexFilter
     /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "ein", "fein", "employer", "tax" };
 
+    // The cue words that license the spaced and bare forms, the same list as the Java and Python
+    // ports (philterd/phileas#674, philterd/phileas-python#203). Longest first, so the phrase is
+    // preferred over any shorter cue it contains.
+    private const string CueWord =
+        "(?:employer" + IdentifierSeparators.HorizontalSpace + "+identification"
+        + IdentifierSeparators.HorizontalSpace + "+number|tax" + IdentifierSeparators.HorizontalSpace
+        + "+id|ein|fein|tin)";
+
+    // Between a cue word and the number: punctuation and horizontal space, and the linking words
+    // of "EIN is ..." / "... is the EIN". No other word may intervene, so a cue elsewhere in the
+    // sentence does not license a bare nine-digit run.
+    private const string CueGap =
+        "(?:" + IdentifierSeparators.HorizontalSpace + "|[:=#()\\-])*(?:(?:is|was)"
+        + IdentifierSeparators.HorizontalSpace + "+(?:the" + IdentifierSeparators.HorizontalSpace + "+)?)?"
+        + "(?:" + IdentifierSeparators.HorizontalSpace + "|[:=#()\\-])*";
+
+    // The spaced and bare forms, captured on their own so the span covers the number and not the
+    // cue word. The boundaries keep the match out of a longer run of digits or a hyphenated
+    // identifier, as for the hyphenated form.
+    private const string CueLicensedNumber =
+        "(" + IdentifierSeparators.NotWordOrHyphenBefore
+        + "(?:" + Digit + "{2}" + IdentifierSeparators.HorizontalSpace + "+" + Digit + "{7}|" + Digit + "{9})"
+        + IdentifierSeparators.NotWordOrHyphenAfter + ")";
+
     private static readonly Analyzer EinAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder()
             .WithPattern(IdentifierSeparators.NotWordOrHyphenBefore
                          + Digit + "{2}" + IdentifierSeparators.Wrap + Digit + "{7}"
                          + IdentifierSeparators.NotWordOrHyphenAfter)
+            .WithInitialConfidence(0.95).Build(),
+        // Cue word before the number: "EIN 82 1234567", "Tax ID: 821234567".
+        new FilterPattern.Builder()
+            .WithPattern(IdentifierSeparators.NotWordBefore + CueWord + "(?![0-9A-Za-z_])"
+                         + CueGap + CueLicensedNumber, RegexOptions.IgnoreCase)
+            .WithGroupNumber(1)
+            .WithInitialConfidence(0.95).Build(),
+        // Cue word after the number: "82 1234567 (EIN)", "821234567 is the EIN".
+        new FilterPattern.Builder()
+            .WithPattern(CueLicensedNumber + CueGap
+                         + CueWord + "(?![0-9A-Za-z_])", RegexOptions.IgnoreCase)
+            .WithGroupNumber(1)
             .WithInitialConfidence(0.95).Build()
     );
 
