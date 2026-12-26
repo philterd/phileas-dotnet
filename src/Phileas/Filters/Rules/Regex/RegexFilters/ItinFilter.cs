@@ -38,6 +38,11 @@ public class ItinFilter : RegexFilter
     // "tin" is here and not on SsnFilter: it labels a taxpayer identification number, which an ITIN is.
     private static readonly HashSet<string> ContextualTerms = new() { "itin", "tin", "taxpayer", "tax" };
 
+    // ITINs and SSNs side by side, one digit to a box, as in the dependents table on Form 1040.
+    private static readonly FilterPattern SpacedRunPattern = new FilterPattern.Builder()
+        .WithPattern(IdentifierSeparators.SpacedRun)
+        .WithInitialConfidence(IdentifierSeparators.SpacedRunConfidence).Build();
+
     private static readonly Analyzer ItinAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder()
             .WithPattern(IdentifierSeparators.NotWordBefore
@@ -45,7 +50,13 @@ public class ItinFilter : RegexFilter
                          + IdentifierSeparators.NotWordAfter
                          // Or one digit to a box: an ITIN goes in the same SSN fields on Form 1040.
                          + "|" + IdentifierSeparators.SpacedDigits("9", Digit, Digit, Digit, Digit, Digit, Digit, Digit, Digit))
-            .WithInitialConfidence(0.90).Build()
+            .WithInitialConfidence(0.90).Build(),
+        // One digit to a box with wider gaps or a dash between the groups of boxes, as on Form W-7.
+        new FilterPattern.Builder()
+            .WithPattern(IdentifierSeparators.SpacedDigitGroups(
+                ["9", Digit, Digit], [Digit, Digit], [Digit, Digit, Digit, Digit]))
+            .WithInitialConfidence(IdentifierSeparators.SpacedDigitGroupsConfidence).Build(),
+        SpacedRunPattern
     );
 
     private readonly bool _onlyValidRanges;
@@ -77,6 +88,15 @@ public class ItinFilter : RegexFilter
 
         var group = (digits[3] - '0') * 10 + (digits[4] - '0');
         return group is >= 50 and <= 65 or >= 70 and <= 88 or >= 90 and <= 92 or >= 94 and <= 99;
+    }
+
+    /// <summary>Takes each ITIN from a run of side-by-side values, leaving the SSNs to <see cref="SsnFilter" />.</summary>
+    private protected override IEnumerable<(int Start, int End)> Parts(FilterPattern filterPattern, string input,
+        int start, int end)
+    {
+        return filterPattern == SpacedRunPattern
+            ? IdentifierSeparators.SpacedRunParts(input, start, end, itins: true)
+            : base.Parts(filterPattern, input, start, end);
     }
 
     /// <inheritdoc />

@@ -369,4 +369,52 @@ public class ItinFilterTests
     {
         Assert.Empty(Filter(input).Spans);
     }
+
+    // Issues #254 and #321, as in the Java port (philterd/phileas#544 and philterd/phileas#687).
+    [Theory]
+    [InlineData("9 1 2  7 0  1 2 3 4")]
+    [InlineData("9 1 2   7 0   1 2 3 4")]
+    [InlineData("9 1 2 - 7 0 - 1 2 3 4")]
+    [InlineData("9 1 2-7 0-1 2 3 4")]
+    [InlineData("9 1 2 \u2013 7 0 \u2013 1 2 3 4")] // The en dash Form W-7 prints
+    [InlineData("9 1 2\u20137 0\u20131 2 3 4")]
+    public void Filter_DetectsGroupsOfBoxes(string itin)
+    {
+        var span = Assert.Single(Filter("Number " + itin + " on the form.").Spans);
+        Assert.Equal(itin, span.Text);
+        Assert.Equal(FilterType.Itin, span.FilterType);
+        Assert.Equal(0.75, span.Confidence, 3);
+    }
+
+    [Theory]
+    [InlineData("9 1 2 \u2013 7 0 - 1 2 3 4")] // The gaps differ
+    [InlineData("5 1 2 \u2013 4 8 \u2013 7 3 2 9")] // An SSN
+    [InlineData("9 1 2 \u2013 7 0 \u2013 1 2 3 4 5")]
+    public void Filter_DoesNotDetectGroupsOfBoxesThatAreNotAnItin(string input)
+    {
+        Assert.Empty(Filter("Number " + input + " on the form.").Spans);
+    }
+
+    // Issue #314, as in the Java port (philterd/phileas#678).
+    [Fact]
+    public void Filter_DetectsEachItinSideBySide()
+    {
+        const string mixed = "5 1 2 4 8 7 3 2 9 9 1 2 7 0 1 2 3 4 2 1 7 4 5 6 8 0 3 9 1 2 9 3 1 2 3 5";
+
+        var spans = Filter(mixed).Spans.OrderBy(span => span.CharacterStart).ToList();
+        Assert.Equal([("9 1 2 7 0 1 2 3 4", 18), ("9 1 2 9 3 1 2 3 5", 54)], spans.Select(span => (span.Text, span.CharacterStart)));
+        Assert.All(spans, span => Assert.Equal(0.70, span.Confidence, 3));
+
+        // onlyValidRanges applies to each value.
+        Assert.Equal("9 1 2 7 0 1 2 3 4", Assert.Single(Filter(mixed, onlyValidRanges: true).Spans).Text);
+    }
+
+    [Theory]
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3")] // Only SSNs
+    [InlineData("9 1 2 7 0 1 2 3 4 0 0 0 4 5 6 8 0 3")] // One value fails an SSN check
+    [InlineData("9 1 2 7 0 1 2 3 4 9 1 2 7 0 1 2 3")] // 17 digits
+    public void Filter_DoesNotDetectARunThatDoesNotDivideIntoItins(string input)
+    {
+        Assert.Empty(Filter(input).Spans);
+    }
 }
