@@ -108,7 +108,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
                     : GetRedactedToken(token, classification, filterType), salt),
             Mask => new Replacement(MaskToken(token), salt),
             Abbreviate => new Replacement(AbbreviateToken(token), salt),
-            Last4 => new Replacement(token.Length >= 4 ? token[^4..] : token, salt),
+            Last4 => new Replacement(Last4Token(token, classification, filterType), salt),
             HashSha256Replace => new Replacement(HashSha256(token + salt), salt),
             HmacSha256Replace => new Replacement(HmacToken(token, classification, filterType), string.Empty),
             CryptoReplace => crypto != null
@@ -138,6 +138,29 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
         return string.Equals(TruncateDirection ?? "LEADING", "LEADING", StringComparison.OrdinalIgnoreCase)
             ? token[..leave] + removed
             : removed + token[^leave..];
+    }
+
+    // The last four letters or digits of the value, with the spaces, hyphens, dots and other
+    // separators between them left out, so a value written with and without separators gives the
+    // same last four: "GB82 WEST 1234 5698 7654 32" and "GB82WEST12345698765432" both end in
+    // "5432". Counting characters instead kept a separator that fell among the last four, so the
+    // grouped IBAN ended in "4 32". See philterd/phileas-dotnet#308.
+    //
+    // A value with four or fewer letters or digits is redacted whole: keeping its last four
+    // would keep all of it.
+    private string Last4Token(string token, string? classification, FilterType filterType)
+    {
+        var kept = new StringBuilder(4);
+        var lettersOrDigits = 0;
+        foreach (var character in token)
+        {
+            if (!char.IsLetterOrDigit(character)) continue;
+            lettersOrDigits++;
+            if (kept.Length == 4) kept.Remove(0, 1);
+            kept.Append(character);
+        }
+
+        return lettersOrDigits <= 4 ? GetRedactedToken(token, classification, filterType) : kept.ToString();
     }
 
     private static string AbbreviateToken(string token)
