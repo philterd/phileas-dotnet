@@ -1,0 +1,1470 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Developer documentation for phileas-dotnet, a .NET PII filtering library">
+      
+      
+        <meta name="author" content="philterd">
+      
+      
+        <link rel="canonical" href="https://philterd.github.io/phileas-dotnet/email-redaction/">
+      
+      
+        <link rel="prev" href="../office-redaction/">
+      
+      
+        <link rel="next" href="../rest-service/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Email Redaction - phileas-dotnet</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-SQ49ZGCWT2"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-SQ49ZGCWT2",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-SQ49ZGCWT2",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>if("undefined"!=typeof __md_analytics){var consent=__md_get("__consent");consent&&consent.analytics&&__md_analytics()}</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#email-redaction" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="https://www.philterd.ai" title="phileas-dotnet" class="md-header__button md-logo" aria-label="phileas-dotnet" data-md-component="logo">
+      
+  <img src="../img/philterd.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            phileas-dotnet
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Email Redaction
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+    
+      <div class="md-header__source">
+        <a href="https://www.github.com/philterd/phileas-dotnet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Www
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://www.philterd.ai" title="phileas-dotnet" class="md-nav__button md-logo" aria-label="phileas-dotnet" data-md-component="logo">
+      
+  <img src="../img/philterd.png" alt="logo">
+
+    </a>
+    phileas-dotnet
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://www.github.com/philterd/phileas-dotnet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Www
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../supported-identifiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supported Identifiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pheye-filter-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PhEye Filter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../filter-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filter Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../filter-conditions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filter Conditions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../span-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Span Disambiguation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pdf-redaction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PDF Redaction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../office-redaction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word & Excel Redaction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Email Redaction
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Email Redaction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-redacted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is redacted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configemail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config.email
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="config.email">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#header-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Header groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#attachments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attachments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inline-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#signed-and-encrypted-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Signed and encrypted messages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outlook-msg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outlook .msg
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detect-review-and-apply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detect, review, and apply
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-port-parity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-port parity
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rest-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REST Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-redacted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is redacted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configemail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config.email
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="config.email">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#header-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Header groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#attachments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attachments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inline-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#signed-and-encrypted-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Signed and encrypted messages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outlook-msg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outlook .msg
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detect-review-and-apply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detect, review, and apply
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-port-parity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-port parity
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="email-redaction">Email Redaction</h1>
+<p>phileas-dotnet redacts email messages: <strong><code>.eml</code></strong> (MIME, <code>message/rfc822</code>) and Outlook <strong><code>.msg</code></strong>. Both are written
+out as <code>.eml</code>, a standard format any mail client opens; the proprietary <code>.msg</code> container is not rewritten. Messages
+are parsed and written with <a href="https://github.com/jstedfast/MimeKit">MimeKit</a>, and <code>.msg</code> files are read with
+<a href="https://github.com/Sicos1977/MSGReader">MsgReader</a> and converted to MIME first. Both libraries are dependencies of
+the <code>Phileas</code> package, and the service runs on Linux, macOS, and Windows.</p>
+<p>The policy's identifiers decide what is redacted in the message's text, as they do for plain text. The policy's
+<a href="#configemail"><code>config.email</code></a> decides which headers are removed outright and what happens to attachments and inline
+images. Behavior follows the Java port (philterd/phileas#540) for the same policy and input, except for the
+features this library does not have yet (see <a href="#cross-port-parity">Cross-port parity</a>).</p>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-csharp">using Phileas.Policy;
+using Phileas.Services.Email;
+
+var policy = PolicySerializer.DeserializeFromJson(&quot;&quot;&quot;
+{
+  &quot;identifiers&quot;: { &quot;emailAddress&quot;: {}, &quot;ssn&quot;: {} },
+  &quot;config&quot;: {
+    &quot;email&quot;: {
+      &quot;headers&quot;: { &quot;removeTechnical&quot;: true, &quot;removeIdentity&quot;: true, &quot;removeDate&quot;: false, &quot;removeSubject&quot;: false },
+      &quot;attachments&quot;: &quot;redact&quot;,
+      &quot;inlineImages&quot;: &quot;remove&quot;
+    }
+  }
+}
+&quot;&quot;&quot;);
+
+var service = new EmailFilterService();
+EmailFilterResult result = service.Filter(policy, &quot;default&quot;, File.ReadAllBytes(&quot;message.msg&quot;));
+
+File.WriteAllBytes(&quot;message.redacted.eml&quot;, result.Document);
+
+foreach (var part in result.Report.RemovedAttachments)
+    Console.WriteLine($&quot;Removed {part.FileName} ({part.ContentType}): {part.Reason}&quot;);
+</code></pre>
+<p><code>EmailFilterService</code> takes an optional <code>FilterService</code>, as <code>PdfFilterService</code> does. <code>Filter</code> also takes an optional
+<code>IContextService</code>; one store of replacements is used for the whole message, so a value replaced in a header and the
+body is replaced the same way.</p>
+<h2 id="what-is-redacted">What is redacted</h2>
+<p>These fields are always redacted by the policy's identifiers:</p>
+<ul>
+<li>the <code>Subject</code>, <code>From</code>, <code>To</code>, <code>Cc</code>, <code>Thread-Topic</code> (Outlook's copy of the subject), <code>Keywords</code>, and <code>Comments</code>
+  headers, each by its decoded value, so an RFC 2047 encoded subject is redacted and written back encoded;</li>
+<li>every text body part that is not an attachment: plain text, HTML, and the plain-text parts of delivery and
+  disposition reports (<code>message/delivery-status</code>, <code>message/disposition-notification</code>, <code>text/rfc822-headers</code>, and their
+  <code>message/global-*</code> forms);</li>
+<li>the filename of each attachment that is removed or redacted, and of a forwarded message, since a filename can name a
+  person.</li>
+</ul>
+<p><strong>HTML bodies are redacted as markup.</strong> Each HTML body is scanned twice: once as markup, which reaches attribute values
+such as a <code>mailto:</code> link, and once as its visible text, which reaches a value split by tags
+(<code>john&lt;span&gt;@&lt;/span&gt;example.com</code>) or written with character references (<code>john&amp;#64;example.com</code>). Spans found in the
+visible text are mapped back to the markup, and overlapping spans are merged. A value inside a <code>cid:</code> reference is left
+alone, since it names a part of the message. There is no setting for this.</p>
+<p><strong>Nested messages</strong> (<code>message/rfc822</code> parts, such as a forwarded message) are processed the same way, recursively:
+their headers, body, and attachments follow the same settings.</p>
+<p>A replacement can never end a header or start another: a carriage return or line feed in a header's replacement is
+written as a space.</p>
+<h2 id="configemail">config.email</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Values</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>headers.removeTechnical</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>Removes the technical headers (below).</td>
+</tr>
+<tr>
+<td><code>headers.removeIdentity</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>Removes the identity headers (below).</td>
+</tr>
+<tr>
+<td><code>headers.removeDate</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Removes the <code>Date</code> header, whatever its format, without relying on a date identifier.</td>
+</tr>
+<tr>
+<td><code>headers.removeSubject</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Removes the <code>Subject</code> and <code>Thread-Topic</code> headers instead of redacting them.</td>
+</tr>
+<tr>
+<td><code>attachments</code></td>
+<td><code>keep</code>, <code>remove</code>, <code>redact</code></td>
+<td><code>remove</code></td>
+<td>What happens to attachments (<a href="#attachments">below</a>).</td>
+</tr>
+<tr>
+<td><code>inlineImages</code></td>
+<td><code>keep</code>, <code>remove</code></td>
+<td><code>remove</code></td>
+<td>What happens to images embedded in the body and referenced by <code>cid:</code> (<a href="#inline-images">below</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>A policy without <code>config.email</code>, or that leaves a setting out, gets these defaults. In PhiSQL the block is written
+<code>CONFIGURE EMAIL ( ... )</code>:</p>
+<pre><code class="language-sql">CONFIGURE EMAIL (
+  headers = (removeTechnical = TRUE, removeIdentity = TRUE, removeDate = TRUE, removeSubject = FALSE),
+  attachments = 'redact',
+  inlineImages = 'remove'
+);
+</code></pre>
+<p>The block is read strictly, whether or not the policy is validated against the schema: an unknown key, a header
+setting that is not <code>true</code> or <code>false</code>, and an <code>attachments</code> or <code>inlineImages</code> value outside its list are refused with a
+<code>PolicyValidationException</code>. Keys and values are case-sensitive. See <a href="../policies/#email">Policies → Email</a>.</p>
+<h3 id="header-groups">Header groups</h3>
+<p>Header names match without regard to case. Removing a header removes the field entirely, not only its value, and a
+removed header is not scanned. Kept headers outside the redacted set are kept exactly as they are. Every setting applies
+to nested messages too.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Headers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Technical (<code>removeTechnical</code>)</td>
+<td><code>Received</code>, <code>Return-Path</code>, <code>Message-ID</code>, <code>User-Agent</code>, <code>X-Mailer</code>, <code>X-MimeOLE</code>, <code>DKIM-Signature</code>, <code>Authentication-Results</code>, <code>Received-SPF</code>, <code>Autocrypt</code>, and every header beginning <code>X-</code> or <code>ARC-</code></td>
+</tr>
+<tr>
+<td>Identity (<code>removeIdentity</code>)</td>
+<td><code>Bcc</code>, <code>Reply-To</code>, <code>Sender</code>, <code>Delivered-To</code>, <code>Disposition-Notification-To</code>, <code>Return-Receipt-To</code>, and every header beginning <code>Resent-</code></td>
+</tr>
+<tr>
+<td>Date (<code>removeDate</code>)</td>
+<td><code>Date</code></td>
+</tr>
+<tr>
+<td>Subject (<code>removeSubject</code>)</td>
+<td><code>Subject</code>, <code>Thread-Topic</code></td>
+</tr>
+</tbody>
+</table>
+<p>The redaction adds no header the input did not have: a message with no <code>Date</code> or <code>Message-ID</code> gets none.</p>
+<h3 id="attachments">Attachments</h3>
+<ul>
+<li><strong><code>remove</code></strong> (the default) deletes each attachment, with its filename, and reports it with the reason <code>Policy</code>. A
+  policy that says nothing about attachments therefore never returns content nobody inspected.</li>
+<li><strong><code>keep</code></strong> returns attachments as they are, uninspected and unredacted, and reports each one by its own filename as
+  uninspected.</li>
+<li><strong><code>redact</code></strong> redacts each supported attachment with the same policy and keeps it, with its redacted filename:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Attachment</th>
+<th>Recognized by</th>
+<th>Redacted with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PDF</td>
+<td><code>application/pdf</code>, a <code>.pdf</code> filename, or an unnamed <code>application/octet-stream</code> part that starts with <code>%PDF-</code></td>
+<td><code>PdfFilterService</code> (the attachment is rasterized, as any redacted PDF is)</td>
+</tr>
+<tr>
+<td>Word</td>
+<td>its media type, a <code>.docx</code> filename, or an unnamed <code>application/octet-stream</code> Word package</td>
+<td><code>WordDocumentRedactor</code></td>
+</tr>
+<tr>
+<td>Excel</td>
+<td>its media type, an <code>.xlsx</code> filename, or an unnamed <code>application/octet-stream</code> Excel package</td>
+<td><code>XlsxRedactor</code></td>
+</tr>
+<tr>
+<td>Plain text</td>
+<td><code>text/plain</code> on a part with an attachment disposition or a filename, or a <code>.txt</code> file sent as <code>application/octet-stream</code></td>
+<td>the policy's identifiers, as text</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>text/plain</code> part with no attachment disposition and no filename is body text, not an attachment.</p>
+<p>A plain-text attachment is read and written in the character set its part declares, otherwise UTF-8, strictly: text
+that is not valid in that character set, or a redaction the character set cannot hold, is refused rather than misread
+or written as <code>?</code>. It keeps its filename and media type, and a part that declared no <code>charset</code> is labeled with the one
+it was written in, so the label matches the bytes. A part that is not text gets no <code>charset</code>.</p>
+<p>RTF attachments (<code>application/rtf</code>, <code>text/rtf</code>, a <code>.rtf</code> filename, or an unnamed <code>application/octet-stream</code> part that
+starts with <code>{\rtf</code>) and CSV attachments (<code>text/csv</code> or a <code>.csv</code> filename) are recognized, but this library does not
+redact those formats yet (<a href="https://github.com/philterd/phileas-dotnet/issues/222">#222</a>,
+<a href="https://github.com/philterd/phileas-dotnet/issues/230">#230</a>), so under <code>redact</code> they are removed and reported as
+<code>UnsupportedType</code>. Any other attachment, such as an image, an archive, or a legacy <code>.doc</code>, is removed and reported as
+<code>UnsupportedType</code>. A supported attachment its redaction refuses, such as a damaged file, text not valid in its
+character set, or a character set .NET does not know, is removed and reported as <code>RedactionFailed</code>. Under <code>redact</code>, an
+attachment is never kept unredacted.</p>
+<p>A forwarded message attached as a file is removed under <code>remove</code>, and redacted as a nested message under <code>keep</code> and
+<code>redact</code>.</p>
+<h3 id="inline-images">Inline images</h3>
+<p><strong><code>remove</code></strong> (the default) deletes each image embedded in the body (an <code>image/*</code> part marked inline or with a
+<code>Content-ID</code>) and points every <code>cid:</code> reference to it at <code>about:blank</code>, so no reference dangles. <strong><code>keep</code></strong> leaves them,
+uninspected, and reports them. The setting is independent of <code>attachments</code>.</p>
+<h3 id="signed-and-encrypted-messages">Signed and encrypted messages</h3>
+<p>A signed message (<code>multipart/signed</code>, S/MIME or PGP) is redacted, and its signature part is dropped, since redacting
+invalidates it; the drop is reported. An encrypted message (<code>application/pkcs7-mime</code>, <code>multipart/encrypted</code>,
+<code>application/pgp-encrypted</code>, a PGP-armored body, or an encrypted Outlook message), or a message with one nested in it,
+is refused with an <code>EncryptedEmailException</code>. It is never passed through unredacted.</p>
+<h2 id="outlook-msg">Outlook .msg</h2>
+<p>The subject, sender, recipients (To, Cc, and Bcc), date, bodies, and attachments are carried over, and an embedded
+message becomes a nested <code>message/rfc822</code> part. The identity setting then decides whether the Bcc recipients are kept.
+The transport headers an Outlook message may hold are not carried over.</p>
+<p>A message whose only body is RTF has that body read as plain text, so it is not dropped. The RTF is read by the
+library itself, with no Windows API: paragraphs become lines and table cells are separated by tabs, and font tables,
+pictures, objects, headers and footers, field instructions, hidden text, and tracked deletions are left out, as are
+the RTF-only and HTML-only parts of HTML encapsulated in RTF. An RTF body that is malformed (unclosed groups, a bad
+escape, or nesting deeper than 1,000 groups) is refused with a <code>FormatException</code>. The library registers .NET's Windows
+code pages, which MsgReader and many messages need.</p>
+<p><code>EmailFilterService.IsOutlookMessage(bytes)</code> tells whether input is a <code>.msg</code>.</p>
+<h2 id="the-result">The result</h2>
+<p><code>EmailFilterResult</code> has:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Document</code></td>
+<td>The redacted message, as <code>.eml</code>.</td>
+</tr>
+<tr>
+<td><code>Spans</code></td>
+<td>The spans applied to the message's fields, as <a href="../office-redaction/"><code>OfficeRedactionSpan</code></a>. Each span's <code>ParagraphIndex</code> is its field's number and its offsets are into that field's text. Spans inside redacted attachments are not listed.</td>
+</tr>
+<tr>
+<td><code>Fields</code></td>
+<td>The message's fields (<code>EmailField</code>), with each one's <code>Index</code>, <code>MessageNumber</code>, <code>Label</code>, <code>IsHtml</code>, <code>IsBody</code>, <code>Text</code>, and <code>Output</code>.</td>
+</tr>
+<tr>
+<td><code>Report</code></td>
+<td>What was left uninspected or taken out (below).</td>
+</tr>
+<tr>
+<td><code>Tokens</code></td>
+<td>The whitespace-delimited tokens in the fields and the redacted attachments.</td>
+</tr>
+<tr>
+<td><code>ReviewSampled</code></td>
+<td>Whether the policy's <a href="../policies/#review-sampling">review sampling</a> selected the message. The draw is made once per message.</td>
+</tr>
+</tbody>
+</table>
+<p><code>Report</code> (<code>EmailReport</code>) lists, each as an <code>EmailReportPart</code> with its <code>FileName</code>, <code>ContentType</code>, <code>MessageNumber</code>
+(0 for the message itself, otherwise the nested message's number, from 1 in document order), and <code>Reason</code>:</p>
+<table>
+<thead>
+<tr>
+<th>List</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UninspectedAttachments</code></td>
+<td>Attachments kept under <code>attachments: keep</code>, by their own filenames. Their content was not inspected.</td>
+</tr>
+<tr>
+<td><code>UninspectedInlineImages</code></td>
+<td>Inline images kept under <code>inlineImages: keep</code>.</td>
+</tr>
+<tr>
+<td><code>RemovedAttachments</code></td>
+<td>Attachments removed, with the reason <code>Policy</code>, <code>UnsupportedType</code>, or <code>RedactionFailed</code>, by their redacted filenames.</td>
+</tr>
+<tr>
+<td><code>RemovedInlineImages</code></td>
+<td>Inline images removed under <code>inlineImages: remove</code>.</td>
+</tr>
+<tr>
+<td><code>DroppedSignatures</code></td>
+<td>Signature parts dropped from signed messages.</td>
+</tr>
+</tbody>
+</table>
+<p><code>HasNotices</code> is <code>true</code> when any list is not empty. A caller, or a leftover check, can use the report to warn that kept
+attachments or images were not inspected.</p>
+<h2 id="detect-review-and-apply">Detect, review, and apply</h2>
+<p>A review preview, such as Philter Desktop's, redacts in three steps instead of one:</p>
+<pre><code class="language-csharp">var service = new EmailFilterService();
+
+// 1. The fields a redaction with this policy would redact, with their text.
+IReadOnlyList&lt;EmailField&gt; fields = service.ReadFields(policy, input);
+
+// 2. The spans, by field, without redacting attachments or writing anything.
+List&lt;OfficeRedactionSpan&gt; spans = service.Detect(policy, &quot;default&quot;, input);
+
+// 3. The message with the spans the reviewer kept, plus any they added.
+byte[] eml = service.Apply(policy, input, keptSpans);
+</code></pre>
+<p>Fields are numbered in a fixed order: each message's <code>Subject</code>, <code>From</code>, <code>To</code>, <code>Cc</code>, <code>Thread-Topic</code>, <code>Keywords</code>, and
+<code>Comments</code> headers (one field per occurrence), then its body parts and the filenames of its removed or redacted
+attachments in document order, with a nested message's fields where the message is. The numbering depends on the
+policy, since a removed header is not a field and the filename of an attachment kept uninspected is not one, so pass the
+same policy to all three calls.</p>
+<p><code>Apply</code> applies each span by position. A span with no replacement is replaced with <code>{{{REDACTED-custom}}}</code>, a span
+outside its field is ignored, and overlapping spans are merged, keeping the first one's replacement. Headers,
+attachments, and inline images are handled by <code>config.email</code>, as in <code>Filter</code>, and attachments are redacted with the
+policy. Applying every span <code>Detect</code> returns gives the same message as <code>Filter</code>.</p>
+<h2 id="cross-port-parity">Cross-port parity</h2>
+<table>
+<thead>
+<tr>
+<th>Container format</th>
+<th style="text-align: center;">.NET</th>
+<th style="text-align: center;">Java</th>
+<th style="text-align: center;">Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email <code>.eml</code> and <code>.msg</code></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">❌</td>
+</tr>
+</tbody>
+</table>
+<p>The Java port also redacts RTF and CSV attachments, offers text output for email, and runs the policy's leftover check
+over the message and its redacted attachments. This library does not have those yet: RTF and CSV redaction are
+<a href="https://github.com/philterd/phileas-dotnet/issues/222">#222</a> and
+<a href="https://github.com/philterd/phileas-dotnet/issues/230">#230</a>, and the leftover check is
+<a href="https://github.com/philterd/phileas-dotnet/issues/219">#219</a>.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../office-redaction/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Word &amp; Excel Redaction">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Word & Excel Redaction
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../rest-service/" class="md-footer__link md-footer__link--next" aria-label="Next: REST Service">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                REST Service
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright 2026 Philterd, LLC
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/philterd/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.github.com/philterd/" target="_blank" rel="noopener" title="www.github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+      <div class="md-consent" data-md-component="consent" id="__consent" hidden>
+        <div class="md-consent__overlay"></div>
+        <aside class="md-consent__inner">
+          <form class="md-consent__form md-grid md-typeset" name="consent">
+            
+
+
+  
+
+
+<h4>Cookie consent</h4>
+<p>We use cookies to recognize your repeated visits and preferences, as well as to measure the effectiveness of our documentation and whether users find what they're searching for. With your consent, you're helping us to make our documentation better.</p>
+<input class="md-toggle" type="checkbox" id="__settings" >
+<div class="md-consent__settings">
+  <ul class="task-list">
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="analytics" checked>
+      <span class="task-list-indicator"></span>
+      Google Analytics
+    </label>
+  </li>
+
+      
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="github" checked>
+      <span class="task-list-indicator"></span>
+      GitHub
+    </label>
+  </li>
+
+      
+    
+    
+  </ul>
+</div>
+<div class="md-consent__controls">
+  
+    
+      <button class="md-button md-button--primary">Accept</button>
+    
+    
+    
+  
+    
+    
+    
+      <label class="md-button" for="__settings">Manage settings</label>
+    
+  
+</div>
+          </form>
+        </aside>
+      </div>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.expand", "navigation.footer"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": "3.0.0"}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
