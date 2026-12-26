@@ -307,4 +307,74 @@ public class EinFilterTests
         Assert.Contains(result.Spans, s => s.FilterType == FilterType.Ein && s.Text == "12-3456789");
         Assert.Contains(result.Spans, s => s.FilterType == FilterType.Ssn && s.Text == "078-05-1120");
     }
+
+    // -------------------------------------------------------------------------
+    // Spaced and bare forms next to a cue word. Every value below is invented.
+    // See philterd/phileas-dotnet#309.
+    // -------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData("EIN 82 1234567", "82 1234567")]
+    [InlineData("Tax ID 82 1234567", "82 1234567")]
+    [InlineData("EIN 821234567", "821234567")]
+    [InlineData("FEIN: 82 1234567", "82 1234567")]
+    [InlineData("Employer Identification Number 821234567", "821234567")]
+    [InlineData("TIN 82 1234567", "82 1234567")]
+    [InlineData("ein is 82 1234567", "82 1234567")]
+    [InlineData("82 1234567 (EIN)", "82 1234567")]
+    [InlineData("821234567 is the EIN", "821234567")]
+    public void Filter_DetectsSpacedAndBareFormsNextToACueWord(string input, string identifier)
+    {
+        AssertRedacted(input, identifier);
+    }
+
+    [Theory]
+    [InlineData("Number 82 1234567 here")] // spaced, no cue word
+    [InlineData("Number 821234567 here")] // bare, no cue word
+    [InlineData("The EIN was filed last year; reference 821234567")] // cue not next to the number
+    public void Filter_DoesNotDetectSpacedOrBareFormsWithoutACueWord(string input)
+    {
+        Assert.Empty(CreateFilter().Filter(CreatePolicy(), "test", 0, input).Spans);
+    }
+
+    [Fact]
+    public void FilterService_WithSsnEnabled_AnSsnCueKeepsTheNumberAnSsn()
+    {
+        var policy = new PhileasPolicy
+        {
+            Name = "test",
+            Identifiers = new Identifiers { Ein = new Ein(), Ssn = new Ssn() }
+        };
+
+        var result = new FilterService().Filter(policy, "test", 0, "SSN 821234567 on file.");
+
+        var span = Assert.Single(result.Spans);
+        Assert.Equal(FilterType.Ssn, span.FilterType);
+        Assert.Equal("821234567", span.Text);
+    }
+
+    [Fact]
+    public void FilterService_WithSsnEnabled_AnEinCueMakesTheNumberAnEin()
+    {
+        var policy = new PhileasPolicy
+        {
+            Name = "test",
+            Identifiers = new Identifiers { Ein = new Ein(), Ssn = new Ssn() }
+        };
+
+        var result = new FilterService().Filter(policy, "test", 0, "EIN 821234567 on file.");
+
+        var span = Assert.Single(result.Spans);
+        Assert.Equal(FilterType.Ein, span.FilterType);
+        Assert.Equal("821234567", span.Text);
+        Assert.Equal("EIN {{{REDACTED-ein}}} on file.", result.FilteredText);
+    }
+
+    [Fact]
+    public void Filter_OnlyValidPrefixesOn_AppliesToTheCueWordForms()
+    {
+        // 82 is an issued prefix; 07 is not.
+        Assert.Single(CreateFilter(true).Filter(CreatePolicy(), "test", 0, "EIN 82 1234567").Spans);
+        Assert.Empty(CreateFilter(true).Filter(CreatePolicy(), "test", 0, "EIN 07 1234567").Spans);
+    }
 }
