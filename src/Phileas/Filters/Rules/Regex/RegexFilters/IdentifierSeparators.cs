@@ -79,10 +79,71 @@ internal static class IdentifierSeparators
     /// </summary>
     public static string SpacedDigits(params string[] digits)
     {
-        return NotWordBefore + "(?<!" + Digit + HorizontalSpace + ")"
-               + string.Join(HorizontalSpace, digits)
-               + "(?!" + HorizontalSpace + Digit + ")" + NotWordAfter;
+        return NotInALongerRunBefore + string.Join(HorizontalSpace, digits) + NotInALongerRunAfter;
     }
+
+    /// <summary>
+    ///     The initial confidence of an SSN or ITIN matched by <see cref="SpacedDigitGroups" />, the Java port's
+    ///     <c>SPACED_DIGITS_CONFIDENCE</c>.
+    /// </summary>
+    public const double SpacedDigitGroupsConfidence = 0.75;
+
+    /// <summary>
+    ///     The initial confidence of each value in a match of <see cref="SpacedRun" />, as in the Java port. It is
+    ///     low because nearly any row of 18, 27 or 36 single digits divides into valid values, so a strategy
+    ///     condition can leave these out.
+    /// </summary>
+    public const double SpacedRunConfidence = 0.70;
+
+    /// <summary>
+    ///     Joins groups of single-digit patterns whose gaps are wider than the one space between the digits, as
+    ///     a form prints groups of boxes: two or three horizontal spaces, or a hyphen or one of its substitutes
+    ///     with an optional space on each side. Form W-7 prints an en dash. Every gap is the same as the first.
+    ///     <see cref="SpacedDigits" /> covers a gap of one space.
+    /// </summary>
+    public static string SpacedDigitGroups(params string[][] groups)
+    {
+        const string gap = "(?<gap>" + HorizontalSpace + "{2,3}|" + HorizontalSpace + "?[" + HyphenCharacters + "]"
+                           + HorizontalSpace + "?)";
+        var joined = groups.Select(group => string.Join(HorizontalSpace, group)).ToArray();
+        return NotInALongerRunBefore + joined[0] + gap + string.Join(@"\k<gap>", joined.Skip(1)) + NotInALongerRunAfter;
+    }
+
+    // Nine digits with one space between each: an ITIN, or an SSN with its area, group and serial checks.
+    private const string SpacedSsnOrItin =
+        "(?:9|(?!0" + HorizontalSpace + "0" + HorizontalSpace + "0|6" + HorizontalSpace + "6" + HorizontalSpace + "6)[0-8]"
+        + "(?=(?:" + HorizontalSpace + Digit + "){2}" + HorizontalSpace + "(?!0" + HorizontalSpace + "0)"
+        + Digit + HorizontalSpace + Digit + HorizontalSpace + "(?!0(?:" + HorizontalSpace + "0){3})))"
+        + "(?:" + HorizontalSpace + Digit + "){8}";
+
+    /// <summary>
+    ///     Two to four SSNs or ITINs side by side, one digit to a box, with one space between every digit, as the
+    ///     dependents table on Form 1040 comes out of a PDF: <c>5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3</c>. The whole
+    ///     run must divide into valid values. It can hold both SSNs and ITINs, so each filter takes its own with
+    ///     <see cref="SpacedRunParts" />.
+    /// </summary>
+    public const string SpacedRun = NotInALongerRunBefore + SpacedSsnOrItin
+                                    + "(?:" + HorizontalSpace + SpacedSsnOrItin + "){1,3}" + NotInALongerRunAfter;
+
+    /// <summary>
+    ///     The ranges of the ITINs, which begin with 9, or of the SSNs in a match of <see cref="SpacedRun" />.
+    /// </summary>
+    public static IEnumerable<(int Start, int End)> SpacedRunParts(string input, int start, int end, bool itins)
+    {
+        // Nine digits and the eight spaces between them, then the space before the next value.
+        for (var position = start; position < end; position += 18)
+            if (input[position] == '9' == itins)
+                yield return (position, position + 17);
+    }
+
+    /// <summary>
+    ///     Boundaries for digits written one to a box: not touching a letter or digit, and not part of a longer
+    ///     run of spaced digits.
+    /// </summary>
+    private const string NotInALongerRunBefore = NotWordBefore + "(?<!" + Digit + HorizontalSpace + ")";
+
+    /// <inheritdoc cref="NotInALongerRunBefore" />
+    private const string NotInALongerRunAfter = "(?!" + HorizontalSpace + Digit + ")" + NotWordAfter;
 
     /// <summary>
     ///     Digits are ASCII only, matching the Java filters. .NET's <c>\d</c> spans every Unicode

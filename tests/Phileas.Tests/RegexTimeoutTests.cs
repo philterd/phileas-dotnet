@@ -84,8 +84,9 @@ public class RegexTimeoutTests
 
         Assert.Empty(filtered.Spans);
         var timeouts = filter.DrainRegexTimeouts();
-        Assert.Single(timeouts);
-        Assert.Contains("Ssn", timeouts[0]);
+        // One for each of the filter's patterns.
+        Assert.NotEmpty(timeouts);
+        Assert.All(timeouts, timeout => Assert.Contains("Ssn", timeout));
     }
 
     [Fact]
