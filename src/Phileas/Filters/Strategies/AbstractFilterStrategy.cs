@@ -50,7 +50,7 @@ public abstract class AbstractFilterStrategy
     /// <summary>Replacement strategy constant: replace with a keyed hash (HMAC-SHA256) of the entity.</summary>
     public const string HmacSha256Replace = "HMAC_SHA256_REPLACE";
 
-    /// <summary>Replacement strategy constant: keep only the last four characters.</summary>
+    /// <summary>Replacement strategy constant: keep only the last four letters or digits.</summary>
     public const string Last4 = "LAST_4";
 
     /// <summary>Replacement strategy constant: mask the entity with a repeated mask character.</summary>

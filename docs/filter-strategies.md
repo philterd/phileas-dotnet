@@ -259,7 +259,7 @@ A policy that uses the strategy on an enabled filter is refused when it is loade
 
 ### LAST_4
 
-Keeps the last four letters or digits of the token and discards the rest. Separators — spaces, hyphens, dots, and any other character that is not a letter or digit — are not counted, so a value written with and without separators gives the same last four: `GB82 WEST 1234 5698 7654 32` and `GB82WEST12345698765432` both give `5432`, and `DE89 3704 0044 0532 0130 00` gives `3000`. A value with four or fewer letters or digits is redacted whole, since keeping its last four would keep all of it.
+Keeps the last four letters or digits of the token and discards the rest. Spaces, hyphens, dots, and other separators are not counted, so a value written with and without separators gives the same last four: `GB82 WEST 1234 5698 7654 32` and `GB82WEST12345698765432` both give `5432`, and `DE89 3704 0044 0532 0130 00` gives `3000`. A value with four or fewer letters or digits is redacted whole, since keeping its last four would keep all of it. The count includes any letters the filter matches as part of the value, such as a label: a phone extension matched as `x1234` has five, so it becomes `1234`, and an identifier pattern that matches `Acct: 12-34` also gives `1234`. For a custom identifier, put the value in a capture group and set `groupNumber` so that the label is not part of the value.
 
 ```csharp
 new CreditCardFilterStrategy { Strategy = "LAST_4" }

@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Phileas.Filters.Conditions;
@@ -147,20 +148,33 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
     // grouped IBAN ended in "4 32". See philterd/phileas-dotnet#308.
     //
     // A value with four or fewer letters or digits is redacted whole: keeping its last four
-    // would keep all of it.
+    // would keep all of it. A combining mark, such as an accent, stays with its letter and is not
+    // counted.
     private string Last4Token(string token, string? classification, FilterType filterType)
     {
-        var kept = new StringBuilder(4);
-        var lettersOrDigits = 0;
-        foreach (var character in token)
+        var kept = new List<string>();
+        var followsKept = false;
+        foreach (var rune in token.EnumerateRunes())
         {
-            if (!char.IsLetterOrDigit(character)) continue;
-            lettersOrDigits++;
-            if (kept.Length == 4) kept.Remove(0, 1);
-            kept.Append(character);
+            if (Rune.IsLetterOrDigit(rune))
+            {
+                kept.Add(rune.ToString());
+                followsKept = true;
+            }
+            else if (followsKept && Rune.GetUnicodeCategory(rune) is (UnicodeCategory.NonSpacingMark
+                         or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark))
+            {
+                kept[^1] += rune.ToString();
+            }
+            else
+            {
+                followsKept = false;
+            }
         }
 
-        return lettersOrDigits <= 4 ? GetRedactedToken(token, classification, filterType) : kept.ToString();
+        return kept.Count <= 4
+            ? GetRedactedToken(token, classification, filterType)
+            : string.Concat(kept.TakeLast(4));
     }
 
     private static string AbbreviateToken(string token)

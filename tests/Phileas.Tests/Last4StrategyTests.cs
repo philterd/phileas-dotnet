@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using Phileas.Filters.Strategies.Rules;
 using Phileas.Policy;
 using Phileas.Services;
 using Xunit;
@@ -75,5 +76,20 @@ public class Last4StrategyTests
 
         Assert.DoesNotContain(term, filtered);
         Assert.Contains("REDACTED", filtered);
+    }
+
+    [Theory]
+    [InlineData("Mu\u00F1oz", "u\u00F1oz")] // one character for the n and its tilde
+    [InlineData("Mun\u0303oz", "un\u0303oz")] // the tilde as a combining mark
+    [InlineData("n\u0303-\u0303abc", "{{{REDACTED-identifier}}}")] // four letters; marks are not counted
+    [InlineData("\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF",
+        "\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF")] // digits of two chars each
+    [InlineData("x1234", "1234")] // a label matched as part of the value is counted
+    [InlineData("Acct: 12-34", "1234")]
+    public void Last4_CountsWholeLettersAndDigits(string token, string expected)
+    {
+        var strategy = new IdentifierFilterStrategy { Strategy = "LAST_4" };
+
+        Assert.Equal(expected, strategy.GetReplacement("ctx", token, [], 0.9, null, null, null, null).Value);
     }
 }

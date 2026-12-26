@@ -276,7 +276,7 @@ You can customise the strategy on each filter:
 using Phileas.Filters;
 using Phileas.Policy.Filters.Strategies;
 
-// Mask the last 4 characters and hide the rest with '*'
+// Keep the last 4 letters or digits and drop the rest
 var ssnStrategy = new SsnFilterStrategy
 {
     Strategy = AbstractFilterStrategy.Last4
@@ -300,7 +300,7 @@ var policy = new PhileasPolicy
 | `AbstractFilterStrategy.StaticReplace`     | `STATIC_REPLACE`      | Replace with a fixed string                                                        |
 | `AbstractFilterStrategy.RandomReplace`     | `RANDOM_REPLACE`      | Replace with a random GUID (repeatable via Context Service)                        |
 | `AbstractFilterStrategy.Mask`              | `MASK`                | Replace with a mask character (default `*`)                                        |
-| `AbstractFilterStrategy.Last4`             | `LAST_4`              | Keep the last 4 characters, mask the rest                                          |
+| `AbstractFilterStrategy.Last4`             | `LAST_4`              | Keep the last 4 letters or digits, drop the rest                                   |
 | `AbstractFilterStrategy.HashSha256Replace` | `HASH_SHA256_REPLACE` | Replace with the SHA-256 hash of the original value                                |
 | `AbstractFilterStrategy.HmacSha256Replace` | `HMAC_SHA256_REPLACE` | Replace with a keyed hash (HMAC-SHA256) of the value                               |
 | `AbstractFilterStrategy.CryptoReplace`     | `CRYPTO_REPLACE`      | Encrypt the value                                                                  |
