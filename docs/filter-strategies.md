@@ -23,7 +23,7 @@ Every other filter type still falls back to `REDACT`.
 | `FPE_ENCRYPT_REPLACE` | `AbstractFilterStrategy.FpeEncryptReplace` | Format-preserving encryption (FF3; FF3-1 with a 56-bit tweak) |
 | `HASH_SHA256_REPLACE` | `AbstractFilterStrategy.HashSha256Replace` | Replace with the SHA-256 hex digest |
 | `HMAC_SHA256_REPLACE` | `AbstractFilterStrategy.HmacSha256Replace` | Replace with a keyed hash (HMAC-SHA256), the same for a value in every document |
-| `LAST_4` | `AbstractFilterStrategy.Last4` | Keep only the last 4 characters |
+| `LAST_4` | `AbstractFilterStrategy.Last4` | Keep only the last 4 letters or digits |
 | `MASK` | `AbstractFilterStrategy.Mask` | Overwrite characters with a mask character |
 | `ABBREVIATE` | `AbstractFilterStrategy.Abbreviate` | Reduce the token to the initials of its words |
 | `MAP_REPLACE` | `AbstractFilterStrategy.MapReplace` | Replace from a lookup table, then a generator, then a fallback strategy |
@@ -259,7 +259,7 @@ A policy that uses the strategy on an enabled filter is refused when it is loade
 
 ### LAST_4
 
-Keeps the last four characters of the token and discards the rest. If the token is shorter than four characters, the full token is returned.
+Keeps the last four letters or digits of the token and discards the rest. Separators — spaces, hyphens, dots, and any other character that is not a letter or digit — are not counted, so a value written with and without separators gives the same last four: `GB82 WEST 1234 5698 7654 32` and `GB82WEST12345698765432` both give `5432`, and `DE89 3704 0044 0532 0130 00` gives `3000`. A value with four or fewer letters or digits is redacted whole, since keeping its last four would keep all of it.
 
 ```csharp
 new CreditCardFilterStrategy { Strategy = "LAST_4" }

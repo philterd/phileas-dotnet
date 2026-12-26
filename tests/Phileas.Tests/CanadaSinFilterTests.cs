@@ -216,7 +216,7 @@ public class CanadaSinFilterTests
     [Theory]
     [InlineData("REDACT", "{{{REDACTED-canada-sin}}}")]
     [InlineData("MASK", "***********")]
-    [InlineData("LAST_4", "-286")]
+    [InlineData("LAST_4", "4286")] // separators are not counted; see #308
     [InlineData("STATIC_REPLACE\", \"staticReplacement\": \"[SIN]", "[SIN]")]
     [InlineData("TRUNCATE", "046-*******")]
     public void FilterService_AppliesDeterministicStrategies(string strategy, string expected)
