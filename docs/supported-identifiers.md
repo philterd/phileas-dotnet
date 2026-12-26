@@ -847,9 +847,25 @@ run that does not divide evenly into SSNs, such as a 20-digit account number, pr
 
 An SSN written one digit to a box, as in the SSN fields on Form 1040, comes out of a PDF with a space
 between every digit: `5 1 2 4 8 7 3 2 9`. Nine digits with one horizontal whitespace character
-between each are detected, with the same range exclusions. A match may not be part of a longer run of
-digits written that way, so ten such digits produce no span. The [ITIN](#itin) identifier detects nine
-such digits beginning with 9 the same way.
+between each are detected, with the same range exclusions. Apart from fields side by side, described
+below, a match may not be part of a longer run of digits written that way, so ten such digits produce
+no span. The [ITIN](#itin) identifier detects nine such digits beginning with 9 the same way.
+
+A form can also separate the groups of boxes. The gap between groups may be two or three horizontal
+whitespace characters (`5 1 2  4 8  7 3 2 9`), or a hyphen with an optional space on each side
+(`5 1 2 - 4 8 - 7 3 2 9`). Any of the hyphen substitutes is accepted, including the en dash that Form
+W-7 prints between the boxes of an ITIN. Both gaps must be the same. These spans have a confidence of
+`0.75`.
+
+Fields side by side, as in the dependents table on Form 1040, can read as one run with a single space
+between every digit: `5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3`. A run of 18, 27, or 36 digits is detected as
+two, three, or four values, each with its own span, when every nine digits in it are a valid SSN or an
+ITIN. The `ssn` identifier reports the SSNs and `itin` the ITINs, so enable both to redact a run that has
+both. A run of any other length, or with a value that fails the checks, is not detected.
+
+Most rows of exactly 18, 27, or 36 single digits, such as scores in a table, also divide this way, so
+these spans have a confidence of `0.7`. A strategy condition on `confidence` can leave them out. A
+contextual term near a value raises the confidence of either form by `0.05`.
 
 #### Intentional exclusions
 
@@ -859,9 +875,10 @@ These forms produce no span, each by design:
   lines as a single identifier.
 - A line break inside a group of digits, such as `078-05-11` with `20` on the next line.
 - Non-ASCII digits, including the fullwidth and Arabic-Indic forms.
-- More than one whitespace character between two groups that no hyphen separates. Whitespace
-  following a hyphen is not limited, so `078-  05-  1120` is detected.
-- Whitespace before the hyphen, as in `078 - 05 - 1120`.
+- More than one whitespace character between two groups that no hyphen separates, unless the number is
+  written [one digit to a box](#one-digit-to-a-box). Whitespace following a hyphen is not limited, so
+  `078-  05-  1120` is detected.
+- Whitespace before the hyphen, as in `078 - 05 - 1120`, with the same exception.
 - Two separators of different kinds, as in `123-456789`, `12345-6789` (a ZIP+4 shape), or
   `123 45-6789`.
 - More than eight SSNs with nothing between them. The repetition is bounded, as in the Java port,

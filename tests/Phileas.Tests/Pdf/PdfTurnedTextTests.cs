@@ -43,6 +43,8 @@ public class PdfTurnedTextTests
     private const string Value = "123-45-6789";
     private const double FontSize = 12;
     private const int Dpi = 144;
+    // Enough to tell a replacement's glyphs from the same glyphs upside down.
+    private const int ReplacementDpi = 288;
     private const double OriginX = 306;
     private const double OriginY = 396;
 
@@ -113,6 +115,129 @@ public class PdfTurnedTextTests
 
         Assert.True(maxAlong > minAlong, "no replacement is drawn on the box");
         Assert.True(maxAlong - minAlong > 3 * (maxUp - minUp), "the replacement does not run along the text");
+    }
+
+    [Theory]
+    [MemberData(nameof(Turns))]
+    public void TheReplacementIsTheRightWayUpAndInsideTheBox(int pageRotation, int turn, bool offsetCrop)
+    {
+        var (withText, boxOnly) = RenderWithAndWithoutReplacement(pageRotation, turn, offsetCrop);
+        var (upright, _) = RenderWithAndWithoutReplacement(0, 0, offsetCrop);
+        using var _1 = withText;
+        using var _2 = boxOnly;
+        using var _3 = upright;
+
+        var (text, box) = (withText.Pixels, boxOnly.Pixels);
+        Assert.NotEqual(box, text);
+        Assert.Equal(0, text.Where((pixel, i) => pixel != box[i] && box[i] != SKColors.Black).Count());
+
+        // Seen along the text, the replacement looks as it does on upright text, and not as that does upside down.
+        var crop = offsetCrop ? OffsetCrop : WholePage;
+        var start = Width("SSN ");
+        var length = Width(Value);
+        // The box's middle, across the text, is about half the height of a digit above the baseline.
+        const double middle = FontSize * 0.35;
+
+        double Difference(bool upsideDown, double shiftAlong, double shiftUp)
+        {
+            var total = 0.0;
+            for (var along = 0.0; along <= length; along += 0.5)
+                for (var up = -5.0; up <= 5; up += 0.5)
+                {
+                    var (a, u) = upsideDown ? (length - along, -up) : (along, up);
+                    total += Math.Abs(
+                        Luminance(withText, crop, pageRotation, turn, start + along, middle + up, ReplacementDpi) -
+                        Luminance(upright, crop, 0, 0, start + a + shiftAlong, middle + u + shiftUp, ReplacementDpi));
+                }
+
+            return total;
+        }
+
+        // A box's edges are rounded to whole pixels, which can move its middle, so the best fit nearby is used.
+        double BestFit(bool upsideDown)
+        {
+            var shifts = new[] { -0.5, -0.25, 0, 0.25, 0.5 };
+            return shifts.SelectMany(a => shifts.Select(u => Difference(upsideDown, a, u))).Min();
+        }
+
+        var (same, turnedOver) = (BestFit(false), BestFit(true));
+        Assert.True(same < turnedOver / 2, $"difference from upright {same}, from upside down {turnedOver}");
+    }
+
+    /// <summary>The page redacted with a replacement and with only the box, before any JPEG compression.</summary>
+    private static (SKBitmap WithText, SKBitmap BoxOnly) RenderWithAndWithoutReplacement(int pageRotation, int turn,
+        bool offsetCrop)
+    {
+        var crop = offsetCrop ? OffsetCrop : WholePage;
+        var pdf = TurnedTextPdf(crop, pageRotation, turn, $"SSN {Value} kept");
+        var spans = Filter(pdf).Spans;
+        Assert.Single(spans);
+        var (width, height) = (crop[2] - crop[0], crop[3] - crop[1]);
+        var size = pageRotation is 90 or 270 ? (height, width) : (width, height);
+
+        // Yellow, so that a replacement running off the box would show on the white page.
+        SKBitmap Render(bool showReplacement) => PdfRedactor.RenderPage(pdf, 1, size, spans, [],
+            new PdfConfig { Dpi = ReplacementDpi, ShowReplacement = showReplacement, ReplacementFontColor = "yellow" });
+        return (Render(true), Render(false));
+    }
+
+    public static TheoryData<int, double> NearQuarterTurns()
+    {
+        // The first is the rounding error of a single-precision quarter turn.
+        var data = new TheoryData<int, double>();
+        foreach (var turn in QuarterTurns)
+            foreach (var skew in new[] { 0.000000044, -0.000000044, 0.00001, -0.00001, 0.0001, -0.0001 })
+                data.Add(turn, skew);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(NearQuarterTurns))]
+    public void AValueSlightlyOffAQuarterTurnIsCovered(int turn, double skew)
+    {
+        var (cos, sin) = CosSin(turn);
+        string N(double value) => value.ToString("0.#########", CultureInfo.InvariantCulture);
+        var a = cos - skew * sin;
+        var b = sin + skew * cos;
+        var sentence = $"SSN {Value} kept";
+        var pdf = PdfWithContent(WholePage, 0,
+            $"BT /F1 {FontSize} Tf {N(a)} {N(b)} {N(-b)} {N(a)} {OriginX} {OriginY} Tm ({sentence}) Tj ET");
+
+        var line = Assert.Single(new PdfTextExtractor().GetLines(pdf));
+        Assert.Equal((turn, sentence), (line.TextDirection, line.Text));
+
+        var result = Filter(pdf);
+        Assert.Equal(Value, Assert.Single(result.Spans).Text);
+        using var page = OnlyPage(result);
+        Assert.Equal(1.0, DarkFraction(page, WholePage, 0, turn, sentence, Value));
+        foreach (var word in new[] { "SSN", "kept" })
+            Assert.InRange(DarkFraction(page, WholePage, 0, turn, sentence, word), 0.01, 0.5);
+    }
+
+    [Theory]
+    [InlineData("1 0 0 1", 0.1)]
+    [InlineData("1 0 0 1", 0.005)]
+    [InlineData("1 0.00001 -0.00001 1", 0.1)]
+    [InlineData("1 0.00001 -0.00001 1", 0.005)]
+    public void TextDrawnTwiceIsNotInterleaved(string matrix, double offset)
+    {
+        // As simulated bold and shadows are drawn, with the copies' baselines as little as a rounding apart.
+        var second = (700 - offset).ToString(CultureInfo.InvariantCulture);
+        var content = $"BT /F1 {FontSize} Tf {matrix} 72 700 Tm ({Value}) Tj {matrix} 72.2 {second} Tm ({Value}) Tj ET";
+
+        var line = Assert.Single(new PdfTextExtractor().GetLines(PdfWithContent(WholePage, 0, content)));
+
+        Assert.Equal($"{Value} {Value}", line.Text);
+    }
+
+    [Fact]
+    public void ALetterWithNoWidthStaysInALineSlightlyOffAQuarterTurn()
+    {
+        var content = $"BT /F1 {FontSize} Tf -0.00001 1 -1 -0.00001 {OriginX} {OriginY} Tm (12) Tj 0 Tz (3) Tj 100 Tz (45) Tj ET";
+
+        var line = Assert.Single(new PdfTextExtractor().GetLines(PdfWithContent(WholePage, 0, content)));
+
+        Assert.Equal((90, "12345"), (line.TextDirection, line.Text));
     }
 
     [Fact]
@@ -290,7 +415,8 @@ public class PdfTurnedTextTests
     }
 
     /// <summary>The luminance, on the rendered page, of a point along the sentence's baseline and up from it.</summary>
-    private static double Luminance(SKBitmap page, double[] crop, int pageRotation, int turn, double along, double up)
+    private static double Luminance(SKBitmap page, double[] crop, int pageRotation, int turn, double along, double up,
+        int dpi = Dpi)
     {
         var (cos, sin) = CosSin(turn);
         // From the crop box's lower left, in the page's user space.
@@ -307,7 +433,7 @@ public class PdfTurnedTextTests
             _ => (x, height - y)
         };
 
-        var pixel = page.GetPixel((int)Math.Round(shownX * Dpi / 72), (int)Math.Round(shownY * Dpi / 72));
+        var pixel = page.GetPixel((int)Math.Round(shownX * dpi / 72), (int)Math.Round(shownY * dpi / 72));
         return 0.299 * pixel.Red + 0.587 * pixel.Green + 0.114 * pixel.Blue;
     }
 }

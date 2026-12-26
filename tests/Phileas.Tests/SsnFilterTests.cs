@@ -346,4 +346,110 @@ public class SsnFilterTests
     {
         AssertNotDetected(input);
     }
+
+    private static List<(string Text, double Confidence)> Detect(string input)
+    {
+        return CreateFilter().Filter(CreatePolicy(), "test", 0, input).Spans
+            .OrderBy(span => span.CharacterStart)
+            .Select(span =>
+            {
+                Assert.Equal(FilterType.Ssn, span.FilterType);
+                Assert.Equal(input[span.CharacterStart..span.CharacterEnd], span.Text);
+                return (span.Text, Math.Round(span.Confidence, 3));
+            }).ToList();
+    }
+
+    // Issues #254 and #321, as in the Java port (philterd/phileas#544 and philterd/phileas#687).
+    [Theory]
+    [InlineData("5 1 2  4 8  7 3 2 9")]
+    [InlineData("5 1 2   4 8   7 3 2 9")]
+    [InlineData("5 1 2 - 4 8 - 7 3 2 9")]
+    [InlineData("5 1 2-4 8-7 3 2 9")]
+    [InlineData("5 1 2\u20134 8\u20137 3 2 9")]
+    [InlineData("5 1 2 \u2013 4 8 \u2013 7 3 2 9")] // The en dash Form W-7 prints
+    [InlineData("5 1 2 \u00AD 4 8 \u00AD 7 3 2 9")]
+    [InlineData("5 1 2 \u2010 4 8 \u2010 7 3 2 9")]
+    [InlineData("5 1 2 \u2011 4 8 \u2011 7 3 2 9")]
+    [InlineData("5 1 2 \u2012 4 8 \u2012 7 3 2 9")]
+    [InlineData("5 1 2 \u2014 4 8 \u2014 7 3 2 9")]
+    [InlineData("5 1 2 \u2015 4 8 \u2015 7 3 2 9")]
+    [InlineData("5 1 2 \u2212 4 8 \u2212 7 3 2 9")]
+    [InlineData("5 1 2 \uFE58 4 8 \uFE58 7 3 2 9")]
+    [InlineData("5 1 2 \uFE63 4 8 \uFE63 7 3 2 9")]
+    [InlineData("5 1 2 \uFF0D 4 8 \uFF0D 7 3 2 9")]
+    public void Filter_DetectsGroupsOfBoxes(string ssn)
+    {
+        Assert.Equal([(ssn, 0.75)], Detect("Number " + ssn + " on the form."));
+    }
+
+    [Theory]
+    [InlineData("5 1 2  4 8 - 7 3 2 9")] // The gaps differ
+    [InlineData("5 1 2 \u2013 4 8 - 7 3 2 9")]
+    [InlineData("5 1 2 \u2013 4 8 7 3 2 9")]
+    [InlineData("5 1 2    4 8    7 3 2 9")] // Four spaces
+    [InlineData("0 0 0  4 8  7 3 2 9")]
+    [InlineData("6 6 6 \u2013 4 8 \u2013 7 3 2 9")]
+    [InlineData("9 1 2 \u2013 7 0 \u2013 1 2 3 4")] // An ITIN
+    [InlineData("5 1 2  0 0  7 3 2 9")]
+    [InlineData("5 1 2  4 8  0 0 0 0")]
+    [InlineData("5 1 2 \u2013 4 8 \u2013 7 3 2 9 1")]
+    [InlineData("1 5 1 2 \u2013 4 8 \u2013 7 3 2 9")]
+    [InlineData("x5 1 2  4 8  7 3 2 9")]
+    [InlineData("5 1 2 \u2013\n4 8 \u2013\n7 3 2 9")]
+    public void Filter_DoesNotDetectGroupsOfBoxesThatAreNotAnSsn(string input)
+    {
+        Assert.Empty(Detect("Number " + input + " on the form."));
+    }
+
+    // Issue #314, as in the Java port (philterd/phileas#678): the dependents' SSNs on Form 1040 are side by side.
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Filter_DetectsEachSsnSideBySide(int count)
+    {
+        var ssns = new[] { "5 1 2 4 8 7 3 2 9", "2 1 7 4 5 6 8 0 3", "0 1 0 0 1 0 0 0 1", "6 6 5 9 9 0 0 1 0" }[..count];
+
+        Assert.Equal(ssns.Select(ssn => (ssn, 0.70)), Detect("the values are " + string.Join(' ', ssns) + " here."));
+    }
+
+    [Fact]
+    public void Filter_LeavesAnItinSideBySideWithSsnsToTheItinFilter()
+    {
+        Assert.Equal([("5 1 2 4 8 7 3 2 9", 0.70), ("2 1 7 4 5 6 8 0 3", 0.70)],
+            Detect("5 1 2 4 8 7 3 2 9 9 1 2 7 0 1 2 3 4 2 1 7 4 5 6 8 0 3"));
+        Assert.Empty(Detect("9 1 2 7 0 1 2 3 4 9 1 2 7 0 1 2 3 5"));
+    }
+
+    [Theory]
+    [InlineData("5 1 2 4 8 7 3 2 9 1")] // 10 digits
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0")] // 17
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3 1")] // 19
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3 1 2")] // 20
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3 5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3 5 1 2 4 8 7 3 2 9")] // 45
+    [InlineData("5 1 2 4 8 7 3 2 9 0 0 0 4 5 6 8 0 3")] // One value fails a check
+    [InlineData("6 6 6 4 5 6 8 0 3 5 1 2 4 8 7 3 2 9")]
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 0 0 6 8 0 3")]
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 4 5 0 0 0 0")]
+    [InlineData("x5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3")]
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3x")]
+    [InlineData("5 1 2 4 8 7 3 2 9 2 1 7  4 5 6 8 0 3")]
+    public void Filter_DoesNotDetectARunThatDoesNotDivideIntoSsns(string input)
+    {
+        Assert.Empty(Detect("the values are " + input + " here."));
+    }
+
+    // A long run of spaced digits, or of groups that nearly match, must not exhaust the match budget.
+    [Theory]
+    [InlineData("1 ")]
+    [InlineData("5 1 2 4 8 7 3 2 9 ")]
+    [InlineData("5 1 2 \u2013 4 8 \u2013 7 3 2 ")]
+    public void Filter_LongRunsOfSpacedDigitsFinishWithinTheMatchBudget(string repeated)
+    {
+        var filter = CreateFilter();
+        var result = filter.Filter(CreatePolicy(), "test", 0, string.Concat(Enumerable.Repeat(repeated, 20_000)) + "- 5 1 2 4 8 7 3 2 9");
+
+        Assert.Empty(filter.DrainRegexTimeouts());
+        Assert.Equal("5 1 2 4 8 7 3 2 9", result.Spans[^1].Text);
+    }
 }

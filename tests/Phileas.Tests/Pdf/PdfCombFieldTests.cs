@@ -17,10 +17,12 @@
 using Phileas.Model;
 using Phileas.Policy.Filters;
 using Phileas.Services.Pdf;
+using SkiaSharp;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
 using UglyToad.PdfPig.Writer;
 using Xunit;
+using PdfConfig = Phileas.Policy.Pdf;
 using PhileasPolicy = Phileas.Policy.Policy;
 using PolicyIdentifiers = Phileas.Policy.Identifiers;
 
@@ -71,5 +73,58 @@ public class PdfCombFieldTests
         Assert.InRange(span.LowerLeftX, FirstBox, FirstBox + BoxWidth);
         Assert.InRange(span.UpperRightX, FirstBox + 8 * BoxWidth, FirstBox + 9 * BoxWidth);
         Assert.True(span.UpperRightY > span.LowerLeftY);
+    }
+
+    // Draws each piece at its position, checks the text and the spans, and checks that nothing is left visible: only
+    // the values are on the page, so any pixel that is neither white nor the red of the boxes is part of one.
+    private static void AssertEachValueIsCovered(IEnumerable<(string Text, double X, double Y, double Size)> pieces,
+        params (string Text, FilterType Type)[] expected)
+    {
+        var builder = new PdfDocumentBuilder();
+        var font = builder.AddStandard14Font(Standard14Font.Helvetica);
+        var page = builder.AddPage(612, 792);
+        foreach (var (text, x, y, size) in pieces)
+            page.AddText(text, size, new PdfPoint(x, y), font);
+        var pdf = builder.Build();
+
+        Assert.Equal(string.Join(' ', expected.Select(value => value.Text)),
+            Assert.Single(new PdfTextExtractor().GetLines(pdf)).Text);
+
+        var result = new PdfFilterService().Filter(Policy(), "default", pdf, MimeType.ApplicationPdf);
+        Assert.Equal(expected, result.Spans.OrderBy(span => span.CharacterStart).Select(span => (span.Text, span.FilterType)));
+
+        using var redacted = PdfRedactor.RenderPage(pdf, 1, (612, 792), result.Spans, [],
+            new PdfConfig { RedactionColor = "red" });
+        for (var y = 0; y < redacted.Height; y++)
+            for (var x = 0; x < redacted.Width; x++)
+            {
+                var pixel = redacted.GetPixel(x, y);
+                Assert.True(pixel == SKColors.Red || pixel == SKColors.White, $"part of a value is visible at {x}, {y}");
+            }
+    }
+
+    // Issue #314. As on Form 1040's dependents table: 11.85 pt between boxes and 13.6 pt between fields.
+    [Fact]
+    public void IdentifiersSideBySideAreEachRedacted()
+    {
+        (string Text, FilterType Type)[] values =
+        [
+            ("5 1 2 4 8 7 3 2 9", FilterType.Ssn), ("2 1 7 4 5 6 8 0 3", FilterType.Ssn),
+            ("9 1 2 7 0 1 2 3 4", FilterType.Itin), ("4 0 3 6 1 7 7 7 2", FilterType.Ssn)
+        ];
+
+        AssertEachValueIsCovered(values.SelectMany((value, field) => value.Text.Split(' ').Select((digit, box) =>
+            (digit, 100 + field * (8 * 11.85 + 13.6) + box * 11.85, 700.0, 8.0))), values);
+    }
+
+    // Issue #321. The positions are those of line 6f on Form W-7, which prints the en dashes in 7 pt and slightly higher.
+    [Fact]
+    public void AnItinWithPrintedEnDashesBetweenItsBoxesIsRedacted()
+    {
+        const string itin = "9 1 2 \u2013 7 0 \u2013 1 2 3 4";
+        double[] positions = [251.8, 265.4, 279.0, 291.1, 302.0, 315.2, 327.1, 338.3, 352.1, 365.9, 379.7];
+
+        AssertEachValueIsCovered(itin.Split(' ').Zip(positions, (text, x) =>
+            text == "\u2013" ? (text, x, 700.8, 7.0) : (text, x, 700.0, 8.0)), (itin, FilterType.Itin));
     }
 }

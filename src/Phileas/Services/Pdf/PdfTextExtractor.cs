@@ -42,7 +42,7 @@ public sealed class PdfTextExtractor : ITextExtractor
             // run each way are turned to read that way, and their boxes are turned back onto the page.
             foreach (var (direction, letters) in LettersByDirection(page.Letters))
             {
-                var upright = letters.Select(l => TurnUpright(l, direction)).ToList();
+                var upright = LevelBaselines(letters.Select(l => TurnUpright(l, direction)).ToList());
                 var words = DefaultWordExtractor.Instance.GetWords(upright).Where(w => w.Letters.Count > 0).ToList();
                 foreach (var lineWords in GroupIntoLines(words))
                     lines.Add(BuildLine(page.Number, lineWords, direction));
@@ -97,6 +97,57 @@ public sealed class PdfTextExtractor : ITextExtractor
         return new Letter(letter.Value, TurnBox(letter.BoundingBox), TurnBox(letter.GlyphRectangleLoose),
             Turn(letter.StartBaseLine), Turn(letter.EndBaseLine), letter.Width, letter.FontSize, letter.FontDetails,
             letter.RenderingMode, letter.StrokeColor, letter.FillColor, letter.PointSize, letter.TextSequence);
+    }
+
+    /// <summary>
+    ///     The steepest slope <see cref="LevelBaselines" /> takes for the rounding of a rotation matrix. Text that slopes
+    ///     this much drifts by 0.15 points across a page 1,000 points wide. It is not a round number, since the letters of
+    ///     a line that slopes by exactly the limit would fall on both sides of it.
+    /// </summary>
+    private const double MaxRoundingSlope = 0.00015;
+
+    /// <summary>How far, in points, a letter's baseline can be from the end of the last letter's and still continue it.</summary>
+    private const double BaselineTolerance = 0.01;
+
+    /// <summary>
+    ///     Puts each run of letters that slopes only by the rounding of its rotation matrix on one baseline. PdfPig sorts
+    ///     letters by their exact baseline before their position along it, so text that rose by any amount was read last
+    ///     letter first and split into single letters. Letters that are exactly level are left as they are, however
+    ///     close their baselines: text is often drawn twice with a slight offset, for bold or a shadow, and putting both
+    ///     copies on one baseline would interleave their letters.
+    /// </summary>
+    private static List<Letter> LevelBaselines(List<Letter> letters)
+    {
+        var levelled = new List<Letter>(letters.Count);
+        Letter? previous = null; // the last letter of the current run, before it was levelled
+        var baseline = 0.0;
+        foreach (var letter in letters)
+        {
+            var start = letter.StartBaseLine;
+            var end = letter.EndBaseLine;
+            var continues = previous != null && start.X >= previous.StartBaseLine.X &&
+                            Math.Abs(start.Y - previous.EndBaseLine.Y) <= BaselineTolerance;
+            var slopes = end.Y != start.Y && Math.Abs(end.Y - start.Y) <= Math.Abs(end.X - start.X) * MaxRoundingSlope;
+            // A letter with no width has no slope of its own, so it goes with the run it is in.
+            if (!slopes && !(continues && start.Equals(end)))
+            {
+                previous = null;
+                levelled.Add(letter);
+                continue;
+            }
+
+            if (!continues)
+                baseline = start.Y;
+            previous = letter;
+            // PdfPig takes a letter with no width to run the way its box is turned, so it is given a width.
+            var endX = Math.Max(end.X, start.X + 0.001);
+            levelled.Add(new Letter(letter.Value, letter.BoundingBox, letter.GlyphRectangleLoose,
+                new PdfPoint(start.X, baseline), new PdfPoint(endX, baseline), letter.Width, letter.FontSize,
+                letter.FontDetails, letter.RenderingMode, letter.StrokeColor, letter.FillColor, letter.PointSize,
+                letter.TextSequence));
+        }
+
+        return levelled;
     }
 
     /// <summary>Turns the box of a letter turned by <see cref="TurnUpright" /> back to where the letter is on the page.</summary>

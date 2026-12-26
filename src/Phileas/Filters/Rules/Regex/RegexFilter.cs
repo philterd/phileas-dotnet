@@ -74,25 +74,15 @@ public abstract class RegexFilter : RulesFilter
                 continue;
             }
 
-            foreach (var match in matches)
-            {
-                string matchText;
-                int matchStart;
-                int matchEnd;
+            var parts = matches
+                .Select(match => filterPattern.GroupNumber > 0 && match.Groups.Count > filterPattern.GroupNumber
+                    ? match.Groups[filterPattern.GroupNumber]
+                    : (Capture)match)
+                .SelectMany(match => Parts(filterPattern, input, match.Index, match.Index + match.Length));
 
-                if (filterPattern.GroupNumber > 0 && match.Groups.Count > filterPattern.GroupNumber)
-                {
-                    var group = match.Groups[filterPattern.GroupNumber];
-                    matchText = group.Value;
-                    matchStart = group.Index;
-                    matchEnd = group.Index + group.Length;
-                }
-                else
-                {
-                    matchText = match.Value;
-                    matchStart = match.Index;
-                    matchEnd = match.Index + match.Length;
-                }
+            foreach (var (matchStart, matchEnd) in parts)
+            {
+                var matchText = input[matchStart..matchEnd];
 
                 if (string.IsNullOrWhiteSpace(matchText)) continue;
                 if (IsIgnored(matchText)) continue;
@@ -129,6 +119,17 @@ public abstract class RegexFilter : RulesFilter
         }
 
         return spans;
+    }
+
+    /// <summary>
+    ///     The parts of a match that each become a span, in order. By default the whole match is one part. A
+    ///     filter whose pattern matches several values written together returns the range of each, so each gets
+    ///     its own span and replacement. Mirrors Java's <c>RulesFilter.parts</c>.
+    /// </summary>
+    private protected virtual IEnumerable<(int Start, int End)> Parts(FilterPattern filterPattern, string input,
+        int start, int end)
+    {
+        return [(start, end)];
     }
 
     // The pattern's confidence, adjusted by its modifiers from the characters either side of the match, as the
