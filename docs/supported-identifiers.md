@@ -16,7 +16,7 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `Currency` | `currency` | Currency amounts (e.g. "$1,234.56") |
 | `Date` | `date` | Calendar dates in common formats |
 | `DriversLicense` | `driversLicense` | US driver's license numbers |
-| `Ein` | `ein` | US Employer Identification Numbers and TINs (`NN-NNNNNNN`) |
+| `Ein` | `ein` | US Employer Identification Numbers and TINs (`NN-NNNNNNN`; spaced or bare next to a cue word) |
 | `EmailAddress` | `emailAddress` | Email addresses |
 | `IbanCode` | `ibanCode` | International Bank Account Numbers |
 | `IpAddress` | `ipAddress` | IPv4 and IPv6 addresses |
@@ -460,7 +460,7 @@ Identifiers = new Identifiers { DriversLicense = new DriversLicense() }
 
 ### EIN
 
-Detects US Employer Identification Numbers (federal tax IDs) in the `NN-NNNNNNN` format (two digits, a hyphen, seven digits). The hyphen position distinguishes an EIN from an SSN (`NNN-NN-NNNN`); a bare nine-digit run is left to the SSN filter and span disambiguation rather than claimed as an EIN.
+Detects US Employer Identification Numbers (federal tax IDs) in the `NN-NNNNNNN` format (two digits, a hyphen, seven digits). The hyphen position distinguishes an EIN from an SSN (`NNN-NN-NNNN`), so the hyphenated form needs no cue word. The spaced form (`NN NNNNNNN`) and the bare nine-digit form are detected only next to a cue word — `EIN`, `FEIN`, `Employer Identification Number`, `Tax ID`, or `TIN`, in any case, before or after the number — because without one a nine-digit run could be an SSN. So `EIN 82 1234567`, `Tax ID 82 1234567`, and `EIN 821234567` are detected as an EIN, while the same numbers with no cue word near them are not, and a nine-digit number with an SSN cue is still reported as an SSN when both filters are enabled.
 
 ```csharp
 Identifiers = new Identifiers { Ein = new Ein() }
@@ -476,8 +476,8 @@ reported as `ein` and never as `ssn`, so a policy that enables `ssn` alone does 
 
 #### Accepted separators
 
-The hyphen is required (a bare nine-digit run is left to the SSN identifier), and the same
-separators the [SSN](#ssn) identifier accepts are accepted here:
+Without a cue word the hyphen is required, and the same separators the [SSN](#ssn) identifier
+accepts are accepted here:
 
 - The ASCII hyphen-minus, or any of its substitutes: the soft hyphen (U+00AD), the dashes U+2010
   through U+2015 (which include the non-breaking hyphen U+2011), the minus sign (U+2212), and the
@@ -492,8 +492,8 @@ complete identifier, line break included.
 
 #### Intentional exclusions
 
-- Whitespace on its own. Unlike an SSN, an EIN is not detected with a space in place of the
-  hyphen. Whitespace following a hyphen is not limited, as above.
+- Whitespace on its own, with no cue word near it. `82 1234567` on its own is not detected;
+  `EIN 82 1234567` is. Whitespace following a hyphen is not limited, as above.
 - Non-ASCII digits, including the fullwidth, Arabic-Indic and Devanagari forms.
 - A value with a hyphen immediately before or after it, so a fragment straddling two longer
   identifiers is not claimed: `45-6789123` inside `123-45-6789123-45-6789` produces no span. This
