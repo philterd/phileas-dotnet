@@ -83,6 +83,10 @@ public class Policy
     [JsonPropertyName("fpe")]
     public Fpe? Fpe { get; set; }
 
+    /// <summary>Gets or sets the key used by the <c>HMAC_SHA256_REPLACE</c> strategy.</summary>
+    [JsonPropertyName("hmac")]
+    public Hmac? Hmac { get; set; }
+
     /// <summary>Gets or sets the collection of filter identifiers that specify which entity types to detect.</summary>
     [JsonPropertyName("identifiers")]
     public Identifiers Identifiers { get; set; } = new();

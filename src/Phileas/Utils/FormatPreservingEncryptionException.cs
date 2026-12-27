@@ -17,9 +17,9 @@
 namespace Phileas.Utils;
 
 /// <summary>
-///     Thrown when a value cannot be format-preserving encrypted or decrypted — for example because its
-///     format-preservable content length is outside the range FF3 supports. The plain text is never
-///     included in the message.
+///     Thrown when a value cannot be format-preserving encrypted or decrypted, for example because its
+///     letters and digits allow too few or too many values for FF3, or it has a letter or digit outside
+///     ASCII. The plain text is never included in the message.
 /// </summary>
 public class FormatPreservingEncryptionException : Exception
 {

@@ -20,7 +20,8 @@ using System.Security.Cryptography;
 namespace Phileas.Utils;
 
 /// <summary>
-///     FF3-1 format-preserving encryption (NIST SP 800-38G Rev. 1). A faithful port of the mysto
+///     FF3 format-preserving encryption (NIST SP 800-38G): FF3-1 (SP 800-38G Rev. 1 draft) with a 56-bit
+///     tweak, the original FF3 with a 64-bit one. A faithful port of the mysto
 ///     <c>com.privacylogistics.FF3Cipher</c> reference used by the Java implementation, so it produces
 ///     the same ciphertext for the same key, tweak and input.
 /// </summary>

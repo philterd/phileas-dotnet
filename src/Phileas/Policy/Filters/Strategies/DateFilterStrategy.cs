@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Phileas.Policy.Filters.Strategies;
@@ -51,4 +52,12 @@ public class DateFilterStrategy : AbstractFilterStrategy
     /// </summary>
     [JsonPropertyName("futureDates")]
     public bool FutureDates { get; set; } = false;
+
+    // Read only so that a policy that sets it can be refused when it is loaded (philterd/phileas-dotnet#236).
+    [JsonInclude]
+    [JsonPropertyName("shiftKey")]
+    internal JsonElement? UnsupportedShiftKey { get; set; }
+
+    /// <summary>Whether the policy sets the unsupported <c>shiftKey</c> to anything but null.</summary>
+    internal bool HasShiftKey => UnsupportedShiftKey is { ValueKind: not JsonValueKind.Null };
 }

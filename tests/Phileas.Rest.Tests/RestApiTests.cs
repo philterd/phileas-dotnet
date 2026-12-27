@@ -117,6 +117,25 @@ public sealed class RestApiTests
     }
 
     [SkippableFact]
+    public async Task Filter_StoredPolicyWithRemovedIdentifier_ReturnsBadRequest()
+    {
+        Skip.IfNot(_fixture.DockerAvailable, "Docker is not available.");
+
+        // Stored before stateAbbreviation was removed, so written directly: saving it now is refused.
+        await _fixture.Database.GetCollection<MongoDB.Bson.BsonDocument>("policies").InsertOneAsync(
+            new MongoDB.Bson.BsonDocument
+            {
+                { "name", "old-state-abbreviation" },
+                { "json", "{\"identifiers\":{\"stateAbbreviation\":{}}}" }
+            });
+
+        var response = await _fixture.Client.PostAsync("/filter?p=old-state-abbreviation&c=ctx", TextBody("moved to MD"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("stateAbbreviation filter has been removed", await response.Content.ReadAsStringAsync());
+    }
+
+    [SkippableFact]
     public async Task Filter_UnsupportedContentType_Returns415()
     {
         Skip.IfNot(_fixture.DockerAvailable, "Docker is not available.");

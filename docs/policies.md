@@ -11,6 +11,7 @@ public class Policy
     public Config Config { get; set; }
     public Crypto? Crypto { get; set; }
     public Fpe? Fpe { get; set; }
+    public Hmac? Hmac { get; set; }
     public Identifiers Identifiers { get; set; }
     public List<Ignored> Ignored { get; set; }
     public List<IgnoredPattern> IgnoredPatterns { get; set; }
@@ -43,6 +44,8 @@ public class Policy
 | `Pdf` | `Pdf` | `pdf` | PDF redaction rendering options. |
 | `PostFilters` | `PostFilters` | `postFilters` | Cleanup applied to replacements (see [PostFilters](#postfilters)). |
 | `Analysis` | `Analysis` | `analysis` | Analysis options. |
+| `Review` | `Review` | `review` | Selects a share of requests for human spot review (see [Review Sampling](#review-sampling)). |
+| `Email` | `Email` | `email` | Email headers removed outright, attachments, and inline images (see [Email](#email)). |
 
 ### Splitting
 
@@ -50,7 +53,7 @@ public class Policy
 |---|---|---|---|
 | `Enabled` | `enabled` | `false` | Enable splitting of long inputs. |
 | `Threshold` | `threshold` | `10000` | Minimum input length (characters) before splitting applies. |
-| `Method` | `method` | `"newline"` | Split method: `"newline"`, `"width"`, or `"characters"` (`"character"` is accepted as an alias). Names are case-insensitive. An unrecognised name is a policy error. |
+| `Method` | `method` | `"newline"` | Split method: `"newline"`, `"width"`, or `"characters"` (`"character"` is accepted as an alias). A JSON policy must use one of these four names in lowercase to pass schema validation; a policy built in code, or loaded with `validate: false`, accepts any case. An unrecognised name is a policy error. |
 | `Overlap` | `overlap` | `0` | Characters each piece shares with the end of the previous piece. |
 
 ```csharp
@@ -85,6 +88,72 @@ than the input and the input's whitespace is not preserved.
 
 > The per-filter context **window size** is configured on each identifier via `WindowSize` (see [Common Options](#common-identifier-options)), not on `Config`.
 
+### Review Sampling
+
+A policy can select a share of filter requests for human spot review, so a person can check whole documents for
+values that were not detected.
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `SamplingRate` | `samplingRate` | `0.0` | The probability, from `0.0` to `1.0`, that a request is selected. `0.0` selects none; `1.0` selects every request. |
+
+```json
+{
+   "config": {
+      "review": {
+         "samplingRate": 0.10
+      }
+   }
+}
+```
+
+A request is selected when a value drawn uniformly from [0, 1) is below the rate. The draw is made once per
+request: once per `FilterService.Filter` call, whether or not the input is split into pieces, and once per
+`PdfFilterService.Filter` call, whatever the page count. No count is kept between requests, so the share selected
+converges on the rate but is not exact over a small number of requests. A rate outside `0.0` to `1.0` is refused
+when the policy is loaded, with or without schema validation, and a policy built in code with such a rate is
+refused when it is used.
+
+Selection does not change the redacted output. It is reported by `ReviewSampled` on the
+[`TextFilterResult`](api-reference.md#textfilterresult) or
+[`BinaryDocumentFilterResult`](pdf-redaction.md#binarydocumentfilterresult). What to do with a selected request,
+such as queuing it for a reviewer, is up to the application. Word and Excel redaction calls the filter once per
+paragraph or cell, so for those documents call `ReviewSampler.IsSelected(policy)` once for the document (see
+[Word & Excel Redaction](office-redaction.md#review-sampling)).
+
+### Email
+
+How email messages are redacted beyond their text: which headers are removed outright, and what happens to
+attachments and inline images. The text fields (`Subject`, `From`, `To`, `Cc`, `Thread-Topic`, `Keywords`,
+`Comments`, and every text body part) are always redacted by the policy's identifiers.
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `Headers.RemoveTechnical` | `headers.removeTechnical` | `true` | Removes `Received`, `Return-Path`, `Message-ID`, `User-Agent`, `X-Mailer`, `X-MimeOLE`, `DKIM-Signature`, `Authentication-Results`, `Received-SPF`, `Autocrypt`, and every header beginning `X-` or `ARC-`. |
+| `Headers.RemoveIdentity` | `headers.removeIdentity` | `true` | Removes `Bcc`, `Reply-To`, `Sender`, `Delivered-To`, `Disposition-Notification-To`, `Return-Receipt-To`, and every header beginning `Resent-`. |
+| `Headers.RemoveDate` | `headers.removeDate` | `false` | Removes the `Date` header. |
+| `Headers.RemoveSubject` | `headers.removeSubject` | `false` | Removes `Subject` and `Thread-Topic` instead of redacting them. |
+| `Attachments` | `attachments` | `remove` | `keep`, `remove`, or `redact`. `redact` redacts PDF, Word, Excel, and plain-text attachments with the policy and removes and reports any other. |
+| `InlineImages` | `inlineImages` | `remove` | `keep` or `remove`. Independent of `attachments`. |
+
+```json
+{
+   "config": {
+      "email": {
+         "headers": { "removeTechnical": true, "removeIdentity": true, "removeDate": false, "removeSubject": false },
+         "attachments": "redact",
+         "inlineImages": "remove"
+      }
+   }
+}
+```
+
+Attachments and inline images default to `remove`, so a policy that says nothing about them does not return content
+nobody inspected; `keep` must be chosen explicitly. The block is read strictly, with or without schema validation: an
+unknown key, a header setting that is not a boolean, or an `attachments` or `inlineImages` value outside its list is
+refused with a `PolicyValidationException`. In runtimes and calls that never process email the block has no effect.
+See [Email Redaction](email-redaction.md).
+
 ---
 
 ## Crypto
@@ -113,14 +182,30 @@ See [CRYPTO_REPLACE in Filter Strategies](filter-strategies.md#crypto_replace) f
 
 ## Fpe
 
-`Fpe` provides the key and tweak used by the `FPE_ENCRYPT_REPLACE` (Format Preserving Encryption, FF3-1) strategy.
+`Fpe` provides the key and tweak used by the `FPE_ENCRYPT_REPLACE` (Format Preserving Encryption, FF3) strategy. A 56-bit tweak gives FF3-1 and a 64-bit tweak the original FF3; see [Filter Strategies](filter-strategies.md).
 
 | Property | Type | JSON key | Description |
 |---|---|---|---|
-| `Key` | `string?` | `key` | **Hex-encoded** FF3-1 key, or an `env:NAME` reference. |
-| `Tweak` | `string?` | `tweak` | **Hex-encoded** tweak (required by FF3-1; 56- or 64-bit), or an `env:NAME` reference. |
+| `Key` | `string?` | `key` | **Hex-encoded** FF3 key, or an `env:NAME` reference. |
+| `Tweak` | `string?` | `tweak` | **Hex-encoded** tweak (required; 56-bit for FF3-1, recommended, or 64-bit for the original FF3), or an `env:NAME` reference. |
 
 See [FPE_ENCRYPT_REPLACE in Filter Strategies](filter-strategies.md#fpe_encrypt_replace).
+
+---
+
+## Hmac
+
+`Hmac` provides the key used by the `HMAC_SHA256_REPLACE` strategy.
+
+| Property | Type | JSON key | Description |
+|---|---|---|---|
+| `Key` | `string?` | `key` | The HMAC key, used as the UTF-8 bytes of its text, or an `env:NAME` reference. |
+
+```json
+{ "hmac": { "key": "env:HMAC_KEY" } }
+```
+
+See [HMAC_SHA256_REPLACE in Filter Strategies](filter-strategies.md#hmac_sha256_replace).
 
 ---
 
@@ -148,7 +233,7 @@ Each identifier class extends `AbstractPolicyFilter` and supports these common o
 | `Ignored` | `ignored` | `List<string>?` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `List<string>?` | `null` | Files whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `List<IgnoredPattern>?` | `null` | Regex patterns whose matches are not redacted. |
-| `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and used by span disambiguation; `0` uses the default (5). |
+| `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `int` | `0` | Higher-priority filter spans win when spans overlap. |
 
 ---
@@ -338,7 +423,7 @@ Policy loaded = PolicySerializer.DeserializeFromJson(json);
 it, and throws `PolicyValidationException` listing what failed and where:
 
 ```
-The policy does not match the redaction policy schema (1.3.0):
+The policy does not match the redaction policy schema (1.4.0):
 /identifiers/socialSecurity: All values fail against the false schema
 ```
 
@@ -359,6 +444,28 @@ Policy loaded = PolicySerializer.DeserializeFromJson(json, validate: false);
 Opting out means anything the schema would have rejected is skipped rather than applied, which is the
 behavior this validation exists to stop. `PolicySchema.Validate(json)` and
 `PolicySchema.GetValidationErrors(json)` apply the schema as written, with no leniency.
+
+### Settings that are not supported yet
+
+The schema is shared with the Java and Python ports, so it defines some settings this library does not
+support yet. Ignoring one could leave values the policy redacts in the output, so a policy that sets
+any of these is refused when it is loaded, with or without schema validation:
+
+| Setting | What it does |
+|---|---|
+| `tabular` | Column rules for spreadsheets and CSV |
+| `config.csv` | CSV options |
+| `config.word`, `config.excel` | Word and Excel options |
+| `config.review.leftoverCheck` | Leftover check, unless its `mode` is `off` |
+| `identifiers.healthPlanMemberId` | Health plan member IDs |
+| `identifiers.medicalRecordNumber` | Medical record numbers |
+| `identifiers.deviceIdentifier` | Device identifiers |
+| `identifiers.mbi` | Medicare Beneficiary Identifiers |
+| `identifiers.npi`, `identifiers.deaNumber` | NPI and DEA numbers |
+| `shiftKey` on a date strategy | A date shift computed from an identifier |
+
+To find one of these identifiers now, use a [custom identifier](supported-identifiers.md#custom-regex-identifiers) with a pattern
+for your own format.
 
 Over the REST service, `PUT /policies/{name}` returns `400` with the same detail rather than storing
 a policy that would not do what it says. Reading a policy back does not re-validate it: the upload is

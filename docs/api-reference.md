@@ -138,6 +138,7 @@ public class TextFilterResult
     public IList<IncrementalRedaction> IncrementalRedactions { get; }
     public long Tokens { get; }
     public IList<string> RegexTimeouts { get; }
+    public bool ReviewSampled { get; }
 }
 ```
 
@@ -150,6 +151,7 @@ public class TextFilterResult
 | `IncrementalRedactions` | `IList<IncrementalRedaction>` | Per-redaction snapshot trail (populated only when the service is constructed with incremental redactions enabled). |
 | `Tokens` | `long` | Number of whitespace-delimited tokens in the input. |
 | `RegexTimeouts` | `IList<string>` | Patterns that exceeded their match budget during this pass; empty when none did. See [Regex match budget](#regex-match-budget). |
+| `ReviewSampled` | `bool` | Whether the request was selected for human spot review by the policy's `config.review.samplingRate`. See [Review Sampling](policies.md#review-sampling). |
 
 ---
 
@@ -203,6 +205,10 @@ Span.DoesSpanExist(characterStart, characterEnd, spans);
 // Resolve overlapping spans, keeping the longest (then highest confidence,
 // then highest priority, then earliest) and discarding the rest
 IList<Span> Span.DropOverlappingSpans(IList<Span> spans);
+
+// Resolve overlapping spans as FilterService does: as DropOverlappingSpans, but a span
+// that partly overlaps a span of another filter is trimmed rather than dropped
+IList<Span> Span.ResolveOverlappingSpans(IList<Span> spans, string input);
 ```
 
 ---
@@ -241,7 +247,6 @@ IList<Span> Span.DropOverlappingSpans(IList<Span> spans);
 | `PhysicianName` | `"physician-name"` |
 | `Section` | `"section"` |
 | `Ssn` | `"ssn"` |
-| `StateAbbreviation` | `"state-abbreviation"` |
 | `StreetAddress` | `"street-address"` |
 | `Surname` | `"surname"` |
 | `TrackingNumber` | `"tracking-number"` |
@@ -266,10 +271,12 @@ public interface IContextService
 {
     string? Get(string contextName, string token);
     void Put(string contextName, string token, string replacement);
+    string ComputeValueIfAbsent(string contextName, string key, FilterType filterType,
+        Func<string> valueFactory); // has a default implementation
 }
 ```
 
-Implement this interface to persist random replacement mappings across calls or processes. See [Context Service](context-service.md) for a full explanation and examples.
+Implement this interface to persist random replacement mappings across calls or processes. See [Context Service](context-service.md) for a full explanation and examples, and [Values kept with a context](context-service.md#values-kept-with-a-context) for `ComputeValueIfAbsent`.
 
 ---
 
@@ -292,6 +299,7 @@ public class Policy
     public Config Config { get; set; }
     public Crypto? Crypto { get; set; }
     public Fpe? Fpe { get; set; }
+    public Hmac? Hmac { get; set; }
     public Identifiers Identifiers { get; set; }
     public List<Ignored> Ignored { get; set; }
     public List<IgnoredPattern> IgnoredPatterns { get; set; }
@@ -325,6 +333,8 @@ var config = new FilterConfiguration.Builder()
 | `WithIgnoredPatterns(IList<IgnoredPattern>)` | Sets the list of ignored regex patterns. |
 | `WithCrypto(Crypto?)` | Provides the AES key for `CRYPTO_REPLACE`. |
 | `WithFpe(Fpe?)` | Provides FPE key/tweak for `FPE_ENCRYPT_REPLACE`. |
+| `WithHmac(Hmac?)` | Provides the key for `HMAC_SHA256_REPLACE`. |
+| `WithHmacCaseInsensitive(bool)` | Lowercases a value before `HMAC_SHA256_REPLACE` hashes it. |
 | `WithWindowSize(int)` | Sets the context window size. |
 | `WithPriority(int)` | Sets the filter priority. |
 | `WithPostFilters(Policy.PostFilters?)` | Sets the post-filter cleanup options. |
@@ -380,7 +390,7 @@ does not suppress the detection it was being tested against, so the value is sti
 | `MaskLength` | `string` | `"same"` | Mask length (`"same"` or integer string). |
 | `Condition` | `string?` | `null` | Condition expression evaluated to decide whether the strategy applies (see [Filter Conditions](filter-conditions.md)). |
 | `Salt` | `bool` | `false` | Whether to add a random salt before hashing. |
-| `ContextService` | `IContextService?` | `null` | Context service for `RANDOM_REPLACE` under `CONTEXT` scope. |
+| `ContextService` | `IContextService?` | `null` | Context service for `RANDOM_REPLACE`, and a date `SHIFT` with `shiftRandom`, under `CONTEXT` scope. |
 | `AnonymizationService` | `IAnonymizationService?` | `null` | Generates realistic fake values for `RANDOM_REPLACE`. |
 | `AnonymizationMethod` | `string?` | `null` | Generation method for `RANDOM_REPLACE`. |
 | `AnonymizationCandidates` | `List<string>?` | `null` | Explicit value pool for `RANDOM_REPLACE`. |

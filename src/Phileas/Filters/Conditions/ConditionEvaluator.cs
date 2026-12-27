@@ -47,7 +47,31 @@ public static class ConditionEvaluator
         string context,
         string token,
         double confidence,
-        string? classification)
+        string? classification) =>
+        Evaluate(condition, context, token, confidence, classification, null);
+
+    /// <summary>
+    ///     Evaluates the given condition string as the other overload does, with the words around the token, which
+    ///     a date class such as <c>token is "birthdate"</c> is decided from.
+    /// </summary>
+    /// <param name="condition">The condition expression to evaluate, or <see langword="null" />.</param>
+    /// <param name="context">The current context identifier.</param>
+    /// <param name="token">The detected entity text.</param>
+    /// <param name="confidence">The detection confidence score.</param>
+    /// <param name="classification">Optional entity classification label.</param>
+    /// <param name="window">The words around the token, or <see langword="null" /> when they are not known.</param>
+    /// <returns><see langword="true" /> if the condition passes; otherwise <see langword="false" />.</returns>
+    /// <exception cref="InvalidConditionException">
+    ///     The condition does not parse, or uses a date class when <paramref name="window" /> is
+    ///     <see langword="null" />.
+    /// </exception>
+    public static bool Evaluate(
+        string condition,
+        string context,
+        string token,
+        double confidence,
+        string? classification,
+        string[]? window)
     {
         if (string.IsNullOrWhiteSpace(condition))
             return true;
@@ -57,6 +81,7 @@ public static class ConditionEvaluator
             var satisfied = clause.Field switch
             {
                 "population" => EvaluatePopulation(clause, token),
+                "token" when clause.DateClass != null => EvaluateDateClass(clause, window),
                 "token" => EvaluateText(clause, token),
                 "type" => EvaluateType(clause, classification),
                 "confidence" => EvaluateConfidence(clause, confidence),
@@ -67,6 +92,14 @@ public static class ConditionEvaluator
         }
 
         return true;
+    }
+
+    private static bool EvaluateDateClass(ConditionClause clause, string[]? window)
+    {
+        if (window == null)
+            throw new InvalidConditionException(
+                $"uses 'token {clause.Operator}' with a class, which needs the words around the token");
+        return DateClasses.Matches(clause.DateClass!, window) == (clause.Operator == "is");
     }
 
     private static bool EvaluatePopulation(ConditionClause clause, string token)

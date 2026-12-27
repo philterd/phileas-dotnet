@@ -25,6 +25,7 @@ variety of ways: the information can be redacted, masked, hashed, or replaced wi
 to handle each type of sensitive information through policies.
 
 Other capabilities include referential integrity for redactions, conditional logic for redactions, and a CLI.
+Besides text, Phileas redacts PDF documents, Word and Excel documents, and email messages (`.eml` and Outlook `.msg`).
 
 Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended to be lightweight and easy to use.
 
@@ -52,7 +53,6 @@ Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended
 | `PhoneNumber`          | Phone numbers                                                                                   |
 | `PhoneNumberExtension` | Phone number extensions                                                                         |
 | `Ssn`                  | US Social Security numbers                                                                      |
-| `StateAbbreviation`    | US state abbreviations                                                                          |
 | `StreetAddress`        | Street addresses                                                                                |
 | `TrackingNumber`       | Parcel tracking numbers                                                                         |
 | `Url`                  | URLs                                                                                            |
@@ -276,7 +276,7 @@ You can customise the strategy on each filter:
 using Phileas.Filters;
 using Phileas.Policy.Filters.Strategies;
 
-// Mask the last 4 characters and hide the rest with '*'
+// Keep the last 4 letters or digits and drop the rest
 var ssnStrategy = new SsnFilterStrategy
 {
     Strategy = AbstractFilterStrategy.Last4
@@ -300,11 +300,14 @@ var policy = new PhileasPolicy
 | `AbstractFilterStrategy.StaticReplace`     | `STATIC_REPLACE`      | Replace with a fixed string                                                        |
 | `AbstractFilterStrategy.RandomReplace`     | `RANDOM_REPLACE`      | Replace with a random GUID (repeatable via Context Service)                        |
 | `AbstractFilterStrategy.Mask`              | `MASK`                | Replace with a mask character (default `*`)                                        |
-| `AbstractFilterStrategy.Last4`             | `LAST_4`              | Keep the last 4 characters, mask the rest                                          |
+| `AbstractFilterStrategy.Last4`             | `LAST_4`              | Keep the last 4 letters or digits, drop the rest                                   |
 | `AbstractFilterStrategy.HashSha256Replace` | `HASH_SHA256_REPLACE` | Replace with the SHA-256 hash of the original value                                |
+| `AbstractFilterStrategy.HmacSha256Replace` | `HMAC_SHA256_REPLACE` | Replace with a keyed hash (HMAC-SHA256) of the value                               |
 | `AbstractFilterStrategy.CryptoReplace`     | `CRYPTO_REPLACE`      | Encrypt the value                                                                  |
 | `AbstractFilterStrategy.FpeEncryptReplace` | `FPE_ENCRYPT_REPLACE` | Format-preserving encryption                                                       |
 | `AbstractFilterStrategy.ShiftDate`         | `SHIFT_DATE`          | Shift a detected date by configured days, months, and/or years (date filters only) |
+| `AbstractFilterStrategy.ZeroLeading`       | `ZERO_LEADING`        | Replace the first three digits of a ZIP code with `000` (ZIP code filters only)    |
+| `AbstractFilterStrategy.SafeHarbor`        | `SAFE_HARBOR`         | Apply the HIPAA Safe Harbor rule for ZIP codes (ZIP code filters only)             |
 
 ### Static replacement example
 

@@ -170,14 +170,30 @@ public class DictionaryStrategyParityTests
     }
 
     [Fact]
-    public void AStrategyTheAlphabetCannotEncryptFallsBackOnBothPaths()
+    public void FpeEncryptsALetterValueTheSameOnBothPaths()
     {
-        // FF3-1 does not cover a short alphabetic value, and both paths fall back to redaction for it.
+        // FF3 encrypts letters as well as digits (#242), so a five-letter surname is encrypted, not redacted,
+        // and to the same value on both paths.
         var dictionary = Filtered("{" + FpeBlock + "\"identifiers\":{\"dictionaries\":[{\"terms\":[\"Smith\"],"
                                   + "\"customFilterStrategies\":[{\"strategy\":\"FPE_ENCRYPT_REPLACE\"}]}]}}",
             "Smith");
         var regex = Filtered("{" + FpeBlock + "\"identifiers\":{\"surname\":{\"surnameFilterStrategies\":"
                              + "[{\"strategy\":\"FPE_ENCRYPT_REPLACE\"}]}}}", "Smith");
+
+        Assert.Matches("^[A-Z][a-z]{4}$", dictionary);
+        Assert.NotEqual("Smith", dictionary);
+        Assert.Equal(dictionary, regex);
+    }
+
+    [Fact]
+    public void AValueFf3CannotEncryptFallsBackOnBothPaths()
+    {
+        // Four letters allow fewer than the million values FF3 needs, and both paths fall back to redaction.
+        var dictionary = Filtered("{" + FpeBlock + "\"identifiers\":{\"dictionaries\":[{\"terms\":[\"Ward\"],"
+                                  + "\"customFilterStrategies\":[{\"strategy\":\"FPE_ENCRYPT_REPLACE\"}]}]}}",
+            "Ward");
+        var regex = Filtered("{" + FpeBlock + "\"identifiers\":{\"surname\":{\"surnameFilterStrategies\":"
+                             + "[{\"strategy\":\"FPE_ENCRYPT_REPLACE\"}]}}}", "Ward");
 
         Assert.Contains("REDACTED", dictionary);
         Assert.Contains("REDACTED", regex);

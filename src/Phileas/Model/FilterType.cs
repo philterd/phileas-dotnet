@@ -106,9 +106,6 @@ public enum FilterType
     /// <summary>US Social Security Numbers (SSN).</summary>
     Ssn,
 
-    /// <summary>US state abbreviations.</summary>
-    StateAbbreviation,
-
     /// <summary>Street addresses.</summary>
     StreetAddress,
 
@@ -184,7 +181,6 @@ public static class FilterTypeExtensions
             FilterType.PhysicianName => "physician-name",
             FilterType.Section => "section",
             FilterType.Ssn => "ssn",
-            FilterType.StateAbbreviation => "state-abbreviation",
             FilterType.StreetAddress => "street-address",
             FilterType.Surname => "surname",
             FilterType.TrackingNumber => "tracking-number",

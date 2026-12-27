@@ -40,7 +40,7 @@ public class RulesConfidenceTests
     [InlineData("date", "", "seen 3/15/26 today", "3/15/26", 0.75)] // Java reports 75 here
     [InlineData("date", "", "seen March 15, 2026 today", "March 15, 2026", 0.75)]
     [InlineData("driversLicense", "", "number A1234567 issued", "A1234567", 0.50)]
-    [InlineData("driversLicense", "", "number 123456789 issued", "123456789", 0.50)]
+    [InlineData("driversLicense", "", "license number 123456789 issued", "123456789", 0.55)]
     [InlineData("ein", "", "number 12-3456789 on file", "12-3456789", 0.95)]
     [InlineData("emailAddress", "", "mail jane@example.com today", "jane@example.com", 0.90)]
     [InlineData("ipAddress", "", "host 192.0.2.10 is up", "192.0.2.10", 0.90)]
@@ -48,7 +48,6 @@ public class RulesConfidenceTests
     [InlineData("ipAddress", "", "build v1.2.3.4 released", "1.2.3.4", 0.90)]
     [InlineData("macAddress", "", "seen 00:1A:2B:3C:4D:5E today", "00:1A:2B:3C:4D:5E", 0.90)]
     [InlineData("phoneNumberExtension", "", "call 555-0199 x1234 today", "x1234", 0.75)]
-    [InlineData("stateAbbreviation", "", "moved to MD last year", "MD", 0.25)]
     [InlineData("url", "", "see https://www.example.com/path today", "https://www.example.com/path", 0.80)]
     [InlineData("url", "", "see www.example.com/path today", "www.example.com/path", 0.80)]
     [InlineData("url", "\"requireHttpWwwPrefix\":false", "see example.com today", "example.com", 0.10)]

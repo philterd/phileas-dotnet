@@ -46,6 +46,12 @@ public class FilterConfiguration
     /// <summary>Gets the format-preserving encryption settings used by the <c>FPE_ENCRYPT_REPLACE</c> strategy.</summary>
     public Fpe? Fpe { get; private set; }
 
+    /// <summary>Gets the key used by the <c>HMAC_SHA256_REPLACE</c> strategy.</summary>
+    public Hmac? Hmac { get; private set; }
+
+    /// <summary>Gets whether <c>HMAC_SHA256_REPLACE</c> lowercases a custom identifier's value before it is hashed.</summary>
+    public bool HmacCaseInsensitive { get; private set; }
+
     /// <summary>Gets the number of words on each side of a matched entity to include in the context window. Defaults to 5.</summary>
     public int WindowSize { get; private set; } = 5;
 
@@ -111,6 +117,20 @@ public class FilterConfiguration
             return this;
         }
 
+        /// <summary>Sets the key of the <c>HMAC_SHA256_REPLACE</c> strategy.</summary>
+        public Builder WithHmac(Hmac? hmac)
+        {
+            _config.Hmac = hmac;
+            return this;
+        }
+
+        /// <summary>Sets whether <c>HMAC_SHA256_REPLACE</c> lowercases a custom identifier's value before it is hashed.</summary>
+        public Builder WithHmacCaseInsensitive(bool hmacCaseInsensitive)
+        {
+            _config.HmacCaseInsensitive = hmacCaseInsensitive;
+            return this;
+        }
+
         /// <summary>Sets the context-window size (number of words on each side).</summary>
         public Builder WithWindowSize(int windowSize)
         {
@@ -168,6 +188,10 @@ public class FilterConfiguration
 
             foreach (var strategy in _config.Strategies)
             {
+                if (HmacSettings.GetError(strategy.Strategy, strategy.FallbackStrategy, strategy.HmacLength,
+                        strategy.HmacFormat, _config.Hmac) is { } hmacError)
+                    throw new InvalidOperationException($"Invalid configuration for filter: {hmacError}.");
+
                 if (string.Equals(strategy.Strategy, "FPE_ENCRYPT_REPLACE", StringComparison.OrdinalIgnoreCase))
                 {
                     if (_config.Fpe == null)

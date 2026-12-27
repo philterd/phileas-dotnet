@@ -85,6 +85,10 @@ public class PhEyeStrategyBuildTests
         foreach (var property in shared)
             property.SetValue(policyStrategy, ValueFor(property.PropertyType, property.Name));
 
+        // These two are checked when the filter is built, so they need valid values.
+        policyStrategy.HmacLength = 32;
+        policyStrategy.HmacFormat = "[%h]";
+
         var runtime = Assert.Single(BuildPhEyeFilter(PolicyWith(policyStrategy)).GetStrategies());
 
         Assert.NotEmpty(shared);

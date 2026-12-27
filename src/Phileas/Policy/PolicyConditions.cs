@@ -41,7 +41,13 @@ public static class PolicyConditions
     public static IReadOnlyList<string> GetErrors(Policy policy)
     {
         var errors = new List<string>();
-        Walk(policy, "", errors);
+        Walk(policy, "", (strategy, path, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(strategy.Condition) || GetError(strategy) is not { } reason) return;
+
+            var id = string.IsNullOrEmpty(strategy.Id) ? "" : $" (id \"{strategy.Id}\")";
+            errors.Add($"{path}{id}: the condition {reason}");
+        });
         return errors;
     }
 
@@ -54,31 +60,44 @@ public static class PolicyConditions
                 "The policy has strategy conditions that do not parse, so they cannot be applied");
     }
 
-    private static void Walk(object? value, string path, List<string> errors)
+    /// <summary>
+    ///     Calls <paramref name="visit" /> with every strategy under a policy object, its JSON path, and whether its
+    ///     filter is enabled.
+    /// </summary>
+    internal static void Walk(object? value, string path, Action<AbstractFilterStrategy, string, bool> visit,
+        bool enabled = true)
     {
         switch (value)
         {
             case null or string:
                 return;
             case AbstractFilterStrategy strategy:
-                if (!string.IsNullOrWhiteSpace(strategy.Condition)
-                    && ConditionParser.GetError(strategy.Condition) is { } reason)
-                {
-                    var id = string.IsNullOrEmpty(strategy.Id) ? "" : $" (id \"{strategy.Id}\")";
-                    errors.Add($"{path}{id}: the condition {reason}");
-                }
+                visit(strategy, path, enabled);
                 return;
             case IDictionary:
                 return;
             case IEnumerable items:
                 var index = 0;
                 foreach (var item in items)
-                    Walk(item, $"{path}/{index++}", errors);
+                    Walk(item, $"{path}/{index++}", visit, enabled);
                 return;
         }
 
+        enabled = enabled && value is not Filters.AbstractPolicyFilter { Enabled: false };
         foreach (var (property, name) in Properties.GetOrAdd(value.GetType(), PropertiesOf))
-            Walk(property.GetValue(value), $"{path}/{name}", errors);
+            Walk(property.GetValue(value), $"{path}/{name}", visit, enabled);
+    }
+
+    private static string? GetError(AbstractFilterStrategy strategy)
+    {
+        if (ConditionParser.GetError(strategy.Condition!) is { } reason) return reason;
+
+        // Only a date can be a birth date or a death date.
+        return strategy is not DateFilterStrategy
+               && ConditionParser.Parse(strategy.Condition!).FirstOrDefault(c => c.DateClass != null) is { } clause
+            ? $"uses 'token {clause.Operator}' with the class \"{clause.DateClass}\", which applies only to the date "
+              + $"filter; to compare the token's text, use '{(clause.Operator == "is" ? "==" : "!=")}'"
+            : null;
     }
 
     // Only the policy model holds strategies, so a type outside its namespace has nothing to walk. Value-typed

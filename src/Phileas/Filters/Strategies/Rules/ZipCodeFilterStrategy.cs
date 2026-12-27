@@ -15,6 +15,7 @@
  */
 
 using Phileas.Model;
+using Phileas.Model.Metadata;
 using Phileas.Policy;
 
 namespace Phileas.Filters.Strategies.Rules;
@@ -22,14 +23,34 @@ namespace Phileas.Filters.Strategies.Rules;
 /// <summary>
 ///     Runtime filter strategy for ZIP code detection. Delegates to
 ///     <see cref="Phileas.Filters.Strategies.StandardFilterStrategy" /> with <c>FilterType.ZipCode</c>.
+///     Adds <see cref="AbstractFilterStrategy.ZeroLeading" /> and <see cref="AbstractFilterStrategy.SafeHarbor" />.
 /// </summary>
 public class ZipCodeFilterStrategy : StandardFilterStrategy
 {
+    // 45 CFR 164.514(b)(2)(i)(B): three digits may be kept only for an area of more than 20,000 people.
+    private const int SafeHarborPopulation = 20_000;
+
+    private static readonly Lazy<ZipCodeMetadataService> ZipCodeMetadata = new(() => new ZipCodeMetadataService());
+
     /// <inheritdoc />
     public override Replacement GetReplacement(string context, string token, string[] window, double confidence,
         string? classification, FilterPattern? filterPattern, Crypto? crypto, Fpe? fpe)
     {
+        if (string.Equals(Strategy, ZeroLeading, StringComparison.OrdinalIgnoreCase) && token.Length >= 5)
+            return new Replacement("000" + token[3..5], string.Empty);
+
+        if (string.Equals(Strategy, SafeHarbor, StringComparison.OrdinalIgnoreCase))
+            return new Replacement(SafeHarborPrefix(token), string.Empty);
+
         return GetStandardReplacement(context, token, window, confidence, classification, filterPattern, crypto, fpe,
             FilterType.ZipCode);
+    }
+
+    private static string SafeHarborPrefix(string token)
+    {
+        if (token.Length < 3) return "000";
+
+        var prefix = token[..3];
+        return ZipCodeMetadata.Value.GetPopulationForPrefix(prefix) > SafeHarborPopulation ? prefix : "000";
     }
 }

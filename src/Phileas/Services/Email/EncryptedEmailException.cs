@@ -14,17 +14,16 @@
  * limitations under the License.
  */
 
-using System.Text.Json.Serialization;
-using Phileas.Policy.Filters.Strategies;
-
-namespace Phileas.Policy.Filters;
+namespace Phileas.Services.Email;
 
 /// <summary>
-///     Policy configuration for detecting US state abbreviations.
+///     Thrown for an email message whose content is encrypted (S/MIME or PGP), or wrapped in an opaque S/MIME
+///     signature, so its text cannot be read. Such a message is refused rather than passed through unredacted.
 /// </summary>
-public class StateAbbreviation : AbstractPolicyFilter
+public class EncryptedEmailException : ArgumentException
 {
-    /// <summary>Gets or sets the list of state abbreviation filter strategies to apply.</summary>
-    [JsonPropertyName("stateAbbreviationFilterStrategies")]
-    public List<StateAbbreviationFilterStrategy>? Strategies { get; set; }
+    /// <summary>Creates the exception.</summary>
+    public EncryptedEmailException(string message) : base(message)
+    {
+    }
 }

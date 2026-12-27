@@ -25,9 +25,25 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 public class SsnFilter : RegexFilter
 {
     private const string Digit = IdentifierSeparators.Digit;
+    private const string Space = IdentifierSeparators.HorizontalSpace;
 
     /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
-    private static readonly HashSet<string> ContextualTerms = new() { "ssn", "tin", "social", "ssid" };
+    // "social security" is two words, so "social insurance", a Canadian SIN term, does not also raise an SSN.
+    private static readonly HashSet<string> ContextualTerms = new() { "ssn", "social security", "ssid" };
+
+    // The digits of each group when written one to a box, with the area, group and serial checks.
+    private static readonly string[] SpacedArea =
+        ["(?!0" + Space + "0" + Space + "0|6" + Space + "6" + Space + "6|9)" + Digit, Digit, Digit];
+
+    private static readonly string[] SpacedGroup = ["(?!0" + Space + "0)" + Digit, Digit];
+
+    private static readonly string[] SpacedSerial =
+        ["(?!0" + Space + "0" + Space + "0" + Space + "0)" + Digit, Digit, Digit, Digit];
+
+    // SSNs and ITINs side by side, one digit to a box, as in the dependents table on Form 1040.
+    private static readonly FilterPattern SpacedRunPattern = new FilterPattern.Builder()
+        .WithPattern(IdentifierSeparators.SpacedRun)
+        .WithInitialConfidence(IdentifierSeparators.SpacedRunConfidence).Build();
 
     private static readonly Analyzer SsnAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder()
@@ -42,8 +58,16 @@ public class SsnFilter : RegexFilter
             .WithPattern(IdentifierSeparators.NotWordBefore
                          + "(?:" + IdentifierSeparators.Join("(?!000|666|9" + Digit + "{2})" + Digit + "{3}",
                              "(?!00)" + Digit + "{2}", "(?!0000)" + Digit + "{4}") + "){1,8}"
-                         + IdentifierSeparators.NotWordAfter)
-            .WithInitialConfidence(0.90).Build()
+                         + IdentifierSeparators.NotWordAfter
+                         // Or one digit to a box, as in Form 1040's SSN fields, with the same area,
+                         // group and serial checks.
+                         + "|" + IdentifierSeparators.SpacedDigits([.. SpacedArea, .. SpacedGroup, .. SpacedSerial]))
+            .WithInitialConfidence(0.90).Build(),
+        // One digit to a box with wider gaps or a dash between the groups of boxes, as on Form W-7.
+        new FilterPattern.Builder()
+            .WithPattern(IdentifierSeparators.SpacedDigitGroups(SpacedArea, SpacedGroup, SpacedSerial))
+            .WithInitialConfidence(IdentifierSeparators.SpacedDigitGroupsConfidence).Build(),
+        SpacedRunPattern
     );
 
     /// <summary>
@@ -52,6 +76,15 @@ public class SsnFilter : RegexFilter
     /// <param name="configuration">Runtime filter configuration.</param>
     public SsnFilter(FilterConfiguration configuration) : base(FilterType.Ssn, configuration)
     {
+    }
+
+    /// <summary>Takes each SSN from a run of side-by-side values, leaving the ITINs to <see cref="ItinFilter" />.</summary>
+    private protected override IEnumerable<(int Start, int End)> Parts(FilterPattern filterPattern, string input,
+        int start, int end)
+    {
+        return filterPattern == SpacedRunPattern
+            ? IdentifierSeparators.SpacedRunParts(input, start, end, itins: false)
+            : base.Parts(filterPattern, input, start, end);
     }
 
     /// <inheritdoc />

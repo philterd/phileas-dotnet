@@ -53,6 +53,38 @@ public class ConditionValidationTests
         Assert.Contains(reasonMentions, error);
     }
 
+    // A quoted class name used to be compared with the token's text, so 'is' never matched and 'is not' always did.
+    [Theory]
+    [InlineData("token is \"residential\"", "\"residential\"", "use '=='")]
+    [InlineData("token is not \"organizational\"", "\"organizational\"", "use '!='")]
+    [InlineData("token is \"role-unknown\"", "\"role-unknown\"", "use '=='")]
+    [InlineData("token is \"minor\"", "\"minor\"", "use '=='")]
+    [InlineData("token is \"adult\"", "\"adult\"", "use '=='")]
+    [InlineData("token is \"age-unknown\"", "\"age-unknown\"", "use '=='")]
+    [InlineData("token is not \"ROLE_UNKNOWN\"", "\"role-unknown\"", "use '!='")]
+    [InlineData("token is \"age unknown\"", "\"age-unknown\"", "use '=='")]
+    [InlineData("confidence > 0.5 and TOKEN IS \" Minor \"", "\"minor\"", "use '=='")]
+    public void AClassThatIsNotSupportedIsRejectedAtLoad(string condition, string names, string alternative)
+    {
+        var error = Assert.Single(Rejected(condition).Errors);
+        Assert.Contains(names, error);
+        Assert.Contains("not supported yet", error);
+        Assert.Contains(alternative, error);
+    }
+
+    [Theory]
+    [InlineData("token == \"minor\"", "minor", true)]
+    [InlineData("token != \"minor\"", "minor", false)]
+    [InlineData("token startswith \"minor\"", "minority", true)]
+    [InlineData("token is \"Minorca\"", "Minorca", true)]
+    [InlineData("type is \"minor\"", "x", false)]
+    [InlineData("context is \"adult\"", "x", false)]
+    public void AClassNameIsOrdinaryTextElsewhere(string condition, string token, bool expected)
+    {
+        PolicySerializer.DeserializeFromJson(SsnPolicy(condition));
+        Assert.Equal(expected, ConditionEvaluator.Evaluate(condition, "ctx", token, 0.9, null));
+    }
+
     // The other ways a condition used to count as satisfied without being understood.
     [Theory]
     [InlineData("this is not a condition")]

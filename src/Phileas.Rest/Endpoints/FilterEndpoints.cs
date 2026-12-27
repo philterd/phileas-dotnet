@@ -15,6 +15,7 @@
  */
 
 using Phileas.Model;
+using Phileas.Policy;
 using Phileas.Rest.Storage;
 using Phileas.Services;
 using Phileas.Services.Office;
@@ -116,7 +117,18 @@ public static class FilterEndpoints
         var context = string.IsNullOrEmpty(c) ? "none" : c;
         var documentId = string.IsNullOrEmpty(d) ? Guid.NewGuid().ToString() : d;
 
-        var policy = policies.Load(policyName);
+        PhileasPolicy? policy;
+        try
+        {
+            policy = policies.Load(policyName);
+        }
+        catch (PolicyValidationException ex)
+        {
+            // A stored policy this version refuses, such as one that sets a removed identifier. It has to be
+            // saved again without it, so this is the caller's to fix, not a 500.
+            return (null, context, documentId, Results.BadRequest($"Policy '{policyName}' cannot be used: {ex.Message}"));
+        }
+
         return policy == null
             ? (null, context, documentId, Results.NotFound($"Policy '{policyName}' not found."))
             : (policy, context, documentId, null);

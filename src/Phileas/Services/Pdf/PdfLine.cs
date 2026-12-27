@@ -74,4 +74,10 @@ public sealed class PdfLine
 
     /// <summary>Gets the bounding box for each character in <see cref="Text" /> (<see langword="null" /> for separators).</summary>
     public IReadOnlyList<CharBox?> CharBoxes { get; }
+
+    /// <summary>
+    ///     Gets the direction the text runs on the page as displayed, in degrees counterclockwise: 0 (the default) for
+    ///     upright text, 90 for text running up the page, 180 for upside-down text, and 270 for text running down it.
+    /// </summary>
+    public int TextDirection { get; init; }
 }

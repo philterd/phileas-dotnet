@@ -55,7 +55,10 @@ public static class IgnoredPatternsPostFilter
                 try
                 {
                     // Case-sensitive, matching the Java filter. A pattern needing otherwise starts with (?i).
-                    if (Regex.IsMatch(span.Text, pattern.Pattern, RegexOptions.None, timeout))
+                    // A span trimmed where it overlapped another is also compared with what its filter matched.
+                    if (Regex.IsMatch(span.Text, pattern.Pattern, RegexOptions.None, timeout) ||
+                        (span.MatchedText != null &&
+                         Regex.IsMatch(span.MatchedText, pattern.Pattern, RegexOptions.None, timeout)))
                         return false;
                 }
                 catch (RegexMatchTimeoutException)

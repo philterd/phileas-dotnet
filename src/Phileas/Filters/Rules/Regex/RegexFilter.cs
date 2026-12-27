@@ -15,6 +15,7 @@
  */
 
 using System.Text.RegularExpressions;
+using Phileas.Filters.Conditions;
 using Phileas.Model;
 
 namespace Phileas.Filters.Rules.Regex;
@@ -73,25 +74,15 @@ public abstract class RegexFilter : RulesFilter
                 continue;
             }
 
-            foreach (var match in matches)
-            {
-                string matchText;
-                int matchStart;
-                int matchEnd;
+            var parts = matches
+                .Select(match => filterPattern.GroupNumber > 0 && match.Groups.Count > filterPattern.GroupNumber
+                    ? match.Groups[filterPattern.GroupNumber]
+                    : (Capture)match)
+                .SelectMany(match => Parts(filterPattern, input, match.Index, match.Index + match.Length));
 
-                if (filterPattern.GroupNumber > 0 && match.Groups.Count > filterPattern.GroupNumber)
-                {
-                    var group = match.Groups[filterPattern.GroupNumber];
-                    matchText = group.Value;
-                    matchStart = group.Index;
-                    matchEnd = group.Index + group.Length;
-                }
-                else
-                {
-                    matchText = match.Value;
-                    matchStart = match.Index;
-                    matchEnd = match.Index + match.Length;
-                }
+            foreach (var (matchStart, matchEnd) in parts)
+            {
+                var matchText = input[matchStart..matchEnd];
 
                 if (string.IsNullOrWhiteSpace(matchText)) continue;
                 if (IsIgnored(matchText)) continue;
@@ -101,8 +92,14 @@ public abstract class RegexFilter : RulesFilter
                 var confidence = ApplyContextualTerms(analyzer.ContextualTerms,
                     ApplyConfidenceModifiers(filterPattern, input, matchStart, matchEnd), input, matchStart, matchEnd);
 
+                // Only a date class, as in 'token is "birthdate"', is decided from the surrounding words.
+                var conditionWindow = FilterType == FilterType.Date
+                                      && Strategies.Any(strategy => !string.IsNullOrEmpty(strategy.Condition))
+                    ? DateClasses.GetWindow(input, matchStart, matchEnd, WindowSize)
+                    : null;
+
                 var replacement = GetReplacement(policy, context, matchText, window, confidence,
-                    filterPattern.Classification ?? Classification, filterPattern);
+                    filterPattern.Classification ?? Classification, filterPattern, conditionWindow);
                 if (replacement == null) continue; // no strategy's condition was satisfied: leave it
 
                 var span = Span.Make(
@@ -114,12 +111,25 @@ public abstract class RegexFilter : RulesFilter
                 span.AlwaysValid = filterPattern.AlwaysValid;
                 span.Classification = filterPattern.Classification ?? Classification;
                 span.Pattern = filterPattern.Format;
+                span.Replacer = token => GetReplacement(policy, context, token, window, confidence,
+                    filterPattern.Classification ?? Classification, filterPattern, conditionWindow, matchText);
 
                 spans.Add(span);
             }
         }
 
         return spans;
+    }
+
+    /// <summary>
+    ///     The parts of a match that each become a span, in order. By default the whole match is one part. A
+    ///     filter whose pattern matches several values written together returns the range of each, so each gets
+    ///     its own span and replacement. Mirrors Java's <c>RulesFilter.parts</c>.
+    /// </summary>
+    private protected virtual IEnumerable<(int Start, int End)> Parts(FilterPattern filterPattern, string input,
+        int start, int end)
+    {
+        return [(start, end)];
     }
 
     // The pattern's confidence, adjusted by its modifiers from the characters either side of the match, as the

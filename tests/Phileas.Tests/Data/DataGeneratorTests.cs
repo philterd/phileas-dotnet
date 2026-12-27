@@ -43,7 +43,6 @@ public class DataGeneratorTests
         Assert.Equal(281474976710656L, _generator.MacAddresses().PoolSize());
         Assert.Equal(2600000000L, _generator.PassportNumbers().PoolSize());
         Assert.Equal(50L, _generator.States().PoolSize());
-        Assert.Equal(50L, _generator.StateAbbreviations().PoolSize());
         Assert.Equal(100000L, _generator.ZipCodes().PoolSize());
         Assert.Equal(long.MaxValue, _generator.BitcoinAddresses().PoolSize());
         Assert.Equal(long.MaxValue, _generator.Vin().PoolSize());

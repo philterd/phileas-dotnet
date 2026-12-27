@@ -7,6 +7,8 @@ Thanks for your interest in contributing to **phileas-dotnet**, the .NET port of
 
 This project is licensed under [Apache 2.0](LICENSE), and contributions are accepted under the same license. Sign off every commit with `git commit -s` to certify the [Developer Certificate of Origin](https://developercertificate.org/); a required check enforces it. See the [Philterd contributing guide](https://github.com/philterd/.github/blob/main/CONTRIBUTING.md#licensing-and-sign-off) for how to sign off commits you have already made.
 
+Before your pull request can be merged, you also need to sign the [Philterd Individual Contributor License Agreement](https://github.com/philterd/.github/blob/cla-v1/CLA.md). A bot comments on your first pull request with how to sign; one signature covers every Philterd repository.
+
 ## Code of Conduct
 
 In the interest of fostering an open and welcoming environment, we as contributors and maintainers pledge to
@@ -25,50 +27,26 @@ We take contributions as GitHub pull requests:
 
 ## Prerequisites
 
-* The **.NET 10 SDK** (the repo targets `net10.0`; see `global.json`).
-* The **`phisql` repository checked out as a sibling directory** (see below), which is required to build.
-* *(Optional)* **Docker**, if you would rather build without installing the .NET SDK.
+* The **.NET 10 SDK** (see `global.json`). The library targets `net8.0` and `net10.0`, so running every test also
+  needs the **.NET 8 runtime**.
+* *(Optional)* **Docker**, for the REST service's tests. They are skipped when Docker is not running.
 
-### The `phisql` sibling repository
-
-phileas-dotnet is built on [PhiSQL](https://github.com/philterd/phisql) for all policy operations. Because
-PhiSQL is not yet published to NuGet, `src/Phileas/Phileas.csproj` references it with a relative
-`ProjectReference` (`../../../phisql/reference/dotnet/PhiSql/PhiSql.csproj`). **You must clone `phisql`
-next to this repository, in a directory named `phisql`:**
-
-```shell
-git clone https://www.github.com/philterd/phileas-dotnet
-git clone https://github.com/philterd/phisql
-
-# Resulting layout:
-#   code/
-#   ├── phileas-dotnet/   <- this repository
-#   └── phisql/        <- sibling, so the ProjectReference resolves
-```
-
-The CI workflow (`.github/workflows/build.yml`) does the same thing by checking out `philterd/phisql` as a
-sibling before building.
+[PhiSQL](https://github.com/philterd/phisql), which phileas-dotnet uses for all policy operations, is restored from
+NuGet as the `Philterd.PhiSql` package. You do not need a checkout of its repository.
 
 ## Building and Testing
-
-With the .NET SDK installed (and `phisql` checked out as a sibling):
 
 ```shell
 dotnet build Phileas.slnx
 dotnet test  Phileas.slnx
 ```
 
-### Building with Docker (no .NET SDK required)
-
-If you have Docker but not the .NET SDK, use the provided script, which builds and tests inside the official
-.NET 10 SDK image:
+Or use the script, which does both:
 
 ```shell
 ./build.sh            # Release (default)
 ./build.sh Debug      # Debug
 ```
-
-It mounts the parent directory of both repos so the `phisql` sibling reference resolves inside the container.
 
 ### Native dependencies (PDF redaction)
 

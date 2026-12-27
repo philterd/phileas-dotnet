@@ -26,7 +26,6 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `PhoneNumber` | `phoneNumber` | US and international phone numbers |
 | `PhoneNumberExtension` | `phoneNumberExtension` | Phone number extensions (e.g. "ext. 123") |
 | `Ssn` | `ssn` | US Social Security Numbers (`NNN-NN-NNNN`) |
-| `StateAbbreviation` | `stateAbbreviation` | Two-letter US state codes |
 | `StreetAddress` | `streetAddress` | US street addresses |
 | `TrackingNumber` | `trackingNumber` | Shipping/parcel tracking numbers |
 | `Url` | `url` | HTTP/HTTPS URLs |
@@ -78,7 +77,7 @@ public abstract class AbstractPolicyFilter
 | `Ignored` | `ignored` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `null` | Files whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `null` | Regex patterns whose matches are not redacted. |
-| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and used by span disambiguation; `0` uses the default (5). |
+| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `0` | Higher-priority filter spans win when spans overlap. |
 
 In addition, each identifier exposes a `Strategies` list that lets you override the default `REDACT` behaviour. See [Filter Strategies](filter-strategies.md) for all available strategies.
@@ -108,19 +107,31 @@ The terms are fixed per identifier and cannot be configured:
 | `emailAddress` | email, e-mail |
 | `ibanCode` | iban, bank |
 | `ipAddress` | ipv4, ipv6, ip, ip address |
+| `itin` | itin, tin, taxpayer, tax |
 | `macAddress` | mac, network |
 | `passportNumber` | passport |
 | `phoneNumber` | phone, telephone, fax, cell, mobile |
 | `phoneNumberExtension` | phone, extension, ext |
-| `ssn` | ssn, tin, social, ssid |
-| `stateAbbreviation` | state |
+| `ssn` | ssn, social security, ssid |
 | `streetAddress` | address, location |
 | `trackingNumber` | tracking, shipment, shipping, mailing, sent, delivered |
 | `url` | web, webpage, website, url, uri, address |
 | `vin` | vin, car, truck, vehicle, automobile |
 | `zipCode` | zip, zipcode, postal |
 
-`itin`, the dictionary-backed identifiers, custom identifiers, sections, and PhEye have no contextual terms.
+The dictionary-backed identifiers, custom identifiers, sections, and PhEye have no contextual terms.
+
+### Overlapping spans
+
+When spans from different filters overlap in part, the earlier span stays whole and the later span is trimmed to the
+text the earlier one does not cover, so none of the text they cover is left in the output. For example,
+`Call 555-0187 USD` gives a phone number span for `555-0187` and a currency span for `USD`. The trimmed span's
+replacement is made from the text it covers, so with `TRUNCATE` the currency span gives `US*`, not `0187****`. Its strategy
+is chosen by conditions on the full match, and the policy's `ignored` terms and `ignoredPatterns` are compared with both
+the trimmed text and the full match. A span
+that is ignored, or whose strategy is `SAME`, changes no text, so it does not hide a span it overlaps in part. When
+one span is fully inside another, or the spans come from the same filter, one span is kept: the longest, then the one
+with the highest confidence, then the one with the highest priority.
 
 ---
 
@@ -225,7 +236,7 @@ The nine-digit root of a business number also passes the Luhn check, so in the d
 
 #### Overlap with the SSN identifier
 
-A separated SIN (`NNN-NNN-NNN`) never matches the SSN identifier, whose groups are `NNN-NN-NNNN`. An unformatted nine-digit run can match both. When both filters are enabled, the two spans are resolved by the existing [span disambiguation](span-disambiguation.md) and overlap rules, with no SIN-specific rule. Both start at the same confidence, so a [contextual term](#contextual-terms) decides: `SIN 271835464` is reported as `canada-sin` and `SSN 271835464` as `ssn`. With no term, or a term of each (`social insurance` also contains the SSN term `social`), the confidences tie and, without disambiguation, the filter with the higher `priority` wins; with equal priorities the run is reported as `ssn`.
+A separated SIN (`NNN-NNN-NNN`) never matches the SSN identifier, whose groups are `NNN-NN-NNNN`. An unformatted nine-digit run can match both. When both filters are enabled, the two spans are resolved by the existing [span disambiguation](span-disambiguation.md) and overlap rules, with no SIN-specific rule. Both start at the same confidence, so a [contextual term](#contextual-terms) decides: `SIN 271835464` is reported as `canada-sin` and `SSN 271835464` as `ssn`. With no term, or a term of each, the confidences tie and, without disambiguation, the filter with the higher `priority` wins; with equal priorities the run is reported as `ssn`.
 
 The JSON key for the filter strategies list is `canadaSinFilterStrategies`:
 
@@ -427,7 +438,19 @@ code sets `CustomDictionaries`. Two things change when it is folded:
 
 ### Driver's License
 
-Detects US state driver's license number formats.
+This filter identifies U.S. driver's license numbers in the formats of all 50 states and the District of Columbia.
+
+Many states issue license numbers that are only digits, such as `194784357`, which cannot be told apart from a house
+number, ZIP code, or amount by their shape. A match that contains no letters is identified only when one of these
+contextual terms appears within `windowSize` words of it, ignoring case and punctuation: `license`, `licence`, `lic`,
+`driver`, `drivers`, or `driver's`. `DL`, `D.L.`, and `DLN` also count, but only in capitals, because lowercase `dl` or
+`dL` is usually the deciliter unit. For example, `194784357` is identified in
+`Driver's license 194784357` and `DL# 194784357` but not in `the number is 194784357`. A match that contains a letter,
+such as `D1234567`, is identified without a contextual term.
+
+Some states' formats are broad, and a match that contains a letter needs no contextual term, so a letter followed by
+three to nine digits (such as a room number `B204`, or an ICD-10 code written without its dot, such as `E1165`) and
+any 12 capital letters or digits (such as `CONFIDENTIAL`) are also identified. The Java port behaves the same way.
 
 ```csharp
 Identifiers = new Identifiers { DriversLicense = new DriversLicense() }
@@ -560,7 +583,7 @@ Identifiers = new Identifiers { IpAddress = new IpAddress() }
 
 ### ITIN
 
-Detects US Individual Taxpayer Identification Numbers: SSN-shaped values that always begin with 9 (`9XX-XX-XXXX`). The same three forms the [SSN](#ssn) identifier accepts are matched: hyphenated (`912-70-1234`), separated by a single whitespace character (`912 70 1234`), and unformatted (`912701234`). Spans are reported as `itin`.
+Detects US Individual Taxpayer Identification Numbers: SSN-shaped values that always begin with 9 (`9XX-XX-XXXX`). The same forms the [SSN](#ssn) identifier accepts are matched: hyphenated (`912-70-1234`), separated by a single whitespace character (`912 70 1234`), unformatted (`912701234`), and [one digit to a box](#one-digit-to-a-box) (`9 1 2 7 0 1 2 3 4`), as in the SSN fields on Form 1040, where an ITIN is also entered. Spans are reported as `itin`.
 
 ```csharp
 Identifiers = new Identifiers { Itin = new Itin() }
@@ -570,7 +593,7 @@ The separators, line-wrap handling, boundaries, and intentional exclusions are t
 
 #### IRS ranges and ATINs
 
-By default any `9XX-XX-XXXX` value is detected. Set `onlyValidRanges` to `true` to keep only values whose fourth and fifth digits fall in the ranges the IRS issues for ITINs: 50 to 65, 70 to 88, 90 to 92, and 94 to 99 ([IRS Publication 4757](https://www.irs.gov/pub/irs-pdf/p4757.pdf); [IRM 3.21.263](https://www.irs.gov/irm/part3/irm_03-021-263r), which reserves 89 and 93 for other programs). It is off by default so that a range the IRS issues after this release is still detected.
+By default any `9XX-XX-XXXX` value is detected. Set `onlyValidRanges` to `true` to keep only values, in any of the accepted forms, whose fourth and fifth digits fall in the ranges the IRS issues for ITINs: 50 to 65, 70 to 88, 90 to 92, and 94 to 99 ([IRS Publication 4757](https://www.irs.gov/pub/irs-pdf/p4757.pdf); [IRM 3.21.263](https://www.irs.gov/irm/part3/irm_03-021-263r), which reserves 89 and 93 for other programs). It is off by default so that a range the IRS issues after this release is still detected.
 
 Adoption Taxpayer Identification Numbers (ATINs) also begin with 9, and their fourth and fifth digits are always 93 ([IRM 3.13.40](https://www.irs.gov/irm/part3/irm_03-013-040)). In the default mode an ATIN is reported as `itin`; with `onlyValidRanges` it is dropped.
 
@@ -723,6 +746,10 @@ A `1` punctuated differently from the number is not read as a country code, so `
 
 > The `region` property requires redaction policy schema 1.2.0.
 
+#### A period that ends a sentence
+
+libphonenumber reads `.` and whitespace as separators, so a number at the end of a sentence and a number at the start of the next one could be read as one phone number. A period after a digit and before whitespace, including a non-breaking space, ends a number when at least 7 digits of the number come before it, not counting a `+` country code or, with a country code 1 region, a leading `1`. So `SSN 123-45-6789. 57-year-old male.` has no phone number, and in `Call 412-555-0187. 57 people called.` only `412-555-0187` is detected. Numbers that end consecutive sentences, as in `Call (412) 555-0187. 412-555-0188. 78 people.`, are each detected. With fewer digits the period is read as a separator, so `412. 555. 0187`, `412. 555-0187` and `(412) 555. 0187` are each detected as one number.
+
 #### Leniency
 
 `leniency` sets the [libphonenumber leniency](https://github.com/google/libphonenumber) every scan uses. Each level detects a subset of what the one before it detects:
@@ -816,6 +843,30 @@ the separator rule on its own, so `123-45-6789123456789` is also a run. SSNs wit
 them, such as `123-45-6789 123-45-6789` or `123-45-6789, 123-45-6789`, produce one span each. A digit
 run that does not divide evenly into SSNs, such as a 20-digit account number, produces no span.
 
+#### One digit to a box
+
+An SSN written one digit to a box, as in the SSN fields on Form 1040, comes out of a PDF with a space
+between every digit: `5 1 2 4 8 7 3 2 9`. Nine digits with one horizontal whitespace character
+between each are detected, with the same range exclusions. Apart from fields side by side, described
+below, a match may not be part of a longer run of digits written that way, so ten such digits produce
+no span. The [ITIN](#itin) identifier detects nine such digits beginning with 9 the same way.
+
+A form can also separate the groups of boxes. The gap between groups may be two or three horizontal
+whitespace characters (`5 1 2  4 8  7 3 2 9`), or a hyphen with an optional space on each side
+(`5 1 2 - 4 8 - 7 3 2 9`). Any of the hyphen substitutes is accepted, including the en dash that Form
+W-7 prints between the boxes of an ITIN. Both gaps must be the same. These spans have a confidence of
+`0.75`.
+
+Fields side by side, as in the dependents table on Form 1040, can read as one run with a single space
+between every digit: `5 1 2 4 8 7 3 2 9 2 1 7 4 5 6 8 0 3`. A run of 18, 27, or 36 digits is detected as
+two, three, or four values, each with its own span, when every nine digits in it are a valid SSN or an
+ITIN. The `ssn` identifier reports the SSNs and `itin` the ITINs, so enable both to redact a run that has
+both. A run of any other length, or with a value that fails the checks, is not detected.
+
+Most rows of exactly 18, 27, or 36 single digits, such as scores in a table, also divide this way, so
+these spans have a confidence of `0.7`. A strategy condition on `confidence` can leave them out. A
+contextual term near a value raises the confidence of either form by `0.05`.
+
 #### Intentional exclusions
 
 These forms produce no span, each by design:
@@ -824,9 +875,10 @@ These forms produce no span, each by design:
   lines as a single identifier.
 - A line break inside a group of digits, such as `078-05-11` with `20` on the next line.
 - Non-ASCII digits, including the fullwidth and Arabic-Indic forms.
-- More than one whitespace character between two groups that no hyphen separates. Whitespace
-  following a hyphen is not limited, so `078-  05-  1120` is detected.
-- Whitespace before the hyphen, as in `078 - 05 - 1120`.
+- More than one whitespace character between two groups that no hyphen separates, unless the number is
+  written [one digit to a box](#one-digit-to-a-box). Whitespace following a hyphen is not limited, so
+  `078-  05-  1120` is detected.
+- Whitespace before the hyphen, as in `078 - 05 - 1120`, with the same exception.
 - Two separators of different kinds, as in `123-456789`, `12345-6789` (a ZIP+4 shape), or
   `123 45-6789`.
 - More than eight SSNs with nothing between them. The repetition is bounded, as in the Java port,
@@ -840,16 +892,6 @@ The JSON key for the filter strategies list is `ssnFilterStrategies`:
     { "strategy": "MASK" }
   ]
 }
-```
-
----
-
-### State Abbreviation
-
-Detects two-letter US state abbreviations (e.g. `CA`, `NY`, `TX`).
-
-```csharp
-Identifiers = new Identifiers { StateAbbreviation = new StateAbbreviation() }
 ```
 
 ---
@@ -960,6 +1002,8 @@ Identifiers = new Identifiers
 ```
 
 > The ZIP code strategies list uses the (singular) JSON key `zipCodeFilterStrategy`. The `population` [filter condition](filter-conditions.md#population-conditions) also uses the bundled census data.
+
+Two strategies apply only to ZIP codes: [`ZERO_LEADING`](filter-strategies.md#zero_leading) and [`SAFE_HARBOR`](filter-strategies.md#safe_harbor).
 
 ---
 
