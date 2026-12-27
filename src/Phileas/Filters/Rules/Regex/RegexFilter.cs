@@ -85,6 +85,7 @@ public abstract class RegexFilter : RulesFilter
                 var matchText = input[matchStart..matchEnd];
 
                 if (string.IsNullOrWhiteSpace(matchText)) continue;
+                if (!Accepts(input, matchStart, matchEnd, filterPattern)) continue;
                 if (IsIgnored(matchText)) continue;
                 if (Span.DoesSpanExist(matchStart, matchEnd, spans)) continue;
 
@@ -120,6 +121,19 @@ public abstract class RegexFilter : RulesFilter
 
         return spans;
     }
+
+    /// <summary>
+    ///     Whether a match counts, decided from the text around it before any replacement is made for it.
+    ///     Every match counts by default. A filter whose values count only after a cue word overrides this,
+    ///     as in the Java port's <c>RulesFilter.accepts</c>.
+    /// </summary>
+    /// <param name="input">The text being filtered.</param>
+    /// <param name="characterStart">Where the match, or its capture group, starts.</param>
+    /// <param name="characterEnd">Where the match, or its capture group, ends.</param>
+    /// <param name="filterPattern">The pattern that matched.</param>
+    /// <returns><see langword="true" /> if the match becomes a span.</returns>
+    private protected virtual bool Accepts(string input, int characterStart, int characterEnd,
+        FilterPattern filterPattern) => true;
 
     /// <summary>
     ///     The parts of a match that each become a span, in order. By default the whole match is one part. A

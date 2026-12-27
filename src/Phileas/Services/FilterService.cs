@@ -480,7 +480,7 @@ public class FilterService : IFilterService
                     contextService);
                 var validator = Validators.IdentifierValidators.FromPolicy(identifier.Validator);
                 filters.Add(new IdentifierFilter(config, identifier.Classification, identifier.Pattern,
-                    identifier.CaseSensitive, identifier.GroupNumber, validator));
+                    identifier.CaseSensitive, identifier.GroupNumber, validator, identifier.CueWords));
             }
 
         // Section filters.

@@ -137,6 +137,19 @@ public class Span
     public string? MatchedText { get; set; }
 
     /// <summary>
+    ///     Gets or sets the cue word the span's value was found after, or <see langword="null" /> if it was
+    ///     not found by a cue word. When overlaps are resolved, a span of another filter found after a
+    ///     nearer cue word takes priority over this one. Not serialized.
+    /// </summary>
+    [JsonIgnore]
+    public Cue? Cue { get; set; }
+
+    // What found the cue word, when the filter type does not tell it apart: two custom identifiers share
+    // a type, so each sets itself here and their spans are compared by their cue words as spans of
+    // different types are. Null uses the span's filter type.
+    internal object? CueSource { get; set; }
+
+    /// <summary>
     ///     Creates a new <see cref="Span" /> with the specified values.
     /// </summary>
     /// <param name="characterStart">Zero-based start index of the entity in the input text.</param>
@@ -214,7 +227,9 @@ public class Span
             TextDirection = TextDirection,
             Color = Color,
             Replacer = Replacer,
-            MatchedText = MatchedText
+            MatchedText = MatchedText,
+            Cue = Cue,
+            CueSource = CueSource
         };
     }
 
@@ -248,6 +263,7 @@ public class Span
             var copy = span.Copy();
             copy.CharacterStart += offset;
             copy.CharacterEnd += offset;
+            copy.Cue = span.Cue?.Shift(offset);
             shifted.Add(copy);
         }
 
@@ -315,6 +331,7 @@ public class Span
     /// <returns>A new list of non-overlapping spans ordered by character position.</returns>
     public static IList<Span> ResolveOverlappingSpans(IList<Span> spans, string input)
     {
+        spans = DropYieldingSpans(spans);
         var kept = DropOverlappingSpans(spans);
 
         if (kept.Count == spans.Count)
@@ -360,6 +377,28 @@ public class Span
 
         return resolved.OrderBy(s => s.CharacterStart).ToList();
     }
+
+    // The spans without those that overlap a span of another filter found after a nearer cue word, as in
+    // the Java port. A span that changes no text does not outrank one of another filter, as in the rest of
+    // the resolution. The given list is not modified.
+    private static IList<Span> DropYieldingSpans(IList<Span> spans)
+    {
+        if (spans.All(span => span.Cue == null))
+            return spans;
+
+        return spans.Where(span => !Yields(span, spans)).ToList();
+    }
+
+    // Whether a span gives way to another found after a nearer cue word.
+    private static bool Yields(Span span, IList<Span> spans) =>
+        span.Cue != null && spans.Any(other => !ReferenceEquals(other, span) && ChangesText(other)
+                                               && Overlaps(span, other) && HasNearerCue(other, span));
+
+    // Whether a span of another filter was found after a cue word nearer than the given span's.
+    private static bool HasNearerCue(Span other, Span span) =>
+        span.Cue != null && other.Cue != null
+        && !Equals(other.CueSource ?? other.FilterType, span.CueSource ?? span.FilterType)
+        && other.Cue.Value.IsNearerThan(span.Cue.Value);
 
     private static bool ChangesText(Span span)
     {

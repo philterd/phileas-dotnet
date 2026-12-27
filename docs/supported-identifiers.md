@@ -77,7 +77,7 @@ public abstract class AbstractPolicyFilter
 | `Ignored` | `ignored` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `null` | Files whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `null` | Regex patterns whose matches are not redacted. |
-| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
+| `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), the tokens before a custom identifier's value searched for its [`cueWords`](#custom-regex-identifiers), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `0` | Higher-priority filter spans win when spans overlap. |
 
 In addition, each identifier exposes a `Strategies` list that lets you override the default `REDACT` behaviour. See [Filter Strategies](filter-strategies.md) for all available strategies.
@@ -131,7 +131,9 @@ is chosen by conditions on the full match, and the policy's `ignored` terms and 
 the trimmed text and the full match. A span
 that is ignored, or whose strategy is `SAME`, changes no text, so it does not hide a span it overlaps in part. When
 one span is fully inside another, or the spans come from the same filter, one span is kept: the longest, then the one
-with the highest confidence, then the one with the highest priority.
+with the highest confidence, then the one with the highest priority. The exception is two spans found after a
+[cue word](#custom-regex-identifiers): the one whose cue word is nearer the value is kept, even when it is the
+shorter span, and of two cue words ending at the same place the longer is the nearer.
 
 ---
 
@@ -1058,8 +1060,30 @@ Identifiers = new Identifiers
 | `Classification` | `classification` | `"custom-identifier"` | Label applied to matches. |
 | `GroupNumber` | `groupNumber` | `0` | Capture group used as the matched text (`0` = whole match). |
 | `CaseSensitive` | `caseSensitive` | `true` | Whether the regex is case-sensitive. |
+| `CueWords` | `cueWords` | `null` | Cue words a value must follow to be identified. `null` identifies every match. |
+| `Validator` | `validator` | `null` | A named post-match validator a match must pass. |
+
+With `cueWords` set, a match counts only when one of the cue words lies within `windowSize` tokens before the
+value — the capture group, when `groupNumber` is set — so `order 654321, control number: 123456` with
+`"cueWords": ["Control number"]` redacts `123456` and leaves `654321`. Every value after a cue word within the
+window is found, whatever its format; there is no list rule. A cue word matches case-insensitively as a whole
+word, a multi-word cue word as a phrase, and may be followed by punctuation such as `:` or `#`, so
+`Member#: 123456` matches the cue word `member #`. Punctuation ending the cue word is optional in the text, so
+`serial no.` matches `Serial No:` and `Serial No`, and a cue word of punctuation alone, such as `#`, counts. A
+token is a run of non-whitespace, except that `#` starts a new one, and a punctuation-only token counts toward
+the window. The cue word itself is not redacted, and the span keeps the `identifier` filter type and the
+configured `classification`. An empty list, or a blank cue word, is refused when the filter is built, since no
+value could follow it. In a PDF the cue word may be on an earlier line of the same page; a page is filtered as
+one text, so the window crosses line breaks but not pages. When two custom identifiers with `cueWords` match
+overlapping values, the one whose cue word is nearer is kept; see
+[Overlapping spans](#overlapping-spans).
 
 The strategies list key is `identifierFilterStrategies`. The JSON key for the list itself on `Identifiers` is `identifiers`.
+
+> **Note:** the redaction policy schema bundled with `Philterd.PhiSql` 1.7.0 (schema 1.4.0) does not define
+> `cueWords` on a custom identifier yet, so a JSON policy that sets it is refused by schema validation when it
+> is loaded. Until the package is raised to a version whose schema defines it, set `CueWords` on a policy built
+> in code, or load the JSON with `PolicySerializer.DeserializeFromJson(json, validate: false)`.
 
 ---
 

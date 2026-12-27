@@ -53,4 +53,16 @@ public class Identifier : AbstractPolicyFilter
     [JsonPropertyName("validator")]
     [JsonConverter(typeof(ValidatorJsonConverter))]
     public Validator? Validator { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the cue words a value must follow to be identified, or <see langword="null" /> to
+    ///     identify every match of the pattern. A cue word matches case-insensitively as a whole word, a
+    ///     multi-word cue word as a phrase, and may be followed by punctuation such as <c>:</c> or
+    ///     <c>#</c>; it must lie within <see cref="AbstractPolicyFilter.WindowSize" /> tokens before the
+    ///     value (the capture group, when <see cref="GroupNumber" /> is set), and is not itself redacted.
+    ///     An empty list, or a blank entry, is refused when the filter is built, since no value could
+    ///     follow it.
+    /// </summary>
+    [JsonPropertyName("cueWords")]
+    public List<string?>? CueWords { get; set; }
 }
