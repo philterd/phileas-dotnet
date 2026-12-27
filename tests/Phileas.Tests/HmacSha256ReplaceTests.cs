@@ -218,7 +218,7 @@ public class HmacSha256ReplaceTests
     }
 
     [Fact]
-    public void ZipCodesDatesAndDictionaryTermsAreHashedAsFound()
+    public void ZipCodesDatesAndDictionaryTermsAreHashedWithTheirTypes()
     {
         const string strategy = "[{ \"strategy\": \"HMAC_SHA256_REPLACE\", \"hmacFormat\": \"<%t %h>\" }]";
         var json = PolicyJson($"\"zipCode\": {{ \"zipCodeFilterStrategy\": {strategy} }}, "
@@ -226,7 +226,7 @@ public class HmacSha256ReplaceTests
                               + $"\"dictionaries\": [{{ \"classification\": \"project\", \"terms\": [\"bluebird\"], "
                               + $"\"customFilterStrategies\": {strategy} }}]");
 
-        Assert.Equal($"<zip-code {Hash("90210-0110")}> on <date {Hash("01/15/1990")}> for "
+        Assert.Equal($"<zip-code {Hash("902100110")}> on <date {Hash("01/15/1990")}> for "
                      + $"<{FilterType.CustomDictionary.GetFilterTypeName()} {Hash("bluebird")}>",
             Filter(json, "90210-0110 on 01/15/1990 for bluebird"));
     }
@@ -237,11 +237,11 @@ public class HmacSha256ReplaceTests
     [InlineData(FilterType.CanadaSin, false, "271 835 464", "271835464")]
     [InlineData(FilterType.DriversLicenseNumber, false, "d123-4567 890", "D1234567890")]
     [InlineData(FilterType.PassportNumber, false, "x 1234567", "X1234567")]
-    [InlineData(FilterType.EmailAddress, false, " User@example.com\n", "User@example.com")]
+    [InlineData(FilterType.EmailAddress, false, " User@example.com\n", "user@example.com")]
     [InlineData(FilterType.Identifier, true, " Case-1 ", "case-1")]
     [InlineData(FilterType.Identifier, true, "\u0130D-1", "i\u0307d-1")]
-    [InlineData(FilterType.Surname, false, "José", "José")]
-    // As Java's strip(): U+001F is whitespace and U+0085 is not.
+    [InlineData(FilterType.Surname, false, "José", "josé")]
+    // The schema's whitespace: U+001F is, and U+0085 is not.
     [InlineData(FilterType.Url, false, "\u001Fa\u0085", "a\u0085")]
     public void ValuesAreNormalizedAsTheSchemaDefines(FilterType filterType, bool caseInsensitive, string value,
         string expected)
