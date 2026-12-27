@@ -242,12 +242,28 @@ With the key `test-key`, `123-45-6789` becomes `[ssn-e14a1195aad4a72f]`.
 
 A policy that uses the strategy on an enabled filter is refused when it is loaded if it has no `hmac` key, the key names an environment variable that is not set or is empty, or either property above is invalid. A policy built in code is refused when it is first used.
 
-**Reproducing a replacement.** The Java port gives the same hash for the same value and key, except for a case-insensitive custom identifier whose value has a Greek capital sigma (`Σ`) at the end of a word, which Java lowercases to `ς` and .NET to `σ`. The text around the hash can differ, because the ports have different names for some filter types: `%t` is `identifier` for a custom identifier here and `id` in Java. To compute the hash yourself:
+**Normalized values.** A value is normalized before it is hashed, so the common ways of writing it get the same hash. It is converted with Unicode NFKC, and then changed by the rule for the filter that found it:
 
-1. Normalize the value with Unicode NFKC. Then, by filter:
-    - `ssn`, `itin`, and `canadaSin`: keep only the digits 0 to 9, so `123-45-6789` and `123456789` give the same hash.
-    - `driversLicense` and `passportNumber`: convert to uppercase and remove spaces and hyphens.
-    - Any other filter: remove surrounding whitespace. A custom identifier's value is then lowercased if every custom identifier with its classification has `caseSensitive` set to `false`.
+| Filters | Rule | One hash for |
+|---|---|---|
+| `ssn`, `itin`, `canadaSin`, `creditCard`, `ein`, `zipCode`, `bankRoutingNumber` | Only the digits `0` to `9` are kept. | `4111 1111 1111 1111`, `4111-1111-1111-1111` |
+| `ibanCode`, `vin`, `trackingNumber` | Only the letters `A` to `Z` and digits are kept, upper-cased. | `GB82 WEST 1234 5698 7654 32`, `GB82WEST12345698765432` |
+| `macAddress` | Only the hexadecimal digits are kept, lowercased. | `00:1A:2B:3C:4D:5E`, `00-1a-2b-3c-4d-5e` |
+| `driversLicense`, `passportNumber` | Upper-cased, with spaces and hyphens removed. | `d123-4567`, `D1234567` |
+| `emailAddress` | Surrounding whitespace is removed, and the rest lowercased. | `Jane.Doe@example.com`, `jane.doe@example.com` |
+| `firstName`, `surname`, `city`, `county`, `state`, `hospital`, `dictionaries`, and `pheyes` values the model labels `person` or `name` | Lowercased, with each run of whitespace as one space and surrounding whitespace removed. | `John Smith`, `JOHN  SMITH` |
+| Every other filter | Surrounding whitespace is removed. A custom identifier's value is then lowercased if every custom identifier with its classification has `caseSensitive` set to `false`. | |
+
+- The first three rules apply only to a value that has at least one of the characters they keep, and nothing else but separators: whitespace, hyphens and dashes, periods, and colons. Any other value only has surrounding whitespace removed.
+- Names are not matched in any other way. `Smith, John` and `John Smith` get different hashes, as do initials, nicknames, and a state and its abbreviation. A fuzzy dictionary match is hashed as the text found, not as the term it is close to. That text can include punctuation next to the word, which the Java port leaves out, so the hash of a fuzzy match can differ from Java's.
+- Two ways of writing one phone number, IP address, or street address get different hashes.
+- Lowercasing writes a final sigma, `ς`, as `σ`.
+
+These are the rules of redaction policy schema 1.5.0, whose `hmac` description defines them exactly. There is no option to turn them off, since two pipelines with different settings would make hashes that do not join.
+
+**Reproducing a replacement.** The Java port, from 4.7.0, gives the same hash for the same value and key, when every character of the value was assigned in Unicode 13.0 or earlier. The text around the hash can differ, because the ports have different names for some filter types: `%t` is `identifier` for a custom identifier here and `id` in Java. To compute the hash yourself:
+
+1. Normalize the value as above.
 2. Compute the HMAC-SHA256 of the value's UTF-8 bytes, with the key's UTF-8 bytes as the HMAC key.
 3. Write it as lowercase hex and keep the first `hmacLength` characters.
 
