@@ -445,6 +445,28 @@ Opting out means anything the schema would have rejected is skipped rather than 
 behavior this validation exists to stop. `PolicySchema.Validate(json)` and
 `PolicySchema.GetValidationErrors(json)` apply the schema as written, with no leniency.
 
+### Settings that are not supported yet
+
+The schema is shared with the Java and Python ports, so it defines some settings this library does not
+support yet. Ignoring one could leave values the policy redacts in the output, so a policy that sets
+any of these is refused when it is loaded, with or without schema validation:
+
+| Setting | What it does |
+|---|---|
+| `tabular` | Column rules for spreadsheets and CSV |
+| `config.csv` | CSV options |
+| `config.word`, `config.excel` | Word and Excel options |
+| `config.review.leftoverCheck` | Leftover check, unless its `mode` is `off` |
+| `identifiers.healthPlanMemberId` | Health plan member IDs |
+| `identifiers.medicalRecordNumber` | Medical record numbers |
+| `identifiers.deviceIdentifier` | Device identifiers |
+| `identifiers.mbi` | Medicare Beneficiary Identifiers |
+| `identifiers.npi`, `identifiers.deaNumber` | NPI and DEA numbers |
+| `shiftKey` on a date strategy | A date shift computed from an identifier |
+
+To find one of these identifiers now, use a [custom identifier](supported-identifiers.md#custom-regex-identifiers) with a pattern
+for your own format.
+
 Over the REST service, `PUT /policies/{name}` returns `400` with the same detail rather than storing
 a policy that would not do what it says. Reading a policy back does not re-validate it: the upload is
 the gate, and a filter request would otherwise pay for validation every time.
