@@ -53,7 +53,7 @@ public static class PolicySerializer
     ///     <see langword="true" />, or, whatever <paramref name="validate" /> is, a strategy condition does not parse,
     ///     an <c>HMAC_SHA256_REPLACE</c> setting or key is missing or invalid, a date strategy sets <c>shiftKey</c>,
     ///     <c>config.review.samplingRate</c> is not from 0.0 to 1.0, or the policy sets the removed
-    ///     <c>identifiers.stateAbbreviation</c>.
+    ///     <c>identifiers.stateAbbreviation</c> or a setting this library does not support yet.
     /// </exception>
     public static Policy DeserializeFromJson(string json, bool validate = true)
     {
@@ -69,6 +69,9 @@ public static class PolicySerializer
             if (errors.Count > 0)
                 throw new PolicyValidationException(errors.Select(ExplainRetiredIdentifier).ToList());
         }
+
+        // Also whatever validate is: binding drops these settings without an error. See #340.
+        UnsupportedSettings.Validate(json);
 
         var policy = JsonSerializer.Deserialize<Policy>(json, JsonOptions)
                      ?? throw new ArgumentException("Unable to deserialize policy from JSON.", nameof(json));
