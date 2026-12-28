@@ -44,30 +44,48 @@ public class StreetAddressFilter : RegexFilter
 
     private const string UnitWord = @"(?:Apt|Apartment|Suite|Ste|Unit|Bldg|Building|Floor|Fl|Room|Rm)";
 
+    // One space or tab, including a no-break space. The parts of an address are joined by these and not by line breaks, so
+    // a ZIP code ending a line and "Dear Dr." on the next are not an address. See #185.
+    private const string Space = @"[\t\p{Zs}]";
+
+    private const string UnitNumber = @"\.?" + Space + "*#?" + Space + "*[A-Za-z0-9-]+";
+
+    // A unit on the street's line, as in "123 Main St, Apt 4B".
+    private const string SameLineUnit = @"[,\t\p{Zs}]+(?:" + UnitWord + "|#)" + UnitNumber;
+
+    // Includes the vertical tab and line separator that text copied from a word processor can have.
+    private const string LineBreak = @"(?:\r\n|[\n\v\f\r\u0085\u2028\u2029])";
+
+    // A unit alone on the next line, so "Apt 4B" below the street is taken and "Room 5 is booked" is not.
+    private const string NextLineUnit =
+        @"[,\t\p{Zs}]*" + LineBreak + Space + "*(?:" + UnitWord + "(?![A-Za-z])|#)" + UnitNumber +
+        "(?=" + Space + "*(?:" + LineBreak + @"|\z))";
+
+    // Optional secondary unit designator, folded into the span.
+    private const string Unit = "(?:" + SameLineUnit + "|" + NextLineUnit + ")?";
+
     // The period after the street type. After an abbreviation, as in "Oak Ave.", it is part of the word. After a full
     // word, as in "Main Street.", it ends the sentence and is left out, unless a unit with a digit follows it, as in
-    // "Main Street. Apt 4B". In "Main Street. Unit tests pass", none does. See #297.
+    // "Main Street. Apt 4B", or a unit is alone on the next line. In "Main Street. Unit tests pass", none does. See #297.
     private const string StreetTypePeriod =
         @"(?:(?<=\b" + AbbreviatedStreetType + @")\.|" +
-        @"\.(?=\s+" + UnitWord + @"(?![A-Za-z])\.?\s*#?\s*[A-Za-z]*\d[A-Za-z0-9-]*\b|\s*#\s*\d))?";
-
-    // Optional secondary unit designator, folded into the span (e.g. "Apt 4B", "Suite 200", ", Unit 12", "#5").
-    private const string Unit =
-        @"(?:[,\s]+(?:" + UnitWord + @"|#)\.?\s*#?\s*[A-Za-z0-9-]+)?";
+        @"\.(?=" + Space + "+" + UnitWord + @"(?![A-Za-z])\.?" + Space + "*#?" + Space + @"*[A-Za-z]*\d[A-Za-z0-9-]*\b|" +
+        Space + "*#" + Space + @"*\d|" + NextLineUnit + "))?";
 
     // House number (with optional range/letter, e.g. 123, 123-125, 123A), optional pre-directional, 1-5
     // street-name words (allowing ordinals like "5th" and saint/abbreviated forms like "St. Charles"),
     // a street type, then optional post-directional and unit.
     private const string StreetAddressPattern =
-        @"\b\d{1,6}(?:-\d{1,6})?[A-Za-z]?\s+" +
-        @"(?:" + Directional + @"\s+)?" +
-        @"(?:[A-Za-z0-9'.-]+\s+){1,5}" +
+        @"\b\d{1,6}(?:-\d{1,6})?[A-Za-z]?" + Space + "+" +
+        "(?:" + Directional + Space + "+)?" +
+        "(?:[A-Za-z0-9'.-]+" + Space + "+){1,5}" +
         StreetType + @"\b" + StreetTypePeriod +
-        @"(?:\s+" + Directional + @"\b)?" +
+        "(?:" + Space + "+" + Directional + @"\b)?" +
         Unit;
 
     // Post office box, e.g. "PO Box 1234", "P.O. Box 56", "Post Office Box 789".
-    private const string PoBoxPattern = @"\b(?:P\.?\s?O\.?\s?Box|Post\s+Office\s+Box)\s+\d+\b";
+    private const string PoBoxPattern =
+        @"\b(?:P\.?" + Space + @"?O\.?" + Space + "?Box|Post" + Space + "+Office" + Space + "+Box)" + Space + @"+\d+\b";
 
     /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "address", "location" };

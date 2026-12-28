@@ -149,7 +149,7 @@ public class AgeFilter : RegexFilter
 
     private static readonly Analyzer AgeAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder()
-            .WithPattern(@"\b[0-9.]+[\s]*(year|years|yrs|yr|yo)(\.?)(\s)*(old)?\b", RegexOptions.IgnoreCase)
+            .WithPattern(@"\b[0-9.]+[\s]*(year|years|yrs|yr|yo)(\.?)(?:\s*old)?\b", RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.90).Build(),
         // "age 25", "Age: 47", "at the age of 39", "age 18-65".
         new FilterPattern.Builder()
@@ -170,7 +170,7 @@ public class AgeFilter : RegexFilter
             .WithPattern($@"\bage[ds]?(?:\s+of)?(?:\s*[:=-]\s*|\s+)(?:between|from)\s+{AgeRun}{KeywordEnd}", RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.90).Build(),
         new FilterPattern.Builder()
-            .WithPattern(@"\b[0-9.]+[-]*(year|years|yrs|yr|yo)(\.?)(-)*(old)?\b", RegexOptions.IgnoreCase)
+            .WithPattern(@"\b[0-9.]+[-]*(year|years|yrs|yr|yo)(\.?)(?:-*old)?\b", RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.90).Build(),
         new FilterPattern.Builder().WithPattern(@"\b([0-9]{1,3}) (y\/o)\b", RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.90).Build(),
