@@ -86,7 +86,8 @@ public abstract class RegexFilter : RulesFilter
 
                 if (string.IsNullOrWhiteSpace(matchText)) continue;
                 if (!Accepts(input, matchStart, matchEnd, filterPattern)) continue;
-                if (IsIgnored(matchText)) continue;
+                var ignored = IsIgnored(matchText);
+                if (ignored && !FindsUnchangedValues) continue;
                 if (Span.DoesSpanExist(matchStart, matchEnd, spans)) continue;
 
                 var window = GetWindow(input, matchStart, matchEnd);
@@ -99,9 +100,17 @@ public abstract class RegexFilter : RulesFilter
                     ? DateClasses.GetWindow(input, matchStart, matchEnd, WindowSize)
                     : null;
 
-                var replacement = GetReplacement(policy, context, matchText, window, confidence,
-                    filterPattern.Classification ?? Classification, filterPattern, conditionWindow);
-                if (replacement == null) continue; // no strategy's condition was satisfied: leave it
+                var replacement = ignored
+                    ? null
+                    : GetReplacement(policy, context, matchText, window, confidence,
+                        filterPattern.Classification ?? Classification, filterPattern, conditionWindow);
+                if (replacement == null) // no strategy's condition was satisfied: leave it
+                {
+                    if (FindsUnchangedValues)
+                        spans.Add(Span.Make(matchStart, matchEnd, FilterType, context, confidence, matchText,
+                            matchText, "", true, false, window, Priority));
+                    continue;
+                }
 
                 var span = Span.Make(
                     matchStart, matchEnd,
@@ -121,6 +130,10 @@ public abstract class RegexFilter : RulesFilter
 
         return spans;
     }
+
+    // Whether FindSpans also returns, as ignored spans, the values that are ignored or whose conditions are not met. A
+    // filter that compares its values with one another needs them, and drops them itself.
+    private protected virtual bool FindsUnchangedValues => false;
 
     /// <summary>
     ///     Whether a match counts, decided from the text around it before any replacement is made for it.

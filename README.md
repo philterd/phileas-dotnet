@@ -41,9 +41,11 @@ Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended
 | `Currency`             | Currency amounts                                                                                |
 | `Date`                 | Dates in common formats                                                                         |
 | `Dictionary`           | Custom term list with optional fuzzy matching                                                   |
+| `DeviceIdentifier`     | Medical device identifiers (UDIs) and serial numbers                                            |
 | `DriversLicense`       | US driver's license numbers                                                                     |
 | `Ein`                  | US Employer Identification Numbers                                                              |
 | `EmailAddress`         | Email addresses                                                                                 |
+| `HealthPlanMemberId`   | Health plan member IDs                                                                          |
 | `IbanCode`             | IBAN bank account codes                                                                         |
 | `IpAddress`            | IPv4 / IPv6 addresses                                                                           |
 | `Itin`                 | US Individual Taxpayer Identification Numbers                                                   |

@@ -135,7 +135,13 @@ public enum FilterType
     MedicalCondition,
 
     /// <summary>Entities that do not fit any of the above categories.</summary>
-    Other
+    Other,
+
+    /// <summary>Health plan member IDs found after a cue word.</summary>
+    HealthPlanMemberId,
+
+    /// <summary>Medical device identifiers (UDIs), and serial numbers found after a cue word.</summary>
+    DeviceIdentifier
 }
 
 /// <summary>
@@ -190,6 +196,8 @@ public static class FilterTypeExtensions
             FilterType.CustomDictionary => "custom-dictionary",
             FilterType.Person => "person",
             FilterType.MedicalCondition => "medical-condition",
+            FilterType.HealthPlanMemberId => "health-plan-member-id",
+            FilterType.DeviceIdentifier => "device-identifier",
             FilterType.Other => "other",
             _ => "unknown"
         };

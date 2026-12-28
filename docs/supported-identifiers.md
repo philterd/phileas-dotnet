@@ -15,9 +15,11 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `CreditCard` | `creditCard` | Credit and debit card numbers |
 | `Currency` | `currency` | Currency amounts (e.g. "$1,234.56") |
 | `Date` | `date` | Calendar dates in common formats |
+| `DeviceIdentifier` | `deviceIdentifier` | Medical device identifiers (GS1 and HIBCC UDIs), and serial numbers after a cue word |
 | `DriversLicense` | `driversLicense` | US driver's license numbers |
 | `Ein` | `ein` | US Employer Identification Numbers and TINs (`NN-NNNNNNN`) |
 | `EmailAddress` | `emailAddress` | Email addresses |
+| `HealthPlanMemberId` | `healthPlanMemberId` | Health plan member IDs after a cue word (e.g. "Member ID: XYZ123456789") |
 | `IbanCode` | `ibanCode` | International Bank Account Numbers |
 | `IpAddress` | `ipAddress` | IPv4 and IPv6 addresses |
 | `Itin` | `itin` | US Individual Taxpayer Identification Numbers (`9XX-XX-XXXX`) |
@@ -119,7 +121,7 @@ The terms are fixed per identifier and cannot be configured:
 | `vin` | vin, car, truck, vehicle, automobile |
 | `zipCode` | zip, zipcode, postal |
 
-The dictionary-backed identifiers, custom identifiers, sections, and PhEye have no contextual terms.
+The dictionary-backed identifiers, custom identifiers, `healthPlanMemberId`, `deviceIdentifier`, sections, and PhEye have no contextual terms.
 
 ### Overlapping spans
 
@@ -131,9 +133,11 @@ is chosen by conditions on the full match, and the policy's `ignored` terms and 
 the trimmed text and the full match. A span
 that is ignored, or whose strategy is `SAME`, changes no text, so it does not hide a span it overlaps in part. When
 one span is fully inside another, or the spans come from the same filter, one span is kept: the longest, then the one
-with the highest confidence, then the one with the highest priority. The exception is two spans found after a
-[cue word](#custom-regex-identifiers): the one whose cue word is nearer the value is kept, even when it is the
-shorter span, and of two cue words ending at the same place the longer is the nearer.
+with the highest confidence, then the one with the highest priority. There are two exceptions. Of two spans found after a
+[cue word](#custom-regex-identifiers), the one whose cue word is nearer the value is kept, even when it is the
+shorter span, and of two cue words ending at the same place the longer is the nearer. A `healthPlanMemberId` or
+`deviceIdentifier` value found after a cue word gives way to an SSN, phone number, or date that covers it whole; see
+[Cue word options](#cue-word-options).
 
 ---
 
@@ -464,6 +468,29 @@ code sets `CustomDictionaries`. Two things change when it is folded:
 - Spans are reported as `custom-dictionary` rather than `dictionary`, so the default redaction label
   becomes `{{{REDACTED-custom-dictionary}}}`.
 
+---
+
+### Device Identifier
+
+Detects medical device identifiers in three forms, reported as `device-identifier`:
+
+- A GS1 UDI in its human-readable form: `(01)` and a 14-digit GTIN with a valid check digit, with any `(11)` or `(17)` date, `(10)` lot, and `(21)` serial that follow it, such as `(01)00812345000016(17)270128(21)SN0042`.
+- A HIBCC UDI with a valid check character, such as `+H123ABC01C`.
+- A serial number of 4 to 20 letters, digits, and hyphens, with at least one digit, after a [cue word](#cue-word-options). The default cue words are `serial number`, `serial no.`, `serial #`, `S/N`, `SN`, and `device ID`.
+
+```json
+"deviceIdentifier": {
+  "cueWords": ["pump ID"],
+  "deviceIdentifierFilterStrategies": [
+    { "strategy": "REDACT" }
+  ]
+}
+```
+
+A UDI needs no cue word. `patterns` replaces the serial number pattern only.
+
+---
+
 ### Driver's License
 
 This filter identifies U.S. driver's license numbers in the formats of all 50 states and the District of Columbia.
@@ -569,6 +596,36 @@ Identifiers = new Identifiers
 |---|---|---|---|
 | `OnlyStrictMatches` | `onlyStrictMatches` | `true` | Use the RFC-conformant local part, which accepts the specials the RFC permits (`!#$%&'*+/=?^_`` `{\|}~`). Set to `false` for a local part of word characters, dots and dashes only. "Strict" means strictly conformant, so it matches more, not less. |
 | `OnlyValidTLDs` | `onlyValidTLDs` | `false` | Keep only addresses whose top-level domain is in the bundled IANA list. The list is a point-in-time snapshot, so a newly delegated TLD is rejected until it is refreshed. |
+
+---
+
+### Health Plan Member ID
+
+Detects health plan member IDs, reported as `health-plan-member-id`: 6 to 20 letters, digits, and hyphens, with at least one digit, after a [cue word](#cue-word-options). In `Member ID: XYZ123456789`, only `XYZ123456789` is redacted. The default cue words are `member ID`, `member #`, `member number`, `subscriber ID`, `subscriber #`, `subscriber number`, `beneficiary ID`, `Medicaid ID`, and `insurance ID`.
+
+```json
+"healthPlanMemberId": {
+  "cueWords": ["plan ID"],
+  "healthPlanMemberIdFilterStrategies": [
+    { "strategy": "REDACT" }
+  ]
+}
+```
+
+#### Cue word options
+
+`healthPlanMemberId` and `deviceIdentifier` share these options:
+
+| Property | JSON key | Default | Description |
+|---|---|---|---|
+| `Patterns` | `patterns` | `null` | Regular expressions for the value, which replace the default pattern. |
+| `CueWords` | `cueWords` | `null` | Cue words added to the default ones. |
+| `DefaultCueWords` | `defaultCueWords` | `true` | Whether the default cue words are used. `false` needs at least one entry in `cueWords`. |
+
+- **Matching.** A value counts only when a cue word lies within `windowSize` tokens before it. A cue word matches as it does on a [custom identifier](#custom-regex-identifiers), and is not redacted.
+- **Lists.** Several values can follow one cue word, as in `Member ID: 778899 and 112233`. In a list, a value written differently from the one before it, such as `AB-1234` in `Member ID 778899 and AB-1234`, is taken as another kind of value and is not redacted. An `ignored` value, or one whose conditions are not met, still counts as the one before.
+- **Overlaps.** An `ssn`, `phoneNumber`, or `date` value that covers the whole value takes its place, whatever the `priority`. One inside it does not, so with `phoneNumber` also on, `Member ID XJ4417203` is redacted whole. Between two filters with cue words, the one whose cue word is nearer is kept. A UDI gives way to neither.
+- **Patterns.** A policy is refused when it is loaded if a pattern is not a valid .NET regular expression, or has `[` or `&&` inside a character class, which Java reads differently. `\d`, `\w`, `\s`, and `\b` also take in characters outside ASCII here, and do not in Java, so write `[0-9]` for digits in a pattern used in both.
 
 ---
 

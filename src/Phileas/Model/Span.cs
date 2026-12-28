@@ -149,6 +149,9 @@ public class Span
     // different types are. Null uses the span's filter type.
     internal object? CueSource { get; set; }
 
+    // The types this span gives way to when one covers all of it, or null for none. Set on a value found by a cue word.
+    internal IReadOnlySet<FilterType>? OutrankedBy { get; set; }
+
     /// <summary>
     ///     Creates a new <see cref="Span" /> with the specified values.
     /// </summary>
@@ -229,7 +232,8 @@ public class Span
             Replacer = Replacer,
             MatchedText = MatchedText,
             Cue = Cue,
-            CueSource = CueSource
+            CueSource = CueSource,
+            OutrankedBy = OutrankedBy
         };
     }
 
@@ -388,21 +392,28 @@ public class Span
         return resolved.OrderBy(s => s.CharacterStart).ToList();
     }
 
-    // The spans without those that overlap a span of another filter found after a nearer cue word, as in
-    // the Java port. A span that changes no text does not outrank one of another filter, as in the rest of
-    // the resolution. The given list is not modified.
-    private static IList<Span> DropYieldingSpans(IList<Span> spans)
+    // The spans without those covered whole by a span of a type that outranks them, or that overlap a span of another
+    // filter found after a nearer cue word, as in the Java port. A span that changes no text does not outrank
+    // one of another filter, as in the rest of the resolution. The given list is not modified.
+    internal static IList<Span> DropYieldingSpans(IList<Span> spans)
     {
-        if (spans.All(span => span.Cue == null))
+        if (spans.All(span => span.Cue == null && span.OutrankedBy == null))
             return spans;
 
         return spans.Where(span => !Yields(span, spans)).ToList();
     }
 
-    // Whether a span gives way to another found after a nearer cue word.
+    // Whether a span gives way to another. The nearer cue word decides first, so that two spans do not give way to
+    // each other and leave the value in the text.
     private static bool Yields(Span span, IList<Span> spans) =>
-        span.Cue != null && spans.Any(other => !ReferenceEquals(other, span) && ChangesText(other)
-                                               && Overlaps(span, other) && HasNearerCue(other, span));
+        (span.Cue != null || span.OutrankedBy != null) && spans.Any(other =>
+            !ReferenceEquals(other, span) && ChangesText(other) && Overlaps(span, other)
+            && (HasNearerCue(other, span)
+                || (span.OutrankedBy?.Contains(other.FilterType) == true && Covers(other, span)
+                                                                         && !HasNearerCue(span, other))));
+
+    private static bool Covers(Span span, Span other) =>
+        span.CharacterStart <= other.CharacterStart && span.CharacterEnd >= other.CharacterEnd;
 
     // Whether a span of another filter was found after a cue word nearer than the given span's.
     private static bool HasNearerCue(Span other, Span span) =>

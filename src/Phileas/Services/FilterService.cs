@@ -211,6 +211,10 @@ public class FilterService : IFilterService
         // service that does nothing. See philterd/phileas-dotnet#52.
         // Read as "unless the policy said no": a policy with no analysis block at all gets the default,
         // rather than a null reference on the way to it.
+        //
+        // Spans that yield to another go first: disambiguation gives spans covering the same text one filter type,
+        // which could otherwise be the type of the span that yields.
+        spans = Span.DropYieldingSpans(spans);
         var disambiguatedSpans = policy.Config.Analysis?.SpanDisambiguation != false
             ? _disambiguationService.Disambiguate(context, spans)
             : spans;
@@ -324,6 +328,7 @@ public class FilterService : IFilterService
         // A policy built in code never passes through PolicySerializer, so its conditions are checked here,
         // before any text is filtered. See #143.
         PolicyConditions.Validate(policy);
+        PolicyCueWords.Validate(policy);
 
         var filters = new List<AbstractFilter>();
         var identifiers = policy.Identifiers;
@@ -408,6 +413,20 @@ public class FilterService : IFilterService
         if (IsEnabled(identifiers.DriversLicense))
             filters.Add(BuildFilter<DriversLicenseFilter, DriversLicenseFilterStrategy>(identifiers.DriversLicense,
                 policy, contextService));
+        if (IsEnabled(identifiers.HealthPlanMemberId))
+        {
+            var memberId = identifiers.HealthPlanMemberId;
+            filters.Add(new HealthPlanMemberIdFilter(
+                BuildRegexConfig<HealthPlanMemberIdFilterStrategy>(memberId, policy, contextService), memberId.Patterns,
+                memberId.CueWords, memberId.DefaultCueWords));
+        }
+        if (IsEnabled(identifiers.DeviceIdentifier))
+        {
+            var device = identifiers.DeviceIdentifier;
+            filters.Add(new DeviceIdentifierFilter(
+                BuildRegexConfig<DeviceIdentifierFilterStrategy>(device, policy, contextService), device.Patterns,
+                device.CueWords, device.DefaultCueWords));
+        }
         if (IsEnabled(identifiers.StreetAddress))
             filters.Add(BuildFilter<StreetAddressFilter, StreetAddressFilterStrategy>(identifiers.StreetAddress, policy,
                 contextService));

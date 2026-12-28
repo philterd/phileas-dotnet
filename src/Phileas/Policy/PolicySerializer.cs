@@ -83,6 +83,8 @@ public static class PolicySerializer
         // Also whatever validate is: ignoring these settings would give output the policy did not ask for.
         PolicyStrategies.Validate(policy);
 
+        PolicyCueWords.Validate(policy);
+
         // Also checked whether or not validate is set, as in the Java port: no rate outside 0.0 to 1.0 can be applied.
         policy.Config?.Review?.Validate();
 

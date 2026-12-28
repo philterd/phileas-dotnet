@@ -36,8 +36,6 @@ public class UnsupportedSettingsTests
         { "/config/review/leftoverCheck", """{"config":{"review":{"leftoverCheck":{"mode":"always"}}}}""" },
         { "/config/review/leftoverCheck", """{"config":{"review":{"leftoverCheck":{"mode":"onRequest"}}}}""" },
         { "/identifiers/deaNumber", """{"identifiers":{"deaNumber":{}}}""" },
-        { "/identifiers/deviceIdentifier", """{"identifiers":{"deviceIdentifier":{}}}""" },
-        { "/identifiers/healthPlanMemberId", """{"identifiers":{"healthPlanMemberId":{}}}""" },
         { "/identifiers/mbi", """{"identifiers":{"mbi":{}}}""" },
         { "/identifiers/medicalRecordNumber", """{"identifiers":{"medicalRecordNumber":{}}}""" },
         { "/identifiers/npi", """{"identifiers":{"ssn":{},"npi":{}}}""" }

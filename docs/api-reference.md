@@ -257,6 +257,8 @@ IList<Span> Span.ResolveOverlappingSpans(IList<Span> spans, string input);
 | `Person` | `"person"` |
 | `MedicalCondition` | `"medical-condition"` |
 | `Other` | `"other"` |
+| `HealthPlanMemberId` | `"health-plan-member-id"` |
+| `DeviceIdentifier` | `"device-identifier"` |
 
 Call `filterType.GetFilterTypeName()` to get the lower-kebab-case string used in redaction format tokens (e.g. `"email-address"`, `"ssn"`).
 

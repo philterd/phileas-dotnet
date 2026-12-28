@@ -33,8 +33,6 @@ internal static class UnsupportedSettings
         "/config/word",
         LeftoverCheck,
         "/identifiers/deaNumber",
-        "/identifiers/deviceIdentifier",
-        "/identifiers/healthPlanMemberId",
         "/identifiers/mbi",
         "/identifiers/medicalRecordNumber",
         "/identifiers/npi"

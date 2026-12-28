@@ -100,6 +100,14 @@ public class Identifiers
     [JsonPropertyName("canadaSin")]
     public CanadaSin? CanadaSin { get; set; }
 
+    /// <summary>Gets or sets the health plan member ID filter configuration.</summary>
+    [JsonPropertyName("healthPlanMemberId")]
+    public HealthPlanMemberId? HealthPlanMemberId { get; set; }
+
+    /// <summary>Gets or sets the medical device identifier filter configuration.</summary>
+    [JsonPropertyName("deviceIdentifier")]
+    public DeviceIdentifier? DeviceIdentifier { get; set; }
+
     /// <summary>Gets or sets the credit card number filter configuration.</summary>
     [JsonPropertyName("creditCard")]
     public CreditCard? CreditCard { get; set; }
@@ -258,6 +266,8 @@ public class Identifiers
             FilterType.CreditCard => CreditCard is { Enabled: true },
             FilterType.Currency => Currency is { Enabled: true },
             FilterType.Date => Date is { Enabled: true },
+            FilterType.DeviceIdentifier => DeviceIdentifier is { Enabled: true },
+            FilterType.HealthPlanMemberId => HealthPlanMemberId is { Enabled: true },
             FilterType.DriversLicenseNumber => DriversLicense is { Enabled: true },
             FilterType.Ein => Ein is { Enabled: true },
             FilterType.EmailAddress => EmailAddress is { Enabled: true },

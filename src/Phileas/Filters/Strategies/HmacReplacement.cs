@@ -52,7 +52,10 @@ internal static class HmacReplacement
     ///             those and separators, or with none of those, only has surrounding whitespace removed: removing
     ///             characters from <c>N/A</c> or a masked number would give different values one token.
     ///         </item>
-    ///         <item>A driver's license or passport number is upper-cased, with spaces and hyphens removed.</item>
+    ///         <item>
+    ///             A driver's license number, passport number, or health plan member ID is upper-cased, with spaces and
+    ///             hyphens removed.
+    ///         </item>
     ///         <item>An email address has surrounding whitespace removed and is lowercased.</item>
     ///         <item>
     ///             A person's name, first name, surname, city, county, state, hospital, or custom dictionary term is
@@ -87,6 +90,7 @@ internal static class HmacReplacement
                 return KeepOnly(nfkc, char.IsAsciiHexDigit)?.ToLowerInvariant() ?? Trim(nfkc);
             case FilterType.DriversLicenseNumber:
             case FilterType.PassportNumber:
+            case FilterType.HealthPlanMemberId:
                 return Uppercase(nfkc).Replace(" ", "").Replace("-", "");
             case FilterType.EmailAddress:
                 return Lowercase(Trim(nfkc));
