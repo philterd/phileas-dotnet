@@ -364,7 +364,7 @@ Detects dates in common written and numeric forms.
 | Day first with an ordinal | `27th March 1965`, `1st May, 2020`, `22nd Dec, 2099`, `31st-Oct-2025` |
 | Month first, numeric | `01/15/1990`, `01-15-1990`, `01.15.1990`, and the same with a two-digit year |
 | Day first, numeric | `15/01/1990`, `15-01-1990`, `15.01.1990`, and the same with a two-digit year |
-| Year first, numeric | `1990-01-15`, `1990/01/15`, `1990.01.15` |
+| Year first, numeric | `1990-01-15`, `1990/01/15`, `1990.01.15`, and the same with any other four-digit year, such as `1875-01-15` |
 | ISO 8601 timestamp | `2024-06-01T09:30:00Z` (the date part is the span; the time is left alone) |
 
 A day and a month name may be separated by a space, `-`, `/` or `.`, and both separators in the date
@@ -637,7 +637,8 @@ The JSON key for the filter strategies list is `einFilterStrategies`:
 
 ### Email Address
 
-Detects RFC-compliant email addresses.
+Detects RFC-compliant email addresses. The labels of the domain are separated by single dots, and with `onlyStrictMatches` a
+label does not start or end with a hyphen, so `email@example..com` and `email@-example.com` are not detected.
 
 ```csharp
 Identifiers = new Identifiers { EmailAddress = new EmailAddress() }
@@ -1172,7 +1173,8 @@ this 24-digit one does. Phileas for Java behaves the same way.
 
 ### URL
 
-Detects HTTP, HTTPS and FTP URLs.
+Detects HTTP, HTTPS and FTP URLs. A host that is an IPv4 address is detected without a scheme, with or without a port and
+path, as in `192.168.1.1:80/page.html`. So an IPv4 address on its own is also a URL.
 
 A span ends at the last character that belongs to the URL, so a trailing `/`, `&` or `#` is kept.
 Punctuation that prose puts after a URL is not, so `see http://example.com/page.` redacts the URL and

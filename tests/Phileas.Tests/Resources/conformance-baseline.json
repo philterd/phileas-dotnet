@@ -1,0 +1,2032 @@
+{
+  "schema": 1,
+  "implementation": "phileas-dotnet",
+  "corpus_version": "0.2.0",
+  "known_failures": [
+    {
+      "id": "adjacency/unseparated-pair",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/287"
+    },
+    {
+      "id": "adjacency/unseparated-separators-differ",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/287"
+    },
+    {
+      "id": "adjacency/unseparated-three",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/287"
+    },
+    {
+      "id": "age/negative-duration-ago",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/196"
+    },
+    {
+      "id": "age/negative-duration-years",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/196"
+    },
+    {
+      "id": "age/negative-y-slash-o-over-ceiling",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/213"
+    },
+    {
+      "id": "age/negative-y-slash-o-three-digit-implausible",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/213"
+    },
+    {
+      "id": "bank-routing-number/negative-all-zeros",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-13",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-20",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-33",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-60",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-73",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-79",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-81",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "bank-routing-number/negative-prefix-99",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/271"
+    },
+    {
+      "id": "canada-sin/dotted",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "canada-sin/spaced-hyphens",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "city/detection",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "city/fuzzy-term-common-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "city/fuzzy-term-misspelled",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "city/negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "city/negative-fuzzy-auto-lowercase",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "city/negative-fuzzy-auto-not-close",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "city/possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353",
+      "note": "Also needs policy schema 1.5.0 (#348) for the policy to load."
+    },
+    {
+      "id": "city/second-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "conditions/address-added-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-added-cue-keeps-defaults",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-after-firm",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-after-firm-line-break",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-after-law-offices-of",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-both-cues",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-firm-not-adjacent",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-home-address-after",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-law-offices-of-for-client",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-no-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-not-organizational-keeps-office",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-not-organizational-redacts-no-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-replaced-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-replaced-cue-drops-defaults",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/address-resides-at",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/zip-code-after-address-without-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/zip-code-after-home-address",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/zip-code-after-office-line-break",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "conditions/zip-code-without-address",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/138"
+    },
+    {
+      "id": "confidence/city",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "confidence/county",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "confidence/date-month-and-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "confidence/financial-account",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "confidence/first-name",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "confidence/hospital",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "confidence/state",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "confidence/surname",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "county/common-word-term-capitals",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "county/common-word-term-lowercase",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "county/common-word-term-start-of-sentence",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "county/detection",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "county/negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "county/negative-common-words-not-terms",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "county/possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353",
+      "note": "Also needs policy schema 1.5.0 (#348) for the policy to load."
+    },
+    {
+      "id": "credit-card/separator-dot",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/252"
+    },
+    {
+      "id": "credit-card/separator-en-dash",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/252"
+    },
+    {
+      "id": "credit-card/separator-non-breaking-space",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/252"
+    },
+    {
+      "id": "credit-card/separator-slash",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/252"
+    },
+    {
+      "id": "credit-card/separator-tab",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/252"
+    },
+    {
+      "id": "custom-dictionary/possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353"
+    },
+    {
+      "id": "date/day-month-name-two-digit-year-hyphens",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/day-month-name-two-digit-year-spaces",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/day-of-month",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/260"
+    },
+    {
+      "id": "date/figure-dash",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/fullwidth-hyphen-minus",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/hyphen-u2010",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/impossible-month-with-time",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/162",
+      "note": "No issue of its own yet."
+    },
+    {
+      "id": "date/lowercase-month",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
+    },
+    {
+      "id": "date/minus-sign",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/month-and-ordinal-day-no-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-and-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
+    },
+    {
+      "id": "date/month-and-year-december",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
+    },
+    {
+      "id": "date/month-and-year-november",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
+    },
+    {
+      "id": "date/month-day-in-prose",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-day-no-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-day-two-digit-year-in-prose",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-day-year-no-space",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-name-day-year-hyphens",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-name-day-year-slashes",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-ordinal-day-no-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-ordinal-first",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-ordinal-first-spaced",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-ordinal-fourth",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-ordinal-th",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-single-digit-day-two-digit-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/month-year-in-clinical-note",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
+    },
+    {
+      "id": "date/month-year-numeric",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/nineteenth-century-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "date/non-breaking-hyphen",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/ordinal-day-of-abbreviated-month",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/260"
+    },
+    {
+      "id": "date/ordinal-day-of-abbreviated-month-comma",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/260"
+    },
+    {
+      "id": "date/ordinal-day-of-month",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/260"
+    },
+    {
+      "id": "date/ordinal-day-of-month-comma",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/260"
+    },
+    {
+      "id": "date/ordinal-day-suffix",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
+    },
+    {
+      "id": "date/ordinal-suffix-detached",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
+    },
+    {
+      "id": "date/small-hyphen-minus",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/soft-hyphen",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/spaced-hyphens",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/spaced-slashes",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
+    },
+    {
+      "id": "date/two-digit-month-and-year",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
+    },
+    {
+      "id": "drivers-license-number/joined-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/301"
+    },
+    {
+      "id": "drivers-license-number/joined-term-chain-ends-at-space",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/301"
+    },
+    {
+      "id": "drivers-license-number/joined-term-hyphenated-groups",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/301"
+    },
+    {
+      "id": "drivers-license-number/negative-diagnosis-code",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/232"
+    },
+    {
+      "id": "drivers-license-number/negative-part-number",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/232"
+    },
+    {
+      "id": "drivers-license-number/new-jersey-compact",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/272"
+    },
+    {
+      "id": "drivers-license-number/printed-illinois",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/272"
+    },
+    {
+      "id": "drivers-license-number/printed-michigan",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/272"
+    },
+    {
+      "id": "drivers-license-number/printed-new-jersey-spaces",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/272"
+    },
+    {
+      "id": "drivers-license-number/printed-new-york",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/272"
+    },
+    {
+      "id": "drivers-license-number/printed-wisconsin",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/272"
+    },
+    {
+      "id": "drivers-license-number/term-cdl",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/273"
+    },
+    {
+      "id": "drivers-license-number/term-cdl-no",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/273"
+    },
+    {
+      "id": "drivers-license-number/term-learners-permit",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/273"
+    },
+    {
+      "id": "drivers-license-number/term-oln",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/273"
+    },
+    {
+      "id": "drivers-license-number/washington-before-2018",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/272"
+    },
+    {
+      "id": "ein/dotted",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "ein/spaced-hyphens",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "email-address/bracketed-ip-domain",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/304"
+    },
+    {
+      "id": "email-address/general-literal",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/304"
+    },
+    {
+      "id": "email-address/ip-literal-domain",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/304"
+    },
+    {
+      "id": "email-address/ipv6-literal",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/304"
+    },
+    {
+      "id": "email-address/ipv6-literal-loopback",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/304"
+    },
+    {
+      "id": "email-address/negative-trailing-dot-local-part",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/289"
+    },
+    {
+      "id": "email-address/non-ascii-domain-cyrillic",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/257"
+    },
+    {
+      "id": "email-address/non-ascii-domain-latin",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/257"
+    },
+    {
+      "id": "email-address/non-ascii-domain-punycode-tld",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/257"
+    },
+    {
+      "id": "email-address/non-ascii-local-part-accented-dotted",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/256"
+    },
+    {
+      "id": "email-address/non-ascii-local-part-cjk",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/256"
+    },
+    {
+      "id": "email-address/non-ascii-local-part-cyrillic",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/256"
+    },
+    {
+      "id": "email-address/non-ascii-local-part-kana",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/256"
+    },
+    {
+      "id": "email-address/non-ascii-local-part-latin",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/256"
+    },
+    {
+      "id": "email-address/percent-encoded",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/258"
+    },
+    {
+      "id": "email-address/percent-encoded-in-url",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/258"
+    },
+    {
+      "id": "email-address/percent-encoded-plus",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/258"
+    },
+    {
+      "id": "email-address/percent-encoded-plus-in-url",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/258"
+    },
+    {
+      "id": "email-address/relaxed-non-ascii-domain-cyrillic",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/257"
+    },
+    {
+      "id": "email-address/relaxed-non-ascii-domain-latin",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/257"
+    },
+    {
+      "id": "email-address/relaxed-non-ascii-domain-punycode-tld",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/257"
+    },
+    {
+      "id": "email-address/strict-rejects-trailing-dot",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/289"
+    },
+    {
+      "id": "financial-account/added-cue-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-a-slash-c",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-account",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-account-no",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-account-number-colon",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-acct",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-loan-hash",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-loan-no",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/after-loan-number",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/amount-after",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/amount-with-separators",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/as-many-groups-as-fit",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/cue-word-after-the-number",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/cue-word-outside-window",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/date-and-time",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/date-before",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/default-cue-word-kept",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/dollar-amount",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/eighteen-digits-unbroken",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/five-digits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/hash-joined-to-acct",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/hyphenated",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/inside-policy-window",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/last-four",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/last-four-of-each-number",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/letters-after",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/letters-before",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/month-and-day-after",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/outside-policy-window",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/policy-pattern",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/policy-pattern-match-not-divided",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/policy-pattern-replaces-the-default",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/seventeen-digits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/short-group-at-the-start",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/short-groups-at-the-end",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/six-digits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/spaced",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/time-after",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/too-long-group-between-numbers",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/two-numbers",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/two-numbers-with-a-comma",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/two-numbers-written-differently",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/uppercase-cue-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/without-cue-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "financial-account/word-starting-with-a-cue-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "first-name/case-insensitive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/common-word-term-capitals",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/common-word-term-lowercase",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/common-word-term-start-of-sentence",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/detection-mid-sentence",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/fuzzy-exact-still-matches",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/fuzzy-negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/fuzzy-single-deletion",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/negative-absent-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/negative-common-words-not-terms",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "first-name/possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353",
+      "note": "Also needs policy schema 1.5.0 (#348) for the policy to load."
+    },
+    {
+      "id": "first-name/two-terms-one-document",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "hospital/case-insensitive-multi-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "hospital/multi-word-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "hospital/negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "hospital/negative-partial-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "hospital/possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353",
+      "note": "Also needs policy schema 1.5.0 (#348) for the policy to load."
+    },
+    {
+      "id": "hospital/two-word-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "iban-code/belgium-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/france-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/italy-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/netherlands-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/norway-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/poland-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/romania-compact",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/romania-compact-spaces-not-allowed",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/romania-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/russia-compact",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/russia-compact-spaces-not-allowed",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/russia-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/saint-lucia-compact",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/saint-lucia-compact-spaces-not-allowed",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/saint-lucia-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "iban-code/spain-grouped",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/270"
+    },
+    {
+      "id": "identifier/cue-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/cue-word-group",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/cue-word-line-break",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/cue-word-list-shapes",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/cue-word-punctuation",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/cue-word-window-edge",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/negative-cue-word-after",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/negative-cue-word-not-phrase",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/negative-cue-word-outside-window",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "identifier/negative-cue-word-partial",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "ip-address/ipv6-embedded-ipv4-compressed-middle",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/255"
+    },
+    {
+      "id": "ip-address/ipv6-embedded-ipv4-five-groups",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/255"
+    },
+    {
+      "id": "ip-address/ipv6-embedded-ipv4-leading-compression",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/255"
+    },
+    {
+      "id": "itin/dotted",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "itin/negative-digital-uneven",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "itin/negative-ocr-no-label",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "itin/ocr-one-space",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "itin/ocr-social-security-label",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "itin/spaced-hyphens",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "mac-address/cisco-contextual-term-after-value",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/278"
+    },
+    {
+      "id": "mac-address/cisco-with-contextual-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/278"
+    },
+    {
+      "id": "mac-address/cisco-with-network-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/278"
+    },
+    {
+      "id": "mac-address/unseparated-with-contextual-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/278"
+    },
+    {
+      "id": "multi-filter/account-cue-nearer-than-mrn-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/account-grouped-3-3-3-1",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/account-grouped-4-4-2",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/account-grouped-5-3",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/account-grouped-5-5",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/account-then-routing",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/card-number-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/card-number-with-short-suffix",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/card-then-account",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/date-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/ein-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/failed-checksum-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/first-name-and-surname",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "multi-filter/iban-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/identifier-does-not-yield-to-ssn",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "multi-filter/identifier-nearer-cue-control",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "multi-filter/identifier-nearer-cue-order",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/325"
+    },
+    {
+      "id": "multi-filter/mrn-cue-nearer-than-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/negative-bundled-names",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "multi-filter/phone-number-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/plain-digits-phone-shape-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/plain-digits-ssn-shape-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/plain-digits-ssn-shape-without-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/routing-hyphen-account",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/routing-number-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/routing-number-with-short-suffix",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/routing-then-account-16-digits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/routing-then-account-18-digits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/ssn-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "multi-filter/zip-plus-four-after-account-cue",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/142"
+    },
+    {
+      "id": "phone-number/inside-parentheses",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/299"
+    },
+    {
+      "id": "phone-number/inside-parentheses-international",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/299"
+    },
+    {
+      "id": "phone-number/inside-parentheses-with-area-code",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/299"
+    },
+    {
+      "id": "phone-number/negative-region-gb-code",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/300"
+    },
+    {
+      "id": "phone-number/negative-region-gb-decimal",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/300"
+    },
+    {
+      "id": "phone-number/negative-region-gb-years",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/300"
+    },
+    {
+      "id": "phone-number/negative-uk-national-format",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/262"
+    },
+    {
+      "id": "phone-number/region-default-misses-foreign-national-format",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/262"
+    },
+    {
+      "id": "phone-number/region-gb-beside-short-code",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/300"
+    },
+    {
+      "id": "phone-number/region-gb-inside-parentheses",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/299"
+    },
+    {
+      "id": "ssn/dotted",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "ssn/negative-digital-uneven",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-amount",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-benefits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-decimal",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-label-on-line-above",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-no-label",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-no-label-single-digits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-separate-tenth-digit",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-ten-digits",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/negative-ocr-zero-group",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/ocr-hyphenated-unchanged",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/ocr-label-abbreviated",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/ocr-label-in-full",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/ocr-one-space",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/ocr-space-after-first-digit",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/ocr-two-spaces",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/315"
+    },
+    {
+      "id": "ssn/spaced-hyphens",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/253"
+    },
+    {
+      "id": "state/detection",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "state/multi-word-case-insensitive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "state/multi-word-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "state/negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "state/possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353",
+      "note": "Also needs policy schema 1.5.0 (#348) for the policy to load."
+    },
+    {
+      "id": "strategies/hmac-normalized-city",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "strategies/hmac-normalized-county",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "strategies/hmac-normalized-first-name",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "strategies/hmac-normalized-hospital",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "strategies/hmac-normalized-mac-address-contextual-forms",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/278"
+    },
+    {
+      "id": "strategies/hmac-normalized-state",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "strategies/hmac-normalized-surname",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "strategies/hmac-normalized-surname-final-sigma",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "strategies/hmac-normalized-tracking-number",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/281"
+    },
+    {
+      "id": "strategies/hmac-normalized-vin",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/280"
+    },
+    {
+      "id": "strategies/shift-days",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/288"
+    },
+    {
+      "id": "strategies/shift-days-months-years",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/288"
+    },
+    {
+      "id": "strategies/shift-key",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/236"
+    },
+    {
+      "id": "strategies/shift-key-without-identifier",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/236"
+    },
+    {
+      "id": "strategies/truncate-zip-plus-four",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/170"
+    },
+    {
+      "id": "street-address/accented-hyphenated-name",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/263"
+    },
+    {
+      "id": "street-address/accented-letter",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/263"
+    },
+    {
+      "id": "street-address/accented-letter-and-curly-apostrophe",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/263"
+    },
+    {
+      "id": "street-address/combining-accent",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/263"
+    },
+    {
+      "id": "street-address/county-road",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/county-road-abbreviated",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/curly-apostrophe",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/263"
+    },
+    {
+      "id": "street-address/fractional-house-number",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/grid-house-number",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/267"
+    },
+    {
+      "id": "street-address/grid-house-number-short",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/267"
+    },
+    {
+      "id": "street-address/highway",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/highway-abbreviated-with-letter",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/highway-contract",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/highway-contract-abbreviated",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/interstate",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/military-cmr",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/military-psc",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/military-unit",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/modifier-apostrophe",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/263"
+    },
+    {
+      "id": "street-address/po-box-number-sign",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/pob",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/private-mailbox",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/route",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/route-abbreviated",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/rural-route",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/rural-route-abbreviated",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/state-route",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "street-address/type-center",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/264"
+    },
+    {
+      "id": "street-address/type-heights",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/264"
+    },
+    {
+      "id": "street-address/type-hills",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/264"
+    },
+    {
+      "id": "street-address/type-park",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/264"
+    },
+    {
+      "id": "street-address/type-view",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/264"
+    },
+    {
+      "id": "street-address/unit-lot",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/unit-ordinal-floor",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/unit-penthouse",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/unit-penthouse-abbreviated",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/unit-space",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/unit-space-abbreviated",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/unit-trailer",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/unit-trailer-abbreviated",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/266"
+    },
+    {
+      "id": "street-address/us-highway",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/265"
+    },
+    {
+      "id": "surname/capitalized-exact-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/capitalized-fuzzy-match",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/capitalized-negative-lowercase",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/capitalized-negative-lowercase-exact-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/case-insensitive-uppercase",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/detection-mid-sentence",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/fuzzy-exact-still-matches",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/fuzzy-lowercase-exact-matches",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/fuzzy-lowercase-near-miss-matches",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/fuzzy-negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/fuzzy-single-deletion",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/fuzzy-transposition-misses",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/inside-parentheses",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/negative-bundled-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/negative-longer-word",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/negative-plural-possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/negative-shadowed-fixture-words",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/possessive",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353",
+      "note": "Also needs policy schema 1.5.0 (#348) for the policy to load."
+    },
+    {
+      "id": "surname/possessive-curly-apostrophe",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/353",
+      "note": "Also needs policy schema 1.5.0 (#348) for the policy to load."
+    },
+    {
+      "id": "surname/repeated-term",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/trailing-period",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "surname/two-terms-one-document",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/348"
+    },
+    {
+      "id": "tracking-number/usps-22-digit-printed-groups-without-context",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/281"
+    },
+    {
+      "id": "vin/lowercase",
+      "reason": "not-implemented",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/280"
+    },
+    {
+      "id": "vin/negative-bad-check-digit",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/162",
+      "note": "No issue of its own yet."
+    },
+    {
+      "id": "vin/negative-bad-check-digit-x",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/162",
+      "note": "No issue of its own yet."
+    },
+    {
+      "id": "zip-code/negative-decimal-places",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/298"
+    },
+    {
+      "id": "zip-code/negative-decimal-places-grouped",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/298"
+    },
+    {
+      "id": "zip-code/plus-four-figure-dash",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/268"
+    },
+    {
+      "id": "zip-code/plus-four-fullwidth-hyphen-minus",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/268"
+    },
+    {
+      "id": "zip-code/plus-four-hyphen-u2010",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/268"
+    },
+    {
+      "id": "zip-code/plus-four-minus-sign",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/268"
+    },
+    {
+      "id": "zip-code/plus-four-non-breaking-hyphen",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/268"
+    },
+    {
+      "id": "zip-code/plus-four-small-hyphen-minus",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/268"
+    },
+    {
+      "id": "zip-code/plus-four-soft-hyphen",
+      "reason": "divergent-behavior",
+      "issue": "https://github.com/philterd/phileas-dotnet/issues/268"
+    }
+  ]
+}

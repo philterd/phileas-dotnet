@@ -144,6 +144,15 @@ public class DateFilter : RegexFilter
                 .WithInitialConfidence(0.75)
                 .WithFormat($"yyyy{formatDelimiter}MM{formatDelimiter}dd")
                 .Build());
+
+            // The same with any other year, such as 1875 or 2205, as in Phileas for Java. Four digits outside 1900 to 2099
+            // are more often part of a longer number, so another group of digits after the date rules it out.
+            patterns.Add(new FilterPattern.Builder()
+                .WithPattern($@"\b(?!19|20)\d{{4}}{regexDelimiter}{paddedMonth}{regexDelimiter}{paddedDay}{isoDateEnd}" +
+                             $@"(?!{regexDelimiter}\d)")
+                .WithInitialConfidence(0.75)
+                .WithFormat($"yyyy{formatDelimiter}MM{formatDelimiter}dd")
+                .Build());
         }
 
         // Month-name dates are specific enough that they are always treated as valid dates.

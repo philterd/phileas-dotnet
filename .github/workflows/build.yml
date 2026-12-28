@@ -48,3 +48,30 @@ jobs:
             ./artifacts/*.nupkg
             ./artifacts/*.snupkg
           if-no-files-found: error
+
+  # Compares this library with the corpus that Phileas for Java also runs, at the commit pinned in
+  # tests/Phileas.Tests/Phileas.Tests.csproj. A failure here means a filter has drifted, or that a case in
+  # conformance-baseline.json now passes. See CONTRIBUTING.md.
+  conformance:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Run the conformance corpus
+        env:
+          PHILEAS_CONFORMANCE: "1"
+        run: >-
+          dotnet test tests/Phileas.Tests
+          --filter FullyQualifiedName~Conformance.ConformanceTests
+          --logger "console;verbosity=detailed"

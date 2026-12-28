@@ -35,7 +35,7 @@ pip install mkdocs-material==9.7.7 mkdocs-markdownextradata-plugin==0.2.6 && mkd
 - [Phileas (Java)](https://github.com/philterd/phileas) is the reference for what is detected and how it is redacted. Before changing a filter or strategy, read the Java version, and match its patterns, span boundaries, and confidences. Write the code itself as idiomatic C#.
 - Do not assume a Java feature exists here. Check this code before documenting it or using it in an example.
 - If the Java behavior looks wrong, do not fix it only here. Say so in the pull request or an issue. Note an intended difference in the code and the documentation.
-- A change to a filter that Java, .NET, and [Python](https://github.com/philterd/phileas-python) share needs a case in [phileas-conformance](https://github.com/philterd/phileas-conformance), or an issue for one. CI here does not run that corpus.
+- A change to a filter that Java, .NET, and [Python](https://github.com/philterd/phileas-python) share needs a case in [phileas-conformance](https://github.com/philterd/phileas-conformance), or an issue for one. CI runs it at the commit pinned in `tests/Phileas.Tests/Phileas.Tests.csproj`; see `CONTRIBUTING.md`. Do not add a case to `conformance-baseline.json` to get past a failure your change caused, and remove an entry when its case passes.
 
 ## Policies, filters, and patterns
 

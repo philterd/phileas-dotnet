@@ -56,9 +56,13 @@ public class UrlFilter : RegexFilter
     /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "web", "webpage", "website", "url", "uri", "address" };
 
+    // A host that is an IPv4 address needs no scheme, as in "192.168.1.1:80/page.html" (Phileas for Java's pattern).
+    private const string Ipv4Host = @"(?:\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?(?:/[^\s]*)?" + EndsOnUrlCharacter;
+
     private static readonly Analyzer PrefixedAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder().WithPattern(@"\b(?:https?|ftp)://[^\s/$.?#].[^\s]*" + EndsOnUrlCharacter, RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.80).Build(),
+        new FilterPattern.Builder().WithPattern(Ipv4Host).WithInitialConfidence(0.80).Build(),
         new FilterPattern.Builder().WithPattern(@"\bwww\.[^\s/$.?#].[^\s]*" + EndsOnUrlCharacter, RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.80).Build()
     );
@@ -71,6 +75,7 @@ public class UrlFilter : RegexFilter
     private static readonly Analyzer UnprefixedAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder().WithPattern(@"\b(?:https?|ftp)://[^\s/$.?#].[^\s]*" + EndsOnUrlCharacter, RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.80).Build(),
+        new FilterPattern.Builder().WithPattern(Ipv4Host).WithInitialConfidence(0.80).Build(),
         new FilterPattern.Builder().WithPattern(@"\bwww\.[^\s/$.?#].[^\s]*" + EndsOnUrlCharacter, RegexOptions.IgnoreCase)
             .WithInitialConfidence(0.80).Build(),
         new FilterPattern.Builder()

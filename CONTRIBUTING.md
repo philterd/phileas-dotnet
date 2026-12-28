@@ -55,6 +55,33 @@ Linux you may need the appropriate `SkiaSharp.NativeAssets.Linux*` package for y
 project already references it. The PDFium native library is **not** thread-safe, so the PDF tests run in a
 non-parallel xUnit collection, and new PDF tests belong in that `[Collection("Pdf")]` collection.
 
+### The conformance corpus
+
+[phileas-conformance](https://github.com/philterd/phileas-conformance) holds cases that every implementation of Phileas
+should give the same result for. The normal test run skips it. To run it, set one of these:
+
+```shell
+# The corpus at the pinned commit, downloaded once to the build output
+PHILEAS_CONFORMANCE=1 dotnet test tests/Phileas.Tests --filter FullyQualifiedName~Conformance.ConformanceTests
+
+# A local checkout, which wins over the pinned commit. A relative path is relative to this repository's root.
+PHILEAS_CONFORMANCE_DIR=../phileas-conformance dotnet test tests/Phileas.Tests --filter FullyQualifiedName~Conformance.ConformanceTests
+```
+
+Add `--logger "console;verbosity=detailed"` to see how many cases ran, passed, and are in the baseline, and what each
+known failure gives.
+
+`tests/Phileas.Tests/Resources/conformance-baseline.json` lists the cases this library does not pass yet, each with a
+`reason` (`not-implemented`, `divergent-behavior`, or `wontfix`) and, except for `wontfix`, an `issue`. The run fails when:
+
+* a case that is not listed fails. Fix the filter. Do not add the case to get past a failure your change caused.
+* a listed case passes. Remove its entry, and update its issue.
+
+A new or changed filter needs corpus cases, which go in phileas-conformance, not here. They take effect here when the pin
+moves: update `ConformanceRef` in `tests/Phileas.Tests/Phileas.Tests.csproj`, and `corpus_version` in the baseline if the
+corpus's `VERSION` changed, then fix or list the new failures. Keep the pin at the same corpus version as `conformance.ref`
+in Phileas for Java's `pom.xml`.
+
 ## Coding Guidelines
 
 * **Keep the build warning-free.** `dotnet build` should report **0 warnings**. If a third-party analyzer
