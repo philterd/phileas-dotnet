@@ -255,7 +255,7 @@ A policy that uses the strategy on an enabled filter is refused when it is loade
 | Every other filter | Surrounding whitespace is removed. A custom identifier's value is then lowercased if every custom identifier with its classification has `caseSensitive` set to `false`. | |
 
 - The first three rules apply only to a value that has at least one of the characters they keep, and nothing else but separators: whitespace, hyphens and dashes, periods, and colons. Any other value only has surrounding whitespace removed.
-- Names are not matched in any other way. `Smith, John` and `John Smith` get different hashes, as do initials, nicknames, and a state and its abbreviation. A fuzzy dictionary match is hashed as the text found, not as the term it is close to. That text can include punctuation next to the word, which the Java port leaves out, so the hash of a fuzzy match can differ from Java's.
+- Names are not matched in any other way. `Smith, John` and `John Smith` get different hashes, as do initials, nicknames, and a state and its abbreviation. A fuzzy dictionary match is hashed as the text found, not as the term it is close to.
 - Two ways of writing one phone number, IP address, or street address get different hashes.
 - Lowercasing writes a final sigma, `ς`, as `σ`.
 

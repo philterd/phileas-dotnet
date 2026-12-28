@@ -103,40 +103,7 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
                     var wordsInEntry = entry.Split(' ').Length;
                     if (!ngramsByLength.TryGetValue(wordsInEntry, out var ngrams)) continue;
 
-                    if (_sensitivityLevel == SensitivityLevel.Auto)
-                    {
-                        AddAutoMatches(spans, entry, ngrams, covered, input, context, piece, policy);
-                        continue;
-                    }
-
-                    foreach (var (position, ngram) in ngrams)
-                    {
-                        if (ngram.Length <= 2) continue;
-                        if (_requireCapitalization && !char.IsUpper(ngram[0])) continue;
-
-                        // An n-gram equal to the entry is also at distance 0, so without this the exact
-                        // occurrences would each be reported twice. This filter does not drop
-                        // overlapping spans, so nothing downstream would collapse them.
-                        if (covered.Any(range => position.Start < range.End && range.Start < position.End))
-                            continue;
-
-                        var distance = Levenshtein.Distance(entry.ToLowerInvariant(),
-                            NormalizeWhitespace(ngram).ToLowerInvariant());
-                        if (distance > 2 || (_bundled && !IsUsedAsEntry(entry, input, position.Start, position.End))) continue;
-
-                        if (_sensitivityLevel == SensitivityLevel.High && distance == 0)
-                        {
-                            AddIfReplaced(spans, CreateSpan(input, position.Start, position.End, 0.9, context, piece, ngram, policy));
-                        }
-                        else if (_sensitivityLevel == SensitivityLevel.Medium && distance <= 1)
-                        {
-                            AddIfReplaced(spans, CreateSpan(input, position.Start, position.End, 0.7, context, piece, ngram, policy));
-                        }
-                        else if (_sensitivityLevel == SensitivityLevel.Low && distance <= 2)
-                        {
-                            AddIfReplaced(spans, CreateSpan(input, position.Start, position.End, 0.5, context, piece, ngram, policy));
-                        }
-                    }
+                    AddNearMatches(spans, entry, ngrams, covered, input, context, piece, policy);
                 }
             }
         }
@@ -151,14 +118,15 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
         return new Filtered(context, piece, PostFilter(spans, input));
     }
 
-    // Near matches at AUTO. Common short words ("and", "the") are close to entries of the large bundled lists, so a
-    // shorter word is allowed fewer edits, and the word must begin with a capital letter. See #169.
-    private void AddAutoMatches(List<Span> spans, string entry, List<(Position Position, string Ngram)> ngrams,
+    // At AUTO, a shorter word is allowed fewer edits, and the word must begin with a capital letter, because common short
+    // words ("and", "the") are close to entries of the large bundled lists. See #169.
+    private void AddNearMatches(List<Span> spans, string entry, List<(Position Position, string Ngram)> ngrams,
         List<Position> covered, string input, string context, int piece, PhileasPolicy policy)
     {
         var term = entry.ToLowerInvariant();
-        // Punctuation beside a word is part of its n-gram, and would count as edits, so it is left out unless the
-        // term has punctuation at that end.
+        var auto = _sensitivityLevel == SensitivityLevel.Auto;
+        // Punctuation beside a word is part of its n-gram, and would count as edits and be replaced with the word, so it
+        // is left out unless the term has punctuation at that end. See #345.
         var trimStart = char.IsLetterOrDigit(term[0]);
         var trimEnd = char.IsLetterOrDigit(term[^1]);
 
@@ -168,25 +136,32 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
             var end = ngram.Length;
             while (trimStart && begin < end && !char.IsLetterOrDigit(ngram[begin])) begin++;
             while (trimEnd && end > begin && !char.IsLetterOrDigit(ngram[end - 1])) end--;
-            if (end - begin <= 2 || !char.IsUpper(ngram[begin])) continue;
+            if (end - begin <= 2 || ((auto || _requireCapitalization) && !char.IsUpper(ngram[begin]))) continue;
 
             var start = position.Start + begin;
             var stop = position.Start + end;
+            // An exact match is also at distance 0, and would be reported twice.
             if (covered.Any(range => start < range.End && range.Start < stop)) continue;
 
             var token = ngram[begin..end];
             var word = NormalizeWhitespace(token).ToLowerInvariant();
-            var allowed = AutoEditsAllowed(word.Length);
+            var allowed = _sensitivityLevel switch
+            {
+                SensitivityLevel.High => 0,
+                SensitivityLevel.Medium => 1,
+                SensitivityLevel.Low => 2,
+                _ => AutoEditsAllowed(word.Length)
+            };
             if (Math.Abs(term.Length - word.Length) > allowed) continue;
 
-            var distance = Levenshtein.AlignmentDistance(term, word);
+            var distance = auto ? Levenshtein.AlignmentDistance(term, word) : Levenshtein.Distance(term, word);
             if (distance > allowed) continue;
 
             // "Please" is one edit from the city "Pease". A policy's own terms are not compared with the common words.
-            if (_bundled && distance > 0 && CommonWords.Contains(word)) continue;
+            if (auto && _bundled && distance > 0 && CommonWords.Contains(word)) continue;
             if (_bundled && !IsUsedAsEntry(entry, input, start, stop)) continue;
 
-            var confidence = distance switch { 0 => 0.9, 1 => 0.7, _ => 0.5 };
+            var confidence = (auto ? distance : allowed) switch { 0 => 0.9, 1 => 0.7, _ => 0.5 };
             AddIfReplaced(spans, CreateSpan(input, start, stop, confidence, context, piece, token, policy));
         }
     }

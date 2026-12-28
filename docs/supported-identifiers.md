@@ -424,9 +424,11 @@ With `fuzzy: true`, a term is also detected when the text is within a Levenshtei
 | `"low"` | 2 |
 | `"auto"` | Depends on the length of the word in the text: 0 under 5 characters, 1 from 5 to 8, and 2 from 9 |
 
-With `"auto"`, two swapped neighboring letters count as one edit, so `Smiht` matches `Smith`. Punctuation around the word
-is not compared, unless the term has punctuation at that end, and is not part of the span. A near match is detected only
-when it begins with a capital letter; an exact match is detected in any case, unless `capitalized` is `true`. For a term
+At every level, punctuation around the word is not compared, unless the term has punctuation at that end, and is not part of
+the span, so `Washingtom,` is one edit from `Washington` and its comma stays in the output. A word of one or two characters is
+not compared.
+
+With `"auto"`, two swapped neighboring letters count as one edit, so `Smiht` matches `Smith`. A near match is detected only when it begins with a capital letter; an exact match is detected in any case, unless `capitalized` is `true`. For a term
 of more than one word, the length is that of the whole phrase.
 
 A near match is detected whether or not the same term also appears exactly elsewhere in the document,
