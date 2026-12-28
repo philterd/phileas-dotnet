@@ -75,7 +75,7 @@ public abstract class AbstractPolicyFilter
 | `Enabled` | `enabled` | `true` | Whether the filter is active. Set it to `false` and the filter is not built, so it detects nothing and costs nothing. Each entry of a list-valued identifier (`dictionaries`, `identifiers`, `sections`, `pheyes`) carries its own setting. |
 | `Id` | `id` | none | Optional label for this filter, so it can be named in logs and diagnostics. Carries no PII and has no effect on detection or redaction. |
 | `Ignored` | `ignored` | `null` | Exact values that should not be redacted. |
-| `IgnoredFiles` | `ignoredFiles` | `null` | Files whose lines provide additional ignored terms. |
+| `IgnoredFiles` | `ignoredFiles` | `null` | [Files](policies.md#ignored-values) whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `null` | Regex patterns whose matches are not redacted. |
 | `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), the tokens before a custom identifier's value searched for its [`cueWords`](#custom-regex-identifiers), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `0` | Higher-priority filter spans win when spans overlap. |
@@ -388,11 +388,29 @@ Identifiers = new Identifiers
 |---|---|---|---|
 | `Classification` | `classification` | none | Label reported on each span this dictionary produces |
 | `Terms` | `terms` | none | The terms to detect |
-| `Files` | `files` | none | Files of additional terms, one per line |
+| `Files` | `files` | none | [Files](#terms-from-files) of additional terms, one per line |
 | `Fuzzy` | `fuzzy` | `false` | Enable near-match detection |
 | `Sensitivity` | `sensitivity` | `"off"` | How near a match may be: `"off"`, `"high"`, `"medium"`, `"low"`, `"auto"` |
 | `Capitalized` | `capitalized` | `false` | Require a match to start with a capital letter |
 | `Strategies` | `customFilterStrategies` | none | Filter strategies for this dictionary |
+
+#### Terms from files
+
+`files` names UTF-8 text files with one term per line, detected along with any in `terms`. Blank lines and spaces around
+a term are ignored.
+
+```json
+"identifiers": {
+  "dictionaries": [
+    { "classification": "projects", "terms": ["Quorlan"], "files": ["/etc/phileas/projects.txt"] }
+  ]
+}
+```
+
+A file that is missing, cannot be read, or is not valid UTF-8 raises a `PolicyValidationException` that names the
+setting and the file, since skipping it would leave its terms in the output. It is raised when text is filtered, not when
+the policy is loaded. Files are read on each filter call, relative to the working directory unless the path is absolute.
+A dictionary that is not enabled does not read its files.
 
 #### Fuzzy matching
 

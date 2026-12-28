@@ -475,8 +475,9 @@ public class FilterService : IFilterService
                 identifiers.Surname.Capitalized, policy, contextService));
 
         if (identifiers.CustomDictionaries != null)
-            foreach (var customDictionary in identifiers.CustomDictionaries.Where(IsEnabled))
-                filters.Add(BuildCustomDictionaryFilter(customDictionary, policy, contextService));
+            for (var i = 0; i < identifiers.CustomDictionaries.Count; i++)
+                if (IsEnabled(identifiers.CustomDictionaries[i]))
+                    filters.Add(BuildCustomDictionaryFilter(identifiers.CustomDictionaries[i], i, policy, contextService));
 
         // Custom regex identifier filters.
         if (identifiers.CustomIdentifiers != null)
@@ -542,12 +543,15 @@ public class FilterService : IFilterService
             : new SetDictionaryFilter(filterType, config);
     }
 
-    private AbstractFilter BuildCustomDictionaryFilter(Policy.Filters.CustomDictionary customDictionary,
+    private AbstractFilter BuildCustomDictionaryFilter(Policy.Filters.CustomDictionary customDictionary, int index,
         PhileasPolicy policy, IContextService contextService)
     {
         var config = BuildDictionaryConfig(customDictionary, customDictionary.Strategies, FilterType.CustomDictionary,
             policy, contextService);
-        var terms = customDictionary.Terms ?? new List<string>();
+        var terms = new List<string>(customDictionary.Terms ?? []);
+        if (customDictionary.Files != null)
+            terms.AddRange(PolicyFiles.ReadTerms($"/identifiers/dictionaries/{index}/files", customDictionary.Files));
+
         return customDictionary.Fuzzy
             ? new FuzzyDictionaryFilter(FilterType.CustomDictionary, config,
                 SensitivityLevels.FromName(customDictionary.Sensitivity), terms, customDictionary.Capitalized)
@@ -651,6 +655,8 @@ public class FilterService : IFilterService
         if (policyFilter.Ignored != null)
             foreach (var term in policyFilter.Ignored)
                 ignored.Add(term);
+        if (policyFilter.IgnoredFiles != null)
+            ignored.UnionWith(PolicyFiles.ReadIgnoredTerms(policyFilter.IgnoredFiles));
 
         return new FilterConfiguration.Builder()
             .WithStrategies(strategies)

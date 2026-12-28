@@ -235,7 +235,7 @@ Each identifier class extends `AbstractPolicyFilter` and supports these common o
 | `Enabled` | `enabled` | `bool` | `true` | Whether the filter is active. When `false` the filter is not built, so it detects nothing. Each entry of a list-valued identifier carries its own setting. |
 | `Id` | `id` | `string?` | `null` | Optional label for this filter, so it can be named in logs and diagnostics. Carries no PII and has no effect on detection or redaction. |
 | `Ignored` | `ignored` | `List<string>?` | `null` | Exact values that should not be redacted. |
-| `IgnoredFiles` | `ignoredFiles` | `List<string>?` | `null` | Files whose lines provide additional ignored terms. |
+| `IgnoredFiles` | `ignoredFiles` | `List<string>?` | `null` | [Files](#ignored-values) whose lines provide additional ignored terms. |
 | `IgnoredPatterns` | `ignoredPatterns` | `List<IgnoredPattern>?` | `null` | Regex patterns whose matches are not redacted. |
 | `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `int` | `0` | Higher-priority filter spans win when spans overlap. |
@@ -320,6 +320,13 @@ var policy = new Policy
     }
 };
 ```
+
+A filter's `ignoredFiles` hold one value per line. Blank lines and spaces around a value are ignored, and the values are
+added to `ignored`. A file that is missing or cannot be read is skipped without an error, so its values are redacted.
+Files are read on each filter call, relative to the working directory unless the path is absolute.
+
+A custom dictionary's `files` are read differently: one that cannot be read is an error. See
+[Terms from files](supported-identifiers.md#terms-from-files).
 
 ---
 
