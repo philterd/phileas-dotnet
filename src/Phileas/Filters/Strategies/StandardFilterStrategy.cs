@@ -147,12 +147,15 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
     // "5432". Counting characters instead kept a separator that fell among the last four, so the
     // grouped IBAN ended in "4 32". See philterd/phileas-dotnet#308.
     //
-    // A value with four or fewer letters or digits is redacted whole: keeping its last four
-    // would keep all of it. A combining mark, such as an accent, stays with its letter and is not
-    // counted.
+    // A value is redacted whole when its last four could be all of it: it has four or fewer
+    // digits, or, with no digits, four or fewer letters. Letters are not counted with digits
+    // because they can be a word matched with the value, as in "age 39" or "x1234". See
+    // philterd/phileas-dotnet#319. A combining mark, such as an accent, stays with its letter and
+    // is not counted.
     private string Last4Token(string token, string? classification, FilterType filterType)
     {
         var kept = new List<string>();
+        var digits = 0;
         var followsKept = false;
         foreach (var rune in token.EnumerateRunes())
         {
@@ -160,6 +163,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
             {
                 kept.Add(rune.ToString());
                 followsKept = true;
+                if (Rune.IsDigit(rune)) digits++;
             }
             else if (followsKept && Rune.GetUnicodeCategory(rune) is (UnicodeCategory.NonSpacingMark
                          or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark))
@@ -172,7 +176,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
             }
         }
 
-        return kept.Count <= 4
+        return (digits > 0 ? digits : kept.Count) <= 4
             ? GetRedactedToken(token, classification, filterType)
             : string.Concat(kept.TakeLast(4));
     }

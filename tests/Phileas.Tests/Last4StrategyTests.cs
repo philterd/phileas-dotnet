@@ -84,12 +84,46 @@ public class Last4StrategyTests
     [InlineData("n\u0303-\u0303abc", "{{{REDACTED-id}}}")] // four letters; marks are not counted
     [InlineData("\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF",
         "\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF")] // digits of two chars each
-    [InlineData("x1234", "1234")] // a label matched as part of the value is counted
-    [InlineData("Acct: 12-34", "1234")]
+    [InlineData("x1234", "{{{REDACTED-id}}}")] // letters are not counted when there are digits
+    [InlineData("Acct: 12-34", "{{{REDACTED-id}}}")]
     public void Last4_CountsWholeLettersAndDigits(string token, string expected)
     {
         var strategy = new IdentifierFilterStrategy { Strategy = "LAST_4" };
 
         Assert.Equal(expected, strategy.GetReplacement("ctx", token, [], 0.9, null, null, null, null).Value);
+    }
+
+    // #319: a word matched with the value does not count toward its four digits.
+    [Theory]
+    [InlineData("age", "Seen at age 39 today", "Seen at {{{REDACTED-age}}} today")]
+    [InlineData("age", "Seen at ages 39-41 today", "Seen at {{{REDACTED-age}}} today")]
+    [InlineData("phoneNumberExtension", "dial x1234 now", "dial {{{REDACTED-phone-number-extension}}} now")]
+    [InlineData("phoneNumberExtension", "dial ext. 1234 now", "dial {{{REDACTED-phone-number-extension}}} now")]
+    [InlineData("phoneNumberExtension", "dial extension 1234 now", "dial {{{REDACTED-phone-number-extension}}} now")]
+    [InlineData("phoneNumberExtension", "dial x12345 now", "dial 2345 now")]
+    [InlineData("currency", "paid $1,234.56 today", "paid 3456 today")]
+    [InlineData("emailAddress", "to jane.doe@example.com today", "to ecom today")]
+    [InlineData("emailAddress", "to jane12@example.com today", "to {{{REDACTED-email-address}}} today")]
+    public void Last4_AWordMatchedWithTheValueIsNotCounted(string identifier, string input, string expected)
+    {
+        Assert.Equal(expected, Last4(identifier, identifier + "FilterStrategies", input));
+    }
+
+    [Theory]
+    [InlineData("ABCDEF12", true)]
+    [InlineData("AB-12-C-3", true)]
+    [InlineData("abcd", true)]
+    [InlineData("--", true)]
+    [InlineData("AB-123-C-45", false, "3C45")]
+    [InlineData("12345", false, "2345")]
+    [InlineData("abcde", false, "bcde")]
+    public void Last4_AValueThatCouldBeLeftReadableIsRedactedInTheRedactionFormat(string token, bool redacted,
+        string expected = "[id]")
+    {
+        var strategy = new IdentifierFilterStrategy { Strategy = "LAST_4", RedactionFormat = "[%t]" };
+
+        var value = strategy.GetReplacement("ctx", token, [], 0.9, null, null, null, null).Value;
+
+        Assert.Equal(redacted ? "[id]" : expected, value);
     }
 }
