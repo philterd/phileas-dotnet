@@ -31,10 +31,7 @@ internal static class UnsupportedSettings
         "/config/csv",
         "/config/excel",
         "/config/word",
-        LeftoverCheck,
-        "/identifiers/deaNumber",
-        "/identifiers/mbi",
-        "/identifiers/npi"
+        LeftoverCheck
     ];
 
     private const string LeftoverCheck = "/config/review/leftoverCheck";

@@ -57,6 +57,15 @@ public static class AnonymizationServiceFactory
             FilterType.CanadaSin => WithMethod(
                 (c, r, m) => new CanadaSinAnonymizationService(c, r, m),
                 (c, r, l) => new CanadaSinAnonymizationService(c, r, l)),
+            FilterType.Npi => WithMethod(
+                (c, r, m) => new NpiAnonymizationService(c, r, m),
+                (c, r, l) => new NpiAnonymizationService(c, r, l)),
+            FilterType.DeaNumber => WithMethod(
+                (c, r, m) => new DeaNumberAnonymizationService(c, r, m),
+                (c, r, l) => new DeaNumberAnonymizationService(c, r, l)),
+            FilterType.Mbi => WithMethod(
+                (c, r, m) => new MbiAnonymizationService(c, r, m),
+                (c, r, l) => new MbiAnonymizationService(c, r, l)),
             FilterType.CreditCard => WithMethod(
                 (c, r, m) => new CreditCardAnonymizationService(c, r, m),
                 (c, r, l) => new CreditCardAnonymizationService(c, r, l)),

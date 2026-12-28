@@ -27,9 +27,10 @@ public abstract class CueWordFilter : RegexFilter
 {
     // The types a value found by a cue word gives way to when one covers the whole value. Each is validated by its
     // format, so it is the better reading. One inside the value does not outrank it, which would leave part of the
-    // value in the text. Java's list also has MBI and NPI, which this library does not detect yet (#218).
+    // value in the text.
     internal static readonly IReadOnlySet<FilterType> OutrankedBy =
-        new HashSet<FilterType> { FilterType.Ssn, FilterType.PhoneNumber, FilterType.Date };
+        new HashSet<FilterType>
+            { FilterType.Mbi, FilterType.Ssn, FilterType.Npi, FilterType.PhoneNumber, FilterType.Date };
 
     // What joins two values of a list: spaces, a comma or semicolon, "and", "or", or "&". Whitespace is Java's \s.
     private static readonly System.Text.RegularExpressions.Regex ListSeparator = new(

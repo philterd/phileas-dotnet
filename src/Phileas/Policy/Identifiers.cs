@@ -100,6 +100,18 @@ public class Identifiers
     [JsonPropertyName("canadaSin")]
     public CanadaSin? CanadaSin { get; set; }
 
+    /// <summary>Gets or sets the National Provider Identifier (NPI) filter configuration.</summary>
+    [JsonPropertyName("npi")]
+    public Npi? Npi { get; set; }
+
+    /// <summary>Gets or sets the DEA registration number filter configuration.</summary>
+    [JsonPropertyName("deaNumber")]
+    public DeaNumber? DeaNumber { get; set; }
+
+    /// <summary>Gets or sets the Medicare Beneficiary Identifier (MBI) filter configuration.</summary>
+    [JsonPropertyName("mbi")]
+    public Mbi? Mbi { get; set; }
+
     /// <summary>Gets or sets the health plan member ID filter configuration.</summary>
     [JsonPropertyName("healthPlanMemberId")]
     public HealthPlanMemberId? HealthPlanMemberId { get; set; }
@@ -271,6 +283,9 @@ public class Identifiers
             FilterType.Currency => Currency is { Enabled: true },
             FilterType.Date => Date is { Enabled: true },
             FilterType.DeviceIdentifier => DeviceIdentifier is { Enabled: true },
+            FilterType.Npi => Npi is { Enabled: true },
+            FilterType.DeaNumber => DeaNumber is { Enabled: true },
+            FilterType.Mbi => Mbi is { Enabled: true },
             FilterType.HealthPlanMemberId => HealthPlanMemberId is { Enabled: true },
             FilterType.MedicalRecordNumber => MedicalRecordNumber is { Enabled: true },
             FilterType.DriversLicenseNumber => DriversLicense is { Enabled: true },

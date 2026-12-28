@@ -483,12 +483,7 @@ any of these is refused when it is loaded, with or without schema validation:
 | `config.csv` | CSV options |
 | `config.word`, `config.excel` | Word and Excel options |
 | `config.review.leftoverCheck` | Leftover check, unless its `mode` is `off` |
-| `identifiers.mbi` | Medicare Beneficiary Identifiers |
-| `identifiers.npi`, `identifiers.deaNumber` | NPI and DEA numbers |
 | `shiftKey` on a date strategy | A date shift computed from an identifier |
-
-To find one of these identifiers now, use a [custom identifier](supported-identifiers.md#custom-regex-identifiers) with a pattern
-for your own format.
 
 Over the REST service, `PUT /policies/{name}` returns `400` with the same detail rather than storing
 a policy that would not do what it says. Reading a policy back does not re-validate it: the upload is

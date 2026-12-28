@@ -46,15 +46,15 @@ internal static class HmacReplacement
     ///     writing one value give one token. Every value is first converted with Unicode NFKC. Then:
     ///     <list type="bullet">
     ///         <item>
-    ///             An SSN, ITIN, Canadian SIN, credit card, EIN, ZIP code, or bank routing number keeps only its ASCII
-    ///             digits; an IBAN, VIN, or tracking number keeps only its ASCII letters and digits, upper-cased; and a
+    ///             An SSN, ITIN, Canadian SIN, credit card, EIN, ZIP code, bank routing number, or NPI keeps only its
+    ///             ASCII digits; an IBAN, VIN, tracking number, or DEA number keeps only its ASCII letters and digits, upper-cased; and a
     ///             MAC address keeps only its hexadecimal digits, lowercased. A value with any character other than
     ///             those and separators, or with none of those, only has surrounding whitespace removed: removing
     ///             characters from <c>N/A</c> or a masked number would give different values one token.
     ///         </item>
     ///         <item>
-    ///             A driver's license number, passport number, health plan member ID, or medical record number is upper-cased,
-    ///             with spaces and hyphens removed.
+    ///             A driver's license number, passport number, health plan member ID, medical record number, or MBI is
+    ///             upper-cased, with spaces and hyphens removed.
     ///         </item>
     ///         <item>An email address has surrounding whitespace removed and is lowercased.</item>
     ///         <item>
@@ -76,6 +76,7 @@ internal static class HmacReplacement
         {
             case FilterType.Ssn:
             case FilterType.Itin:
+            case FilterType.Npi:
             case FilterType.CanadaSin:
             case FilterType.CreditCard:
             case FilterType.Ein:
@@ -85,6 +86,7 @@ internal static class HmacReplacement
             case FilterType.IbanCode:
             case FilterType.Vin:
             case FilterType.TrackingNumber:
+            case FilterType.DeaNumber:
                 return KeepOnly(nfkc, char.IsAsciiLetterOrDigit)?.ToUpperInvariant() ?? Trim(nfkc);
             case FilterType.MacAddress:
                 return KeepOnly(nfkc, char.IsAsciiHexDigit)?.ToLowerInvariant() ?? Trim(nfkc);
@@ -92,6 +94,7 @@ internal static class HmacReplacement
             case FilterType.PassportNumber:
             case FilterType.HealthPlanMemberId:
             case FilterType.MedicalRecordNumber:
+            case FilterType.Mbi:
                 return Uppercase(nfkc).Replace(" ", "").Replace("-", "");
             case FilterType.EmailAddress:
                 return Lowercase(Trim(nfkc));

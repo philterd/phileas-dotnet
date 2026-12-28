@@ -15,6 +15,7 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `CreditCard` | `creditCard` | Credit and debit card numbers |
 | `Currency` | `currency` | Currency amounts (e.g. "$1,234.56") |
 | `Date` | `date` | Calendar dates in common formats |
+| `DeaNumber` | `deaNumber` | DEA registration numbers (e.g. "AB1234563", check digit validated) |
 | `DeviceIdentifier` | `deviceIdentifier` | Medical device identifiers (GS1 and HIBCC UDIs), and serial numbers after a cue word |
 | `DriversLicense` | `driversLicense` | US driver's license numbers |
 | `Ein` | `ein` | US Employer Identification Numbers and TINs (`NN-NNNNNNN`) |
@@ -24,7 +25,9 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `IpAddress` | `ipAddress` | IPv4 and IPv6 addresses |
 | `Itin` | `itin` | US Individual Taxpayer Identification Numbers (`9XX-XX-XXXX`) |
 | `MacAddress` | `macAddress` | Network MAC addresses |
+| `Mbi` | `mbi` | Medicare Beneficiary Identifiers (`1EG4TE5MK73` or `1EG4-TE5-MK73`) |
 | `MedicalRecordNumber` | `medicalRecordNumber` | Medical record numbers after a cue word (e.g. "MRN: 00482913") |
+| `Npi` | `npi` | US National Provider Identifiers (ten digits, check digit validated) |
 | `PassportNumber` | `passportNumber` | Passport numbers |
 | `PhoneNumber` | `phoneNumber` | US and international phone numbers |
 | `PhoneNumberExtension` | `phoneNumberExtension` | Phone number extensions (e.g. "ext. 123") |
@@ -105,6 +108,7 @@ The terms are fixed per identifier and cannot be configured:
 | `creditCard` | credit, card, american express, amex, discover, jcb, diners |
 | `currency` | dollars, amount, euros, pounds, yen, rupees, currency, price, cost, fee, balance |
 | `date` | date, day, birthdate, dob, d.o.b. |
+| `deaNumber` | dea, registration |
 | `driversLicense` | license, drivers |
 | `ein` | ein, fein, employer, tax |
 | `emailAddress` | email, e-mail |
@@ -112,6 +116,8 @@ The terms are fixed per identifier and cannot be configured:
 | `ipAddress` | ipv4, ipv6, ip, ip address |
 | `itin` | itin, tin, taxpayer, tax |
 | `macAddress` | mac, network |
+| `mbi` | mbi, medicare, beneficiary |
+| `npi` | npi, provider |
 | `passportNumber` | passport |
 | `phoneNumber` | phone, telephone, fax, cell, mobile |
 | `phoneNumberExtension` | phone, extension, ext |
@@ -137,7 +143,7 @@ one span is fully inside another, or the spans come from the same filter, one sp
 with the highest confidence, then the one with the highest priority. There are two exceptions. Of two spans found after a
 [cue word](#custom-regex-identifiers), the one whose cue word is nearer the value is kept, even when it is the
 shorter span, and of two cue words ending at the same place the longer is the nearer. A `healthPlanMemberId`,
-`medicalRecordNumber`, or `deviceIdentifier` value found after a cue word gives way to an SSN, phone number, or date that covers it whole; see
+`medicalRecordNumber`, or `deviceIdentifier` value found after a cue word gives way to an SSN, MBI, NPI, phone number, or date that covers it whole; see
 [Cue word options](#cue-word-options).
 
 ---
@@ -471,6 +477,24 @@ code sets `CustomDictionaries`. Two things change when it is folded:
 
 ---
 
+### DEA Number
+
+Detects DEA registration numbers, reported as `dea-number`: two capital letters, or a capital letter and `9` for a registrant identified by a business name, then seven digits, such as `AB1234563`.
+
+```json
+"deaNumber": {
+  "deaNumberFilterStrategies": [
+    { "strategy": "REDACT" }
+  ]
+}
+```
+
+The last digit must be the check digit: the last digit of the first, third, and fifth digits plus twice the sum of the second, fourth, and sixth. `AB1234560` is not detected. Lower case is not detected either.
+
+`RANDOM_REPLACE` produces a DEA number with a valid check digit.
+
+---
+
 ### Device Identifier
 
 Detects medical device identifiers in three forms, reported as `device-identifier`:
@@ -625,7 +649,7 @@ Detects health plan member IDs, reported as `health-plan-member-id`: 6 to 20 let
 
 - **Matching.** A value counts only when a cue word lies within `windowSize` tokens before it. A cue word matches as it does on a [custom identifier](#custom-regex-identifiers), and is not redacted.
 - **Lists.** Several values can follow one cue word, as in `Member ID: 778899 and 112233`. In a list, a value written differently from the one before it, such as `AB-1234` in `Member ID 778899 and AB-1234`, is taken as another kind of value and is not redacted. An `ignored` value, or one whose conditions are not met, still counts as the one before.
-- **Overlaps.** An `ssn`, `phoneNumber`, or `date` value that covers the whole value takes its place, whatever the `priority`. One inside it does not, so with `phoneNumber` also on, `Member ID XJ4417203` is redacted whole. Between two filters with cue words, the one whose cue word is nearer is kept. A UDI gives way to neither.
+- **Overlaps.** An `ssn`, `mbi`, `npi`, `phoneNumber`, or `date` value that covers the whole value takes its place, whatever the `priority`. One inside it does not, so with `phoneNumber` also on, `Member ID XJ4417203` is redacted whole. Between two filters with cue words, the one whose cue word is nearer is kept. A UDI gives way to neither.
 - **Patterns.** A policy is refused when it is loaded if a pattern is not a valid .NET regular expression, or has `[` or `&&` inside a character class, which Java reads differently. `\d`, `\w`, `\s`, and `\b` also take in characters outside ASCII here, and do not in Java, so write `[0-9]` for digits in a pattern used in both.
 
 ---
@@ -712,6 +736,24 @@ Identifiers = new Identifiers { MacAddress = new MacAddress() }
 
 ---
 
+### MBI
+
+Detects Medicare Beneficiary Identifiers, reported as `mbi`, in the format CMS publishes: eleven characters, a digit from 1 to 9, letters in positions 2, 5, 8, and 9, a letter or digit in positions 3 and 6, and digits in the rest. The letters S, L, O, I, B, and Z are never used.
+
+```json
+"mbi": {
+  "mbiFilterStrategies": [
+    { "strategy": "REDACT" }
+  ]
+}
+```
+
+An MBI is detected unformatted (`1EG4TE5MK73`) or in the card's grouping (`1EG4-TE5-MK73`). Lower case is not detected. An MBI has no check digit, so another value in the same format is detected too.
+
+`RANDOM_REPLACE` produces a value in the same format, with hyphens when the detected value has them.
+
+---
+
 ### Medical Record Number
 
 Detects medical record numbers, reported as `medical-record-number`: 6 to 12 letters, digits, and hyphens, with at least one digit, after a [cue word](#cue-word-options). In `MRN: 00482913`, only `00482913` is redacted. The default cue words are `MRN`, `MR #`, `med rec #`, `medical record #`, `medical record no.`, `medical record number`, `chart #`, and `chart number`.
@@ -727,6 +769,24 @@ Formats differ by hospital, so set `patterns` when yours is known. `patient ID` 
   ]
 }
 ```
+
+---
+
+### NPI
+
+Detects US National Provider Identifiers, reported as `npi`: ten digits beginning with 1 or 2, such as `1234567893`.
+
+```json
+"npi": {
+  "npiFilterStrategies": [
+    { "strategy": "REDACT" }
+  ]
+}
+```
+
+The last digit must be the NPI check digit: the Luhn check digit of the number with the prefix `80840`, as CMS specifies. `1234567897` passes the plain Luhn check but is not an NPI, so it is not detected. An NPI written with separators is not detected.
+
+`RANDOM_REPLACE` produces an NPI with a valid check digit.
 
 ---
 

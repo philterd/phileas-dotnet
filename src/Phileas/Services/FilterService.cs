@@ -413,6 +413,12 @@ public class FilterService : IFilterService
         if (IsEnabled(identifiers.DriversLicense))
             filters.Add(BuildFilter<DriversLicenseFilter, DriversLicenseFilterStrategy>(identifiers.DriversLicense,
                 policy, contextService));
+        if (IsEnabled(identifiers.Npi))
+            filters.Add(BuildFilter<NpiFilter, NpiFilterStrategy>(identifiers.Npi, policy, contextService));
+        if (IsEnabled(identifiers.DeaNumber))
+            filters.Add(BuildFilter<DeaNumberFilter, DeaNumberFilterStrategy>(identifiers.DeaNumber, policy, contextService));
+        if (IsEnabled(identifiers.Mbi))
+            filters.Add(BuildFilter<MbiFilter, MbiFilterStrategy>(identifiers.Mbi, policy, contextService));
         if (IsEnabled(identifiers.HealthPlanMemberId))
         {
             var memberId = identifiers.HealthPlanMemberId;

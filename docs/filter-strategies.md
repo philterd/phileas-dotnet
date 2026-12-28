@@ -246,10 +246,10 @@ A policy that uses the strategy on an enabled filter is refused when it is loade
 
 | Filters | Rule | One hash for |
 |---|---|---|
-| `ssn`, `itin`, `canadaSin`, `creditCard`, `ein`, `zipCode`, `bankRoutingNumber` | Only the digits `0` to `9` are kept. | `4111 1111 1111 1111`, `4111-1111-1111-1111` |
-| `ibanCode`, `vin`, `trackingNumber` | Only the letters `A` to `Z` and digits are kept, upper-cased. | `GB82 WEST 1234 5698 7654 32`, `GB82WEST12345698765432` |
+| `ssn`, `itin`, `canadaSin`, `creditCard`, `ein`, `zipCode`, `bankRoutingNumber`, `npi` | Only the digits `0` to `9` are kept. | `4111 1111 1111 1111`, `4111-1111-1111-1111` |
+| `ibanCode`, `vin`, `trackingNumber`, `deaNumber` | Only the letters `A` to `Z` and digits are kept, upper-cased. | `GB82 WEST 1234 5698 7654 32`, `GB82WEST12345698765432` |
 | `macAddress` | Only the hexadecimal digits are kept, lowercased. | `00:1A:2B:3C:4D:5E`, `00-1a-2b-3c-4d-5e` |
-| `driversLicense`, `passportNumber`, `healthPlanMemberId`, `medicalRecordNumber` | Upper-cased, with spaces and hyphens removed. | `d123-4567`, `D1234567` |
+| `driversLicense`, `passportNumber`, `healthPlanMemberId`, `medicalRecordNumber`, `mbi` | Upper-cased, with spaces and hyphens removed. | `d123-4567`, `D1234567` |
 | `emailAddress` | Surrounding whitespace is removed, and the rest lowercased. | `Jane.Doe@example.com`, `jane.doe@example.com` |
 | `firstName`, `surname`, `city`, `county`, `state`, `hospital`, `dictionaries`, and `pheyes` values the model labels `person` or `name` | Lowercased, with each run of whitespace as one space and surrounding whitespace removed. | `John Smith`, `JOHN  SMITH` |
 | Every other filter | Surrounding whitespace is removed. A custom identifier's value is then lowercased if every custom identifier with its classification has `caseSensitive` set to `false`. | |

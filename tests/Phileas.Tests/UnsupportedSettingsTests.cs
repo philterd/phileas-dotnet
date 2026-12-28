@@ -34,10 +34,7 @@ public class UnsupportedSettingsTests
         { "/config/excel", """{"config":{"excel":{}}}""" },
         { "/config/word", """{"config":{"word":{"comments":"remove"}}}""" },
         { "/config/review/leftoverCheck", """{"config":{"review":{"leftoverCheck":{"mode":"always"}}}}""" },
-        { "/config/review/leftoverCheck", """{"config":{"review":{"leftoverCheck":{"mode":"onRequest"}}}}""" },
-        { "/identifiers/deaNumber", """{"identifiers":{"deaNumber":{}}}""" },
-        { "/identifiers/mbi", """{"identifiers":{"mbi":{}}}""" },
-        { "/identifiers/npi", """{"identifiers":{"ssn":{},"npi":{}}}""" }
+        { "/config/review/leftoverCheck", """{"config":{"review":{"leftoverCheck":{"mode":"onRequest"}}}}""" }
     };
 
     [Theory]
@@ -64,16 +61,16 @@ public class UnsupportedSettingsTests
     public void EachSettingIsReportedAndItsValueIsNot()
     {
         var e = Assert.Throws<PolicyValidationException>(() => PolicySerializer.DeserializeFromJson(
-            """{"Identifiers":{"NPI":{"ignored":["invented-value"]}},"tabular":{}}""", validate: false));
+            """{"Config":{"EXCEL":{"formulaCaches":"invented-value"}},"tabular":{}}""", validate: false));
 
-        Assert.Equal(["/tabular", "/identifiers/npi"], e.Errors.Select(error => error.Split(':')[0]));
+        Assert.Equal(["/tabular", "/config/excel"], e.Errors.Select(error => error.Split(':')[0]));
         Assert.DoesNotContain("invented-value", e.Message);
     }
 
     [Theory]
     [InlineData("""{"config":{"review":{"leftoverCheck":{"mode":"off"}}}}""", true)]
     [InlineData("""{"config":{"review":{"leftoverCheck":{}}}}""", true)]
-    [InlineData("""{"identifiers":{"npi":null},"tabular":null}""", false)]
+    [InlineData("""{"config":{"excel":null},"tabular":null}""", false)]
     public void APolicyThatAsksForNothingStillLoads(string json, bool validate)
         => PolicySerializer.DeserializeFromJson(json, validate);
 
@@ -91,9 +88,9 @@ public class UnsupportedSettingsTests
     public void APhiSqlPolicyThatSetsOneIsRefused()
     {
         var e = Assert.Throws<PolicyValidationException>(
-            () => Phileas.Policy.Policy.FromPhiSQL("POLICY p; REDACT NPI WITH REDACT;"));
+            () => Phileas.Policy.Policy.FromPhiSQL("POLICY p; CONFIGURE EXCEL (formulaCaches = 'redact'); REDACT SSN WITH REDACT;"));
 
-        Assert.StartsWith("/identifiers/npi:", Assert.Single(e.Errors));
+        Assert.StartsWith("/config/excel:", Assert.Single(e.Errors));
     }
 
     // Fails when a Philterd.PhiSql upgrade adds a setting that is neither read nor refused.

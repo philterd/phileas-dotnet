@@ -41,6 +41,7 @@ Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended
 | `Currency`             | Currency amounts                                                                                |
 | `Date`                 | Dates in common formats                                                                         |
 | `Dictionary`           | Custom term list with optional fuzzy matching                                                   |
+| `DeaNumber`            | DEA registration numbers                                                                        |
 | `DeviceIdentifier`     | Medical device identifiers (UDIs) and serial numbers                                            |
 | `DriversLicense`       | US driver's license numbers                                                                     |
 | `Ein`                  | US Employer Identification Numbers                                                              |
@@ -50,7 +51,9 @@ Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended
 | `IpAddress`            | IPv4 / IPv6 addresses                                                                           |
 | `Itin`                 | US Individual Taxpayer Identification Numbers                                                   |
 | `MacAddress`           | MAC (hardware) addresses                                                                        |
+| `Mbi`                  | Medicare Beneficiary Identifiers                                                                |
 | `MedicalRecordNumber`  | Medical record numbers                                                                          |
+| `Npi`                  | US National Provider Identifiers                                                                |
 | `PassportNumber`       | Passport numbers                                                                                |
 | `PhEye`                | AI-powered NER via a remote [PhEye](https://github.com/philterd/pheye) service or a local GLiNER model |
 | `PhoneNumber`          | Phone numbers                                                                                   |

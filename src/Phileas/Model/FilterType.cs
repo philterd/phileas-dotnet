@@ -144,7 +144,16 @@ public enum FilterType
     DeviceIdentifier,
 
     /// <summary>Medical record numbers found after a cue word.</summary>
-    MedicalRecordNumber
+    MedicalRecordNumber,
+
+    /// <summary>US National Provider Identifiers (NPI).</summary>
+    Npi,
+
+    /// <summary>DEA registration numbers.</summary>
+    DeaNumber,
+
+    /// <summary>Medicare Beneficiary Identifiers (MBI).</summary>
+    Mbi
 }
 
 /// <summary>
@@ -202,6 +211,9 @@ public static class FilterTypeExtensions
             FilterType.HealthPlanMemberId => "health-plan-member-id",
             FilterType.DeviceIdentifier => "device-identifier",
             FilterType.MedicalRecordNumber => "medical-record-number",
+            FilterType.Npi => "npi",
+            FilterType.DeaNumber => "dea-number",
+            FilterType.Mbi => "mbi",
             FilterType.Other => "other",
             _ => "unknown"
         };

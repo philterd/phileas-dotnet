@@ -31,6 +31,9 @@ public class DefaultDataGenerator : AbstractGenerator<object?>, IDataGenerator
     private readonly IGenerator<string> _fullNames;
     private readonly IGenerator<string> _ssn;
     private readonly IGenerator<string> _canadaSin;
+    private readonly IGenerator<string> _npi;
+    private readonly IGenerator<string> _deaNumber;
+    private readonly IGenerator<string> _mbi;
     private readonly IGenerator<string> _itin;
     private readonly IGenerator<string> _phoneNumbers;
     private readonly IGenerator<string> _emailAddresses;
@@ -67,6 +70,9 @@ public class DefaultDataGenerator : AbstractGenerator<object?>, IDataGenerator
         _fullNames = new FullNameGenerator(_firstNames, _surnames);
         _ssn = new SsnGenerator(random);
         _canadaSin = new CanadaSinGenerator(random);
+        _npi = new NpiGenerator(random);
+        _deaNumber = new DeaNumberGenerator(random);
+        _mbi = new MbiGenerator(random);
         _itin = new ItinGenerator(random);
         _phoneNumbers = new PhoneNumberGenerator(random);
         _emailAddresses = new EmailAddressGenerator(_firstNames, _surnames, random);
@@ -98,6 +104,9 @@ public class DefaultDataGenerator : AbstractGenerator<object?>, IDataGenerator
     // Not on IDataGenerator, which a caller may implement: adding a member there would break them.
     public IGenerator<string> CanadaSin() => _canadaSin;
     public IGenerator<string> Itin() => _itin;
+    public IGenerator<string> Npi() => _npi;
+    public IGenerator<string> DeaNumber() => _deaNumber;
+    public IGenerator<string> Mbi() => _mbi;
 
     public IGenerator<string> PhoneNumbers() => _phoneNumbers;
     public IGenerator<string> EmailAddresses() => _emailAddresses;
