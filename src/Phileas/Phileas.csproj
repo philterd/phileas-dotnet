@@ -79,6 +79,8 @@
     <ItemGroup>
         <None Include="..\..\README.md" Pack="true" PackagePath="\" />
         <None Include="..\..\NOTICE" Pack="true" PackagePath="\" />
+        <!-- The notice that must accompany common-words.txt. -->
+        <None Include="Data\Resources\SCOWL-Copyright.txt" Pack="true" PackagePath="\" />
     </ItemGroup>
     <ItemGroup>
         <!-- Fake-data dictionaries used by the data generators / anonymization services, embedded

@@ -47,6 +47,18 @@ The PDF rasterization stack pulls in native binaries transitively at runtime.
     https://skia.org/
 
 ================================================================================
+Bundled data
+================================================================================
+Data files built into the Phileas library.
+
+- SCOWL 2020.12.07  (common-words.txt, generated from its word lists)
+    Copyright 2000-2018 by Kevin Atkinson, and others
+    License: SCOWL's own permission notice, and those of its sources, in
+    SCOWL-Copyright.txt (src/Phileas/Data/Resources/ in the source, and the root
+    of the NuGet package)
+    http://wordlist.aspell.net/
+
+================================================================================
 Build- and test-only dependencies
 ================================================================================
 These are used to build and test Phileas and are NOT distributed with it.

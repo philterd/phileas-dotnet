@@ -422,6 +422,12 @@ With `fuzzy: true`, a term is also detected when the text is within a Levenshtei
 | `"off"` or `"high"` | 0 (exact only) |
 | `"medium"` | 1 |
 | `"low"` | 2 |
+| `"auto"` | Depends on the length of the word in the text: 0 under 5 characters, 1 from 5 to 8, and 2 from 9 |
+
+With `"auto"`, two swapped neighboring letters count as one edit, so `Smiht` matches `Smith`. Punctuation around the word
+is not compared, unless the term has punctuation at that end, and is not part of the span. A near match is detected only
+when it begins with a capital letter; an exact match is detected in any case, unless `capitalized` is `true`. For a term
+of more than one word, the length is that of the whole phrase.
 
 A near match is detected whether or not the same term also appears exactly elsewhere in the document,
 so a name written correctly once and misspelled once has both redacted. Each occurrence is reported
@@ -1036,7 +1042,7 @@ Identifiers = new Identifiers
 {
     FirstName = new FirstName(),
     Surname   = new Surname(),
-    City      = new City { Fuzzy = true, Sensitivity = "medium" },
+    City      = new City { Fuzzy = true },
     State     = new State(),
     Hospital  = new Hospital()
 }
@@ -1046,10 +1052,17 @@ Identifiers = new Identifiers
 |---|---|---|---|
 | `Terms` | `terms` | `null` | Terms to detect in place of the bundled list. `null` or an empty list uses the bundled list. |
 | `Fuzzy` | `fuzzy` | `false` | Enable fuzzy (near-match) detection. |
-| `Sensitivity` | `sensitivity` | `"medium"` | Fuzzy sensitivity: `"off"`, `"low"`, `"medium"`, `"high"`, or `"auto"`. |
+| `Sensitivity` | `sensitivity` | `"auto"` | [Fuzzy sensitivity](#fuzzy-matching): `"off"`, `"low"`, `"medium"`, `"high"`, or `"auto"`. |
 | `Capitalized` | `capitalized` | `false` | Only match terms that are capitalized in the input. |
 
 The strategies list keys are `firstNameFilterStrategies`, `surnameFilterStrategies`, `cityFilterStrategies`, `countyFilterStrategies`, `stateFilterStrategies`, and `hospitalFilterStrategies` respectively.
+
+The bundled lists are large, so with `fuzzy` on, `"medium"` and `"low"` also report many ordinary words that are close to
+an entry, such as `the` and `and`. `"auto"`, the default, reports far fewer: a common English word is not taken as a
+misspelling of a bundled entry, so `Please` is not reported, although it is one edit from the city `Pease`. `"auto"` misses
+a misspelling that is lowercase, under 5 characters, or itself a common word, such as `Settle` for `Seattle`, and can still
+report a capitalized word that is not in the list of common words, such as `Monday`. Terms given in `terms`, and custom
+dictionaries, are not compared with the common words. Check the output against your own documents.
 
 With `terms`, only the given terms are detected, not the bundled list, and the span keeps the filter's type:
 

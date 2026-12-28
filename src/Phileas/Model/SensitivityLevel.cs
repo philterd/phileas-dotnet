@@ -21,7 +21,7 @@ namespace Phileas.Model;
 /// </summary>
 public enum SensitivityLevel
 {
-    /// <summary>Automatic sensitivity.</summary>
+    /// <summary>Allows more edits for longer words, and only for a word that begins with a capital letter.</summary>
     Auto,
 
     /// <summary>Fuzzy matching disabled (exact matches only).</summary>

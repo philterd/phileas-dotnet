@@ -83,7 +83,7 @@ public abstract class AbstractDictionaryFilter : RulesFilter
         return dictionary;
     }
 
-    private static IEnumerable<string> ReadResourceLines(string fileName)
+    internal static IEnumerable<string> ReadResourceLines(string fileName)
     {
         var assembly = typeof(AbstractDictionaryFilter).Assembly;
         var manifestName = assembly.GetManifestResourceNames()

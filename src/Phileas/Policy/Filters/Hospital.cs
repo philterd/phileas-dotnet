@@ -38,9 +38,9 @@ public class Hospital : AbstractPolicyFilter
     [JsonPropertyName("fuzzy")]
     public bool Fuzzy { get; set; } = false;
 
-    /// <summary>Gets or sets the fuzzy-matching sensitivity. Defaults to <c>"medium"</c>.</summary>
+    /// <summary>Gets or sets the fuzzy-matching sensitivity. Defaults to <c>"auto"</c>.</summary>
     [JsonPropertyName("sensitivity")]
-    public string Sensitivity { get; set; } = "medium";
+    public string Sensitivity { get; set; } = "auto";
 
     /// <summary>Gets or sets a value indicating whether a match must be capitalized. Defaults to <see langword="false" />.</summary>
     [JsonPropertyName("capitalized")]

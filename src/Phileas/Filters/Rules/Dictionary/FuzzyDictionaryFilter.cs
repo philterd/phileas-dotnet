@@ -23,7 +23,8 @@ namespace Phileas.Filters.Rules.Dictionary;
 
 /// <summary>
 ///     Fuzzy dictionary filter. Reports exact matches and, when the sensitivity level allows, near matches
-///     within a Levenshtein distance (HIGH: exact, MEDIUM: &lt;=1, LOW: &lt;=2). Mirrors the Java
+///     within a Levenshtein distance (HIGH: exact, MEDIUM: &lt;=1, LOW: &lt;=2) or, for AUTO, one that depends on
+///     the length of the word. Mirrors the Java
 ///     <c>FuzzyDictionaryFilter</c>.
 /// </summary>
 public class FuzzyDictionaryFilter : AbstractDictionaryFilter
@@ -32,6 +33,7 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
     private readonly Dictionary<string, Rx> _dictionary;
     private readonly int _maxNgrams;
     private readonly bool _requireCapitalization;
+    private readonly bool _bundled;
 
     /// <summary>Creates a fuzzy filter over the built-in dictionary for <paramref name="filterType" />.</summary>
     public FuzzyDictionaryFilter(FilterType filterType, FilterConfiguration configuration,
@@ -40,6 +42,7 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
     {
         _sensitivityLevel = sensitivityLevel;
         _dictionary = LoadData(filterType);
+        _bundled = true;
         _maxNgrams = GetMaxNgrams();
         _requireCapitalization = requireCapitalization;
     }
@@ -98,6 +101,12 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
                     var wordsInEntry = entry.Split(' ').Length;
                     if (!ngramsByLength.TryGetValue(wordsInEntry, out var ngrams)) continue;
 
+                    if (_sensitivityLevel == SensitivityLevel.Auto)
+                    {
+                        AddAutoMatches(spans, entry, ngrams, covered, input, context, piece, policy);
+                        continue;
+                    }
+
                     foreach (var (position, ngram) in ngrams)
                     {
                         if (ngram.Length <= 2) continue;
@@ -137,6 +146,47 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
         // filter, while every regex filter honoured them. See philterd/phileas-dotnet#124.
         return new Filtered(context, piece, PostFilter(spans, input));
     }
+
+    // Near matches at AUTO. Common short words ("and", "the") are close to entries of the large bundled lists, so a
+    // shorter word is allowed fewer edits, and the word must begin with a capital letter. See #169.
+    private void AddAutoMatches(List<Span> spans, string entry, List<(Position Position, string Ngram)> ngrams,
+        List<Position> covered, string input, string context, int piece, PhileasPolicy policy)
+    {
+        var term = entry.ToLowerInvariant();
+        // Punctuation beside a word is part of its n-gram, and would count as edits, so it is left out unless the
+        // term has punctuation at that end.
+        var trimStart = char.IsLetterOrDigit(term[0]);
+        var trimEnd = char.IsLetterOrDigit(term[^1]);
+
+        foreach (var (position, ngram) in ngrams)
+        {
+            var begin = 0;
+            var end = ngram.Length;
+            while (trimStart && begin < end && !char.IsLetterOrDigit(ngram[begin])) begin++;
+            while (trimEnd && end > begin && !char.IsLetterOrDigit(ngram[end - 1])) end--;
+            if (end - begin <= 2 || !char.IsUpper(ngram[begin])) continue;
+
+            var start = position.Start + begin;
+            var stop = position.Start + end;
+            if (covered.Any(range => start < range.End && range.Start < stop)) continue;
+
+            var token = ngram[begin..end];
+            var word = NormalizeWhitespace(token).ToLowerInvariant();
+            var allowed = AutoEditsAllowed(word.Length);
+            if (Math.Abs(term.Length - word.Length) > allowed) continue;
+
+            var distance = Levenshtein.AlignmentDistance(term, word);
+            if (distance > allowed) continue;
+
+            // "Please" is one edit from the city "Pease". A policy's own terms are not compared with the common words.
+            if (_bundled && distance > 0 && CommonWords.Contains(word)) continue;
+
+            var confidence = distance switch { 0 => 0.9, 1 => 0.7, _ => 0.5 };
+            AddIfReplaced(spans, CreateSpan(input, start, stop, confidence, context, piece, token, policy));
+        }
+    }
+
+    private static int AutoEditsAllowed(int length) => length < 5 ? 0 : length < 9 ? 1 : 2;
 
     // An exact match whose strategies leave it unchanged still marks its position as covered, so the
     // near-match scan does not report the same text under a different condition.
