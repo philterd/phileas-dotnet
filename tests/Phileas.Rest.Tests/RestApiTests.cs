@@ -170,6 +170,29 @@ public sealed class RestApiTests
     }
 
     [SkippableFact]
+    public async Task Filter_Docx_GivesAValueOneReplacementInTheDocument()
+    {
+        Skip.IfNot(_fixture.DockerAvailable, "Docker is not available.");
+        var client = _fixture.Client;
+
+        await UpsertPolicy("docx-random", """
+            {"identifiers":{"emailAddress":{"emailAddressFilterStrategies":[{"strategy":"RANDOM_REPLACE"}]}}}
+            """);
+
+        var body = new ByteArrayContent(BuildDocx($"{Email} ", $"{Email} "));
+        body.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+
+        var response = await client.PostAsync("/filter?p=docx-random&c=ctx", body);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var values = ExtractDocxText(await response.Content.ReadAsByteArrayAsync()).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(2, values.Length);
+        Assert.Single(values.Distinct());
+        Assert.NotEqual(Email, values[0]);
+    }
+
+    [SkippableFact]
     public async Task Contexts_CreateListDelete()
     {
         Skip.IfNot(_fixture.DockerAvailable, "Docker is not available.");
@@ -274,13 +297,14 @@ public sealed class RestApiTests
 
     private static StringContent TextBody(string text) => new(text, Encoding.UTF8, "text/plain");
 
-    private static byte[] BuildDocx(string text)
+    private static byte[] BuildDocx(params string[] paragraphs)
     {
         using var stream = new MemoryStream();
         using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = document.AddMainDocumentPart();
-            main.Document = new Document(new Body(new Paragraph(new Run(new Text(text)))));
+            main.Document = new Document(new Body(
+                paragraphs.Select(text => new Paragraph(new Run(new Text(text))))));
             main.Document.Save();
         }
 

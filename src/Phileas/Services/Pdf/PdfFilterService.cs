@@ -50,8 +50,16 @@ public sealed class PdfFilterService
     /// <param name="input">The source PDF bytes.</param>
     /// <param name="outputMimeType">The desired output format.</param>
     public BinaryDocumentFilterResult Filter(PhileasPolicy policy, string context, byte[] input,
-        MimeType outputMimeType)
+        MimeType outputMimeType) =>
+        Filter(policy, context, input, outputMimeType, null);
+
+    /// <summary>Filters the document as part of the one <paramref name="contextService" /> is for, such as an email.</summary>
+    internal BinaryDocumentFilterResult Filter(PhileasPolicy policy, string context, byte[] input,
+        MimeType outputMimeType, IContextService? contextService)
     {
+        // One for the whole document, so a value on two pages is replaced the same way.
+        contextService = DocumentContextService.ForCall(contextService, _filterService.ContextService);
+
         // One draw for the document, not one per page or annotation.
         var reviewSampled = ReviewSampler.IsSelected(policy);
 
@@ -86,7 +94,7 @@ public sealed class PdfFilterService
             if (string.IsNullOrWhiteSpace(pageText))
                 continue;
 
-            var result = _filterService.FilterUnsampled(policy, context, piece++, pageText);
+            var result = _filterService.FilterUnsampled(policy, context, piece++, pageText, contextService);
             tokens += result.Tokens;
 
             foreach (var span in result.Spans)
@@ -100,7 +108,7 @@ public sealed class PdfFilterService
         var unknownPageSpan = false;
         foreach (var (page, text) in ExtractAnnotationAndFormText(input))
         {
-            var result = _filterService.FilterUnsampled(policy, context, piece++, text);
+            var result = _filterService.FilterUnsampled(policy, context, piece++, text, contextService);
             tokens += result.Tokens;
             foreach (var span in result.Spans)
             {

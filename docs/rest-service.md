@@ -138,7 +138,9 @@ curl localhost:8080/policies/medical         # the stored JSON
 ## Managing contexts
 
 A **context** scopes referential integrity: within a context, the same token always maps to the same
-replacement (for the `RANDOM_REPLACE` strategy), and that mapping is shared across every document type. The
+replacement (for a `RANDOM_REPLACE` or `MAP_REPLACE` strategy with `replacementScope` set to `CONTEXT`), and that
+mapping is shared across every document type. With the default scope, `DOCUMENT`, a replacement is kept only within
+one request. The
 mapping is persisted in MongoDB and cached in Valkey. See [Context Service](context-service.md).
 
 | Method & path | Purpose |

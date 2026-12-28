@@ -201,7 +201,7 @@ public sealed class EmailFilterService
             _policy = policy;
             _context = context;
             // One store for the whole message, so a value replaced in a header and a body is replaced the same way.
-            _contextService = contextService ?? service._filterService.ContextService ?? new InMemoryContextService();
+            _contextService = DocumentContextService.ForCall(contextService, service._filterService.ContextService);
         }
 
         public long Tokens { get; private set; }
@@ -243,7 +243,8 @@ public sealed class EmailFilterService
             {
                 case EmailDocumentType.Pdf:
                 {
-                    var result = _service._pdfFilterService.Filter(_policy, _context, document, MimeType.ApplicationPdf);
+                    var result = _service._pdfFilterService.Filter(_policy, _context, document, MimeType.ApplicationPdf,
+                        _contextService);
                     Tokens += result.Tokens;
                     return new EmailRedactor.RedactedAttachment(result.Document, null);
                 }

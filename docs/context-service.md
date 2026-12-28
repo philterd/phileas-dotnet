@@ -2,11 +2,11 @@
 
 ## Overview
 
-When the `RANDOM_REPLACE` filter strategy is used, Phileas replaces detected PII with a realistic, type-appropriate fake value. By default (`replacementScope = "DOCUMENT"`), each occurrence is anonymized independently, so the **same PII token appearing multiple times** can map to **different** fake values.
+When the `RANDOM_REPLACE` filter strategy is used, Phileas replaces detected PII with a realistic, type-appropriate fake value. By default (`replacementScope = "DOCUMENT"`), a value gets the same fake value throughout one document, and a new one in the next document.
 
-When you need referential integrity, meaning the same input value always maps to the same fake value, set `replacementScope = "CONTEXT"` on the strategy. In that mode the **Context Service** maintains a mapping of PII tokens to their replacement values within a named *context*: if the same token is encountered again inside the same context, the previously-generated replacement is reused.
+When you need referential integrity across documents, meaning the same input value always maps to the same fake value, set `replacementScope = "CONTEXT"` on the strategy. In that mode the **Context Service** maintains a mapping of PII tokens to their replacement values within a named *context*: if the same token is encountered again inside the same context, the previously-generated replacement is reused.
 
-> **In short:** the Context Service only affects `RANDOM_REPLACE` strategies, and a date `SHIFT` with `shiftRandom`, whose `replacementScope` is `"CONTEXT"`. With the default `"DOCUMENT"` scope the context service is not consulted.
+> **In short:** the Context Service only affects `RANDOM_REPLACE` and `MAP_REPLACE` strategies, and a date `SHIFT` with `shiftRandom`, whose `replacementScope` is `"CONTEXT"`. With the default `"DOCUMENT"` scope the replacements are kept only while the document is filtered, and the context service is neither read nor written. See [Replacement scope](filter-strategies.md#replacement-scope).
 
 ## Concepts
 
@@ -117,7 +117,21 @@ var strategy = new SsnFilterStrategy
 2. If `ReplacementScope` is `"CONTEXT"` **and** a `ContextService` is set, the method calls `ContextService.Get(context, token)`.
    - **Hit**: the previously stored replacement is returned unchanged.
    - **Miss**: a new replacement is generated (a realistic fake value via the anonymization service, or a GUID when none is wired in), stored via `ContextService.Put(context, token, replacement)`, and returned.
-3. Otherwise (the default `"DOCUMENT"` scope, or no `ContextService`), a fresh replacement is generated for every occurrence and the context service is not consulted.
+3. With the default `"DOCUMENT"` scope, the replacement is kept with the document being filtered, which `FilterService` creates for each call, and reused for the value's other occurrences in it. The context service is not consulted.
+4. A strategy used on its own, as above, has no document. With `"DOCUMENT"` scope, or with no `ContextService`, it generates a new replacement for every occurrence.
+
+## One document in several calls
+
+To filter the parts of one document in several calls, create a `DocumentContextService` for it and pass it to each call. They then share the document's replacements and its random date shift:
+
+```csharp
+var document = DocumentContextService.ForDocument();
+
+foreach (var part in parts)
+    filterService.Filter(policy, "patient-123", 0, part, document);
+```
+
+`CONTEXT`-scoped replacements still use the filter service's own context service. To use another one, pass it to `ForDocument`. Create a new `DocumentContextService` for each document.
 
 ## Values kept with a context
 

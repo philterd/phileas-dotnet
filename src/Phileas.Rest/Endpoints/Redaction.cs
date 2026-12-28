@@ -35,11 +35,14 @@ internal static class Redaction
     /// <summary>
     ///     Builds the detection delegate the Office redactors call once per text run. The context service is
     ///     already baked into <paramref name="filterService" />, so referential-integrity replacements are shared
-    ///     with every other redaction in the same context.
+    ///     with every other redaction in the same context. The runs are one document. Call this once per document.
     /// </summary>
     public static Func<string, TextFilterResult> MakeFilter(
-        IFilterService filterService, PhileasPolicy policy, string context) =>
-        text => filterService.Filter(policy, context, 0, text);
+        IFilterService filterService, PhileasPolicy policy, string context)
+    {
+        var document = DocumentContextService.ForDocument();
+        return text => filterService.Filter(policy, context, 0, text, document);
+    }
 
     /// <summary>Returns the request's media type without any charset/parameters, or <see langword="null" />.</summary>
     public static string? MediaType(HttpRequest request) =>

@@ -74,11 +74,13 @@ new SsnFilterStrategy
 }
 ```
 
-The `replacementScope` property controls whether a token's replacement is reused:
+<a id="replacement-scope"></a>
+
+The `replacementScope` property sets how long a replacement is kept. It applies to `RANDOM_REPLACE`, `MAP_REPLACE`, and a date `SHIFT` with `shiftRandom`:
 
 | `replacementScope` | Behaviour |
 |---|---|
-| `"DOCUMENT"` (default) | Each occurrence is anonymized independently. |
+| `"DOCUMENT"` (default) | Every occurrence of a value in one document gets the same replacement. The next document gets new ones, even in the same context. They are never stored in the [context service](context-service.md). |
 | `"CONTEXT"` | A token's replacement is reused across the [context](context-service.md), so the same input value always maps to the same fake value (referential integrity). |
 
 ```csharp
@@ -105,6 +107,15 @@ new FirstNameFilterStrategy
 ```
 
 See [Context Service](context-service.md) for details on referential integrity with `CONTEXT` scope.
+
+With `DOCUMENT` scope:
+
+- A document is one filter call: the pages of a PDF, the fields and attachments of an email, and the pieces of split text share their replacements. Word and Excel redaction calls the filter once for each paragraph or cell, so give every call the same document: see [Office redaction](office-redaction.md#one-replacement-in-a-document).
+- Values are matched exactly, so `John Smith` and `J. Smith` get different replacements.
+- A value found by two filter types, or by two strategies with different settings, gets a replacement from each. A strategy's `id` and `color` do not count as settings.
+- A runtime strategy used on its own, rather than through a filter service, has no document, so each occurrence gets its own replacement.
+
+A consistent replacement shows a reader that two mentions are the same person or number, so what is learned about one applies to all of them.
 
 ---
 
@@ -357,7 +368,7 @@ new SurnameFilterStrategy
 }
 ```
 
-Generated values are routed through the same context-scoped cache as `RANDOM_REPLACE`: when `replacementScope` is `CONTEXT`, a repeated token in the same context reuses its first replacement and the generator is not called again. With `replacementScope` `DOCUMENT` (the default), each occurrence is generated independently.
+Generated values are routed through the same context-scoped cache as `RANDOM_REPLACE`: when `replacementScope` is `CONTEXT`, a repeated token in the same context reuses its first replacement and the generator is not called again. With `replacementScope` `DOCUMENT` (the default), the same holds within one document, and nothing is stored in the context.
 
 #### Generators
 
@@ -496,11 +507,11 @@ var policy = new Policy
 
 #### Random shift in a context
 
-With `shiftRandom` and the default `replacementScope` of `DOCUMENT`, each date is shifted by its own random amount, so the dates in a document lose their order and the days between them.
+With `shiftRandom` and the default `replacementScope` of `DOCUMENT`, one random shift is drawn for each [document](#replacement-scope), and every date in it moves by that many days, whichever strategy shifts it. The dates keep their order and the days between them, and someone who learns one real date can work out the others. The next document draws its own shift.
 
 With `replacementScope` set to `CONTEXT`, the random shift is drawn for the first date a [context](context-service.md) sees and kept in the context as a number of days. Every later date in that context, in the same document or another one, moves by the same number of days, so the dates keep their order and the days between them. In `Admitted 01/05/2020. Surgery 01/07/2020.`, the surgery is still two days after the admission. A different context draws its own shift. The shift is kept in days rather than months and years, because adding a month moves January 30 and January 31 both to the end of February.
 
-The shift is kept through `IContextService.ComputeValueIfAbsent`; see [Values kept with a context](context-service.md#values-kept-with-a-context). With no context service, each date gets its own shift, as with `DOCUMENT`. The `shiftDays`, `shiftMonths` and `shiftYears` shift is the same in either scope.
+The shift is kept through `IContextService.ComputeValueIfAbsent`; see [Values kept with a context](context-service.md#values-kept-with-a-context). A runtime strategy used on its own, with no context service, gives each date its own shift. The `shiftDays`, `shiftMonths` and `shiftYears` shift is the same in either scope.
 
 ```json
 {

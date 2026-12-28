@@ -268,20 +268,20 @@ public class DateFilterStrategy : StandardFilterStrategy
     ///     scope the shift is drawn for the first date the context sees and kept in the context, so every
     ///     date in the context moves by the same number of days and keeps its order and the days between it
     ///     and the others. It is kept in days rather than months and years: adding a month moves January 30
-    ///     and January 31 both to the end of February. Without a context service, each date gets its own
-    ///     shift, as with the DOCUMENT scope.
+    ///     and January 31 both to the end of February. With the DOCUMENT scope the same holds for the dates of
+    ///     one document, whichever strategy shifts them. A strategy used on its own has neither, so each date gets
+    ///     its own shift.
     /// </summary>
     private int RandomShiftDays(string context, DateTime date)
     {
-        if (ContextService != null
-            && string.Equals(ReplacementScope, ReplacementScopeContext, StringComparison.OrdinalIgnoreCase))
+        if (HasContextScope)
         {
-            var days = ContextService.ComputeValueIfAbsent(context, ContextShiftKey, FilterType.Date,
+            var days = ContextService!.ComputeValueIfAbsent(context, ContextShiftKey, FilterType.Date,
                 () => DrawRandomShiftDays(date).ToString(CultureInfo.InvariantCulture));
             return int.Parse(days, NumberStyles.Integer, CultureInfo.InvariantCulture);
         }
 
-        return DrawRandomShiftDays(date);
+        return Document?.GetOrDrawDateShiftDays(() => DrawRandomShiftDays(date)) ?? DrawRandomShiftDays(date);
     }
 
     /// <summary>

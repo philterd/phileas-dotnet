@@ -117,7 +117,8 @@ public class FilterService : IFilterService
         IContextService? contextService = null)
     {
         // Use the per-call service if given, otherwise the injected one, otherwise a fresh in-memory store.
-        contextService ??= _contextService ?? new InMemoryContextService();
+        // DOCUMENT-scoped replacements are kept for this call, or for the caller's document if it gave one.
+        contextService = DocumentContextService.ForCall(contextService, _contextService);
         var filters = BuildFilters(policy, contextService);
 
         // Split the input when the policy enables splitting and the document is over the threshold.
@@ -679,6 +680,7 @@ public class FilterService : IFilterService
             {
                 var runtimeStrategy = createRuntimeStrategy();
                 CopyStrategyProperties(policyStrategy, runtimeStrategy);
+                runtimeStrategy.PolicyStrategy = policyStrategy;
                 runtimeStrategy.ContextService = contextService;
                 ResolveMapReplace(runtimeStrategy, policy);
                 strategies.Add(runtimeStrategy);

@@ -296,6 +296,17 @@ The default implementation of `IContextService` (in `Phileas.Services`). Stores 
 
 ---
 
+## DocumentContextService
+
+```csharp
+var document = DocumentContextService.ForDocument();                  // CONTEXT scope uses the filter service's context service
+var document = DocumentContextService.ForDocument(contextService);    // or the one given
+```
+
+An `IContextService` that makes several `Filter` calls one document, so `DOCUMENT`-scoped replacements are shared between them. See [One document in several calls](context-service.md#one-document-in-several-calls).
+
+---
+
 ## Policy
 
 ```csharp
@@ -405,7 +416,7 @@ does not suppress the detection it was being tested against, so the value is sti
 | `AnonymizationService` | `IAnonymizationService?` | `null` | Generates realistic fake values for `RANDOM_REPLACE`. |
 | `AnonymizationMethod` | `string?` | `null` | Generation method for `RANDOM_REPLACE`. |
 | `AnonymizationCandidates` | `List<string>?` | `null` | Explicit value pool for `RANDOM_REPLACE`. |
-| `ReplacementScope` | `string` | `"DOCUMENT"` | `"DOCUMENT"` (fresh each occurrence) or `"CONTEXT"` (reuse per token). |
+| `ReplacementScope` | `string` | `"DOCUMENT"` | `"DOCUMENT"` (one replacement for a value in a document) or `"CONTEXT"` (one in a context). See [Replacement scope](filter-strategies.md#replacement-scope). |
 | `Mappings` | `Dictionary<string,string>?` | `null` | `MAP_REPLACE` inline lookup table (overrides `MappingFiles`). |
 | `MappingFiles` | `List<string>?` | `null` | `MAP_REPLACE` tab-separated lookup-table files. |
 | `CaseSensitive` | `bool?` | unset (`false`) | `MAP_REPLACE` whether lookup keys are matched case-sensitively. Omitted from a serialized policy when unset. |

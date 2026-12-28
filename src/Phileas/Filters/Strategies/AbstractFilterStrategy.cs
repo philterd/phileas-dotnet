@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Phileas.Model;
 using Phileas.Policy;
@@ -210,10 +211,46 @@ public abstract class AbstractFilterStrategy
     /// <summary>
     ///     Gets or sets the scope over which a <see cref="RandomReplace" /> replacement is reused.
     ///     <see cref="ReplacementScopeContext" /> reuses a token's previously generated replacement (referential
-    ///     integrity across the context); <see cref="ReplacementScopeDocument" /> (the default) anonymizes each
-    ///     occurrence independently.
+    ///     integrity across the context); <see cref="ReplacementScopeDocument" /> (the default) reuses it within one
+    ///     document and never stores it in the <see cref="ContextService" />. A strategy used on its own, rather than
+    ///     through a filter service, has no document, so each occurrence gets its own replacement. Also applies to
+    ///     <see cref="MapReplace" /> and a random date shift.
     /// </summary>
     public string ReplacementScope { get; set; } = ReplacementScopeDocument;
+
+    /// <summary>Whether replacements are kept in the context service.</summary>
+    private protected bool HasContextScope =>
+        ContextService != null
+        && string.Equals(ReplacementScope, ReplacementScopeContext, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    ///     The document being filtered, or <see langword="null" /> outside a filter service. Checking a generated
+    ///     value runs the filters on text that is not in the document, so it has none either.
+    /// </summary>
+    private protected DocumentContextService? Document => IsRescanning ? null : ContextService as DocumentContextService;
+
+    /// <summary>The policy strategy this one was made from, or <see langword="null" />.</summary>
+    internal object? PolicyStrategy { get; set; }
+
+    private string? _ruleSettings;
+
+    /// <summary>
+    ///     What makes two strategies one rule in a document: the policy strategy's type and settings, without its
+    ///     <c>id</c> and <c>color</c>, which do not change a replacement. A strategy made without a policy is a rule of
+    ///     its own.
+    /// </summary>
+    internal string RuleSettings => _ruleSettings ??= DescribeRule();
+
+    private string DescribeRule()
+    {
+        if (PolicyStrategy == null)
+            return Guid.NewGuid().ToString();
+
+        var settings = JsonSerializer.SerializeToNode(PolicyStrategy, PolicyStrategy.GetType())!.AsObject();
+        settings.Remove("id");
+        settings.Remove("color");
+        return GetType().FullName + settings.ToJsonString();
+    }
 
     /// <summary>
     ///     <c>MAP_REPLACE</c> inline lookup table (detected value to replacement). Inline entries take precedence over

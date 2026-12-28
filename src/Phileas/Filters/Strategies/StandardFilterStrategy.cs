@@ -70,11 +70,8 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
             // In CONTEXT scope a token is replaced consistently: reuse the replacement resolved for it earlier
             // in the context so a repeated value yields the same output and the generator is not invoked again.
             // Both mapped and generated values route through this same cache, shared with RANDOM_REPLACE.
-            var contextScope =
-                string.Equals(ReplacementScope, ReplacementScopeContext, StringComparison.OrdinalIgnoreCase)
-                && ContextService != null;
-
-            if (contextScope)
+            // DOCUMENT scope does the same within the document.
+            if (HasContextScope)
             {
                 var cached = ContextService!.Get(context, token);
                 if (cached != null)
@@ -84,10 +81,12 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
             // Lookup table (inline mappings merged over any loaded from mappingFiles), then the generator. A
             // miss, or a generator failure/timeout/rejected output, returns null and falls through to the
             // fallback strategy so the detected value is never left in the clear.
-            var resolved = ResolveMapReplacement(token, classification);
+            var resolved = !HasContextScope && Document is { } document
+                ? document.GetOrAddReplacement(this, filterType, token, () => ResolveMapReplacement(token, classification))
+                : ResolveMapReplacement(token, classification);
             if (resolved != null)
             {
-                if (contextScope)
+                if (HasContextScope)
                     ContextService!.Put(context, token, resolved);
                 return new Replacement(resolved, salt);
             }
@@ -102,7 +101,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
         return effectiveStrategy switch
         {
             Redact => new Replacement(GetRedactedToken(token, classification, filterType), salt),
-            RandomReplace => new Replacement(GetOrCreateRandomReplacement(context, token), salt),
+            RandomReplace => new Replacement(GetOrCreateRandomReplacement(context, token, filterType), salt),
             StaticReplace => new Replacement(
                 !string.IsNullOrEmpty(StaticReplacement)
                     ? StaticReplacement
@@ -194,7 +193,7 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
         return initials.ToString();
     }
 
-    private string GetOrCreateRandomReplacement(string context, string token)
+    private string GetOrCreateRandomReplacement(string context, string token, FilterType filterType)
     {
         // Produce a realistic fake value via the anonymization service when one is wired in; otherwise
         // fall back to a UUID.
@@ -202,19 +201,18 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
             AnonymizationService != null ? AnonymizationService.Anonymize(token) : Guid.NewGuid().ToString();
 
         // CONTEXT scope: reuse a token's previously generated replacement so the same value is anonymized
-        // consistently across the context (referential integrity). DOCUMENT scope (the default, matching
-        // Java) does not consult the context and anonymizes each occurrence independently.
-        if (string.Equals(ReplacementScope, ReplacementScopeContext, StringComparison.OrdinalIgnoreCase)
-            && ContextService != null)
+        // consistently across the context (referential integrity). DOCUMENT scope (the default) reuses it
+        // within the document and does not consult the context.
+        if (HasContextScope)
         {
-            var existing = ContextService.Get(context, token);
+            var existing = ContextService!.Get(context, token);
             if (existing != null) return existing;
             var replacement = Generate();
             ContextService.Put(context, token, replacement);
             return replacement;
         }
 
-        return Generate();
+        return Document?.GetOrAddReplacement(this, filterType, token, Generate) ?? Generate();
     }
 
     /// <summary>

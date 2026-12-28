@@ -55,7 +55,8 @@ var policy = new Policy
 };
 
 var filterService = new FilterService();
-Func<string, TextFilterResult> filter = text => filterService.Filter(policy, "default", 0, text);
+var document = DocumentContextService.ForDocument();
+Func<string, TextFilterResult> filter = text => filterService.Filter(policy, "default", 0, text, document);
 
 List<OfficeRedactionSpan> spans = WordDocumentRedactor.Redact("input.docx", "redacted.docx", filter);
 
@@ -67,6 +68,10 @@ Console.WriteLine($"Redacted {spans.Count} spans.");
 ```csharp
 List<OfficeRedactionSpan> spans = XlsxRedactor.Redact("input.xlsx", "redacted.xlsx", filter);
 ```
+
+### One replacement in a document
+
+The redactors call the filter once for each paragraph or cell. `DocumentContextService.ForDocument()` makes those calls one document, so with `RANDOM_REPLACE`, `MAP_REPLACE`, or a random date `SHIFT`, a value gets the same replacement everywhere in the file. Without it, each paragraph or cell is a document of its own. Create a new one for each file. See [Replacement scope](filter-strategies.md#replacement-scope).
 
 The input file is never modified: each redactor builds the whole output in memory and writes it once, so a
 failure never leaves a partial or corrupted file.

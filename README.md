@@ -327,8 +327,8 @@ var emailStrategy = new EmailAddressFilterStrategy
 
 ## Context Service and Referential Integrity
 
-When using `RANDOM_REPLACE`, the Context Service ensures the same PII token always maps to the same replacement value
-within a named *context*. This preserves referential integrity across documents that reference the same identity.
+When using `RANDOM_REPLACE` with `replacementScope` set to `CONTEXT`, the Context Service keeps the same PII token
+mapped to the same replacement value within a named *context*. This preserves referential integrity across documents that reference the same identity.
 
 ```csharp
 // FilterService uses InMemoryContextService automatically,
