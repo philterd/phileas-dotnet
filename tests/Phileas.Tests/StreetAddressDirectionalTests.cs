@@ -60,6 +60,25 @@ public class StreetAddressDirectionalTests
     }
 
     [Theory]
+    [InlineData("12 Oak Street N.W. Apt 4 is mine", "12 Oak Street N.W. Apt 4")]
+    [InlineData("12 Oak Street N.W., Apt 4 is mine", "12 Oak Street N.W., Apt 4")]
+    [InlineData("12 Oak St. s.e. #5 is mine", "12 Oak St. s.e. #5")]
+    [InlineData("12 Oak Street N.W.\nApt 4\nBoston", "12 Oak Street N.W.\nApt 4")]
+    [InlineData("12 Oak Street N. Apt 4 is mine", "12 Oak Street N. Apt 4")]
+    [InlineData("12 Oak Street NW. Suite 100 is mine", "12 Oak Street NW. Suite 100")]
+    [InlineData("12 Oak Street North. #5 is mine", "12 Oak Street North. #5")]
+    [InlineData("Send it to 12 Oak Street N.W.", "12 Oak Street N.W.")]
+    [InlineData("Send it to 12 Oak Street N.W. by Friday.", "12 Oak Street N.W.")]
+    [InlineData("Send it to 12 Oak Street N.W today", "12 Oak Street N.W")]
+    [InlineData("Send it to 12 N.W. Oak Street today", "12 N.W. Oak Street")]
+    [InlineData("Send it to 12 Oak Street NW. Unit tests pass.", "12 Oak Street NW")]
+    [InlineData("Send it to 12 Oak Street N. Thank you.", "12 Oak Street N")]
+    public void ADirectionalCanHavePeriods(string text, string expected)
+    {
+        Assert.Equal(expected, Address(text));
+    }
+
+    [Theory]
     [InlineData("The office at 42 Elm Street serves the area.", "42 Elm Street")]
     [InlineData("Mail it to 15 Oak Avenue Springfield.", "15 Oak Avenue")]
     [InlineData("We met at 8 Birch Road Wednesday.", "8 Birch Road")]

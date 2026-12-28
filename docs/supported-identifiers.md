@@ -1118,6 +1118,8 @@ A period after an abbreviated street type is part of the address, also at the en
 a full street type ends the sentence and is left out, so in `Please use 123 Main Street.` the span is `123 Main Street`,
 unless a unit with a number follows it, as in `123 Main Street. Apt 4B`.
 
+A direction after the street type is part of the address, written as `NW`, `N.W.`, or `Northwest`.
+
 An address is found only on one line, except that a unit alone on the next line, such as `Apt 4B`, is part of it. An address
 that wraps in the middle, such as `214 Juniper` on one line and `Court` on the next, is not found.
 

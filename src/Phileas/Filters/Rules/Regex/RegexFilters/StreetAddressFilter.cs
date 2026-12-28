@@ -69,13 +69,21 @@ public class StreetAddressFilter : RegexFilter
     // Optional secondary unit designator, folded into the span.
     private const string Unit = "(?:" + SameLineUnit + "|" + NextLineUnit + ")?";
 
+    // A period with a unit after it, as in "Main Street. Apt 4B".
+    private const string PeriodBeforeUnit =
+        @"\.(?=" + Space + "+" + UnitWord + @"(?![A-Za-z])\.?" + Space + "*#?" + Space + @"*[A-Za-z]*\d[A-Za-z0-9-]*\b|" +
+        Space + "*#" + Space + @"*\d|" + NextLineUnit + ")";
+
     // The period after the street type. After an abbreviation, as in "Oak Ave.", it is part of the word. After a full
     // word, as in "Main Street.", it ends the sentence and is left out, unless a unit with a digit follows it, as in
     // "Main Street. Apt 4B", or a unit is alone on the next line. In "Main Street. Unit tests pass", none does. See #297.
     private const string StreetTypePeriod =
-        @"(?:(?<=\b" + AbbreviatedStreetType + @")\.|" +
-        @"\.(?=" + Space + "+" + UnitWord + @"(?![A-Za-z])\.?" + Space + "*#?" + Space + @"*[A-Za-z]*\d[A-Za-z0-9-]*\b|" +
-        Space + "*#" + Space + @"*\d|" + NextLineUnit + "))?";
+        @"(?:(?<=\b" + AbbreviatedStreetType + @")\.|" + PeriodBeforeUnit + ")?";
+
+    // The directional after the street type: "N.W.", whose last period is part of it, or "NW", whose period is not unless
+    // a unit follows it.
+    private const string PostDirectional =
+        @"(?:[NS]\.[EW](?:\.(?!\w)|(?![\w.]))|" + TrailingDirectional + "(?:" + PeriodBeforeUnit + ")?)";
 
     // House number (with optional range/letter, e.g. 123, 123-125, 123A), optional pre-directional, 1-5
     // street-name words (allowing ordinals like "5th" and saint/abbreviated forms like "St. Charles"),
@@ -85,7 +93,7 @@ public class StreetAddressFilter : RegexFilter
         "(?:" + Directional + Space + "+)?" +
         "(?:[A-Za-z0-9'.-]+" + Space + "+){1,5}" +
         StreetType + @"\b" + StreetTypePeriod +
-        "(?:" + Space + "+" + TrailingDirectional + ")?" +
+        "(?:" + Space + "+" + PostDirectional + ")?" +
         Unit;
 
     // Post office box, e.g. "PO Box 1234", "P.O. Box 56", "Post Office Box 789".
