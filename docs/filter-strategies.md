@@ -106,6 +106,23 @@ new FirstNameFilterStrategy
 }
 ```
 
+A candidate equal to the detected value, ignoring case, is never chosen. When every candidate equals it, or no different realistic value can be generated, a random UUID is used instead.
+
+With realistic generation, the replacement depends on the filter:
+
+| Filters | Replacement |
+|---|---|
+| `firstName`, `surname`, `city`, `county`, `state`, `hospital` | A value from a list of names or places. First names and surnames follow the case of the detected text. |
+| `creditCard` | A number of the same network, length, and layout (spaces or hyphens) that passes the Luhn check. The leading digits that identify the network (one to four, or just the first for a number of no known network) are kept, and the rest are random. |
+| `bitcoinAddress` | An address of the same form, with a valid checksum: a legacy address beginning with the same `1` or `3`, or a segregated witness address beginning with the same `bc1q` or `bc1p`. |
+| `vin` | 17 characters from the VIN character set, with a valid check digit. |
+| `ibanCode` | An IBAN with the same country code and spacing, the account number replaced character for character, and valid check digits. |
+| `passportNumber` | A value of the same shape, with a US passport prefix where the detected number has one. |
+| `emailAddress`, `url`, `date`, `ipAddress`, `macAddress`, `streetAddress`, `zipCode` | A generated value of that type. |
+| `age`, `currency` | The same format with its digits replaced. |
+| `itin`, `canadaSin`, `npi`, `deaNumber`, `mbi` | A valid value of that type. |
+| All others, including `ssn`, `phoneNumber`, `driversLicense`, `ein`, `bankRoutingNumber`, `trackingNumber`, and custom identifiers | A value of the same shape: each digit is replaced with a digit and each letter with a letter of the same case, and other characters are kept. It is not checked against the type's rules. |
+
 See [Context Service](context-service.md) for details on referential integrity with `CONTEXT` scope.
 
 With `DOCUMENT` scope:

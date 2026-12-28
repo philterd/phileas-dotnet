@@ -31,6 +31,6 @@ public class FirstNameAnonymizationService : AbstractAnonymizationService
 
     protected override string GenerateRealistic(string token)
     {
-        return DataGenerator.FirstNames().Random();
+        return MatchCase(token, DataGenerator.FirstNames().Random());
     }
 }

@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-using System.Text;
 namespace Phileas.Services.Anonymization;
 
 /// <summary>Anonymizes PassportNumber tokens.</summary>
@@ -30,21 +29,24 @@ public class PassportNumberAnonymizationService : AbstractAnonymizationService
     public PassportNumberAnonymizationService(IContextService contextService, Random random, List<string> candidates)
         : base(contextService, random, candidates) { }
 
-    private string AnonymizedMacAddress()
+    // The two-digit prefixes of the US passport numbers the passport filter detects.
+    private static readonly string[] UsPrefixes =
     {
-        var mac = new byte[6];
-        Random.NextBytes(mac);
-        var sb = new StringBuilder(18);
-        foreach (var b in mac)
-        {
-            if (sb.Length > 0) sb.Append(':');
-            sb.Append(b.ToString("x2"));
-        }
-        return sb.ToString();
-    }
+        "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17",
+        "20", "21", "30", "40", "50", "60", "80", "90"
+    };
 
+    /// <summary>
+    ///     A random passport number with the token's shape. A token that begins with two digits and is not a
+    ///     nine-digit number is given one of the US prefixes, so the passport filter would detect the replacement.
+    /// </summary>
     protected override string GenerateRealistic(string token)
     {
-        return AnonymizedMacAddress();
+        var replaced = ReplaceLikeForLike(token);
+
+        return token.Length > 2 && char.IsDigit(token[0]) && char.IsDigit(token[1])
+               && !(token.Length == 9 && token.All(char.IsAsciiDigit))
+            ? UsPrefixes[Random.Next(UsPrefixes.Length)] + replaced[2..]
+            : replaced;
     }
 }

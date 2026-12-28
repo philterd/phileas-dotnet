@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Globalization;
 using System.Text;
 namespace Phileas.Services.Anonymization;
 
@@ -38,6 +39,8 @@ public class CurrencyAnonymizationService : AbstractAnonymizationService
             if (char.IsDigit(c)) sb.Append(Random.Next(10));
             else sb.Append(c);
         }
-        return sb.ToString().StartsWith("$") ? sb.ToString() : "$" + sb;
+
+        // A token with its own symbol or currency code keeps it.
+        return token.Any(c => char.IsLetter(c) || char.GetUnicodeCategory(c) == UnicodeCategory.CurrencySymbol) ? sb.ToString() : "$" + sb;
     }
 }

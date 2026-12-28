@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-using System.Text;
 namespace Phileas.Services.Anonymization;
 
 /// <summary>Anonymizes Alphanumeric tokens.</summary>
@@ -32,17 +31,6 @@ public class AlphanumericAnonymizationService : AbstractAnonymizationService
 
     protected override string GenerateRealistic(string token)
     {
-        var sb = new StringBuilder();
-        foreach (var c in token)
-        {
-            if (char.IsDigit(c)) sb.Append(Random.Next(10));
-            else if (char.IsLetter(c)) sb.Append(GenerateAlphanumeric(1));
-            else if (c == ' ') sb.Append(' ');
-            else if (c == '_') sb.Append('_');
-            else if (c == '-') sb.Append('-');
-            else if (c == '.') sb.Append('.');
-            else sb.Append(Random.Next(10));
-        }
-        return sb.ToString();
+        return ReplaceLikeForLike(token);
     }
 }

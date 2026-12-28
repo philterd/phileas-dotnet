@@ -77,6 +77,9 @@ public static class AnonymizationServiceFactory
             FilterType.EmailAddress => WithMethod(
                 (c, r, m) => new EmailAddressAnonymizationService(c, r, m),
                 (c, r, l) => new EmailAddressAnonymizationService(c, r, l)),
+            FilterType.FirstName => WithMethod(
+                (c, r, m) => new FirstNameAnonymizationService(c, r, m),
+                (c, r, l) => new FirstNameAnonymizationService(c, r, l)),
             FilterType.Hospital => WithMethod(
                 (c, r, m) => new HospitalAnonymizationService(c, r, m),
                 (c, r, l) => new HospitalAnonymizationService(c, r, l)),
@@ -112,6 +115,8 @@ public static class AnonymizationServiceFactory
                 (c, r, l) => new SurnameAnonymizationService(c, r, l)),
             FilterType.Url => WithMethod(
                 (c, r, m) => new UrlAnonymizationService(c, r, m), (c, r, l) => new UrlAnonymizationService(c, r, l)),
+            FilterType.Vin => WithMethod(
+                (c, r, m) => new VinAnonymizationService(c, r, m), (c, r, l) => new VinAnonymizationService(c, r, l)),
             FilterType.ZipCode => WithMethod(
                 (c, r, m) => new ZipCodeAnonymizationService(c, r, m),
                 (c, r, l) => new ZipCodeAnonymizationService(c, r, l)),

@@ -21,7 +21,7 @@ namespace Phileas.Services.Anonymization;
 
 /// <summary>
 ///     Base class for anonymization services. Handles the shared dispatch across the FROM_LIST, UUID and
-///     REALISTIC methods (each value is regenerated until it differs from the token); subclasses supply
+///     REALISTIC methods (a value never equals the token; a UUID is used when none differs); subclasses supply
 ///     the realistic replacement via <see cref="GenerateRealistic" />. Mirrors the Java
 ///     <c>AbstractAnonymizationService</c>.
 /// </summary>
@@ -29,6 +29,9 @@ public abstract class AbstractAnonymizationService : IAnonymizationService
 {
     private const string AlphanumericChars =
         "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+    /// <summary>How many realistic values are tried, looking for one that differs from the token.</summary>
+    private const int MaxRealisticAttempts = 100;
 
     /// <summary>The context service used for referential-integrity replacements.</summary>
     protected readonly IContextService ContextService;
@@ -90,17 +93,11 @@ public abstract class AbstractAnonymizationService : IAnonymizationService
     {
         if (Method == AnonymizationMethod.FromList)
         {
-            if (Candidates.Count > 0)
-            {
-                var anonymized = Candidates[Random.Next(Candidates.Count)];
-                while (string.Equals(anonymized, token, StringComparison.OrdinalIgnoreCase))
-                {
-                    anonymized = Candidates[Random.Next(Candidates.Count)];
-                }
-                return anonymized;
-            }
+            var differing = Candidates
+                .Where(candidate => candidate != null && !IsToken(candidate, token))
+                .ToList();
 
-            return Guid.NewGuid().ToString();
+            return differing.Count > 0 ? differing[Random.Next(differing.Count)] : Guid.NewGuid().ToString();
         }
 
         if (Method == AnonymizationMethod.Uuid)
@@ -109,12 +106,20 @@ public abstract class AbstractAnonymizationService : IAnonymizationService
         }
 
         // REALISTIC
-        var realistic = GenerateRealistic(token);
-        while (string.Equals(realistic, token, StringComparison.OrdinalIgnoreCase))
+        for (var attempt = 0; attempt < MaxRealisticAttempts; attempt++)
         {
-            realistic = GenerateRealistic(token);
+            var realistic = GenerateRealistic(token);
+            if (!IsToken(realistic, token))
+                return realistic;
         }
-        return realistic;
+
+        // Some tokens can only produce themselves. A UUID never reveals the token.
+        return Guid.NewGuid().ToString();
+    }
+
+    private static bool IsToken(string value, string token)
+    {
+        return string.Equals(value, token, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Produces a single realistic replacement for <paramref name="token" />.</summary>
@@ -123,11 +128,51 @@ public abstract class AbstractAnonymizationService : IAnonymizationService
     /// <summary>Returns a random integer in <c>[min, max]</c> (inclusive).</summary>
     protected int GenerateInteger(int min, int max) => Random.Next(min, max + 1);
 
+    /// <summary>Returns a random string of <paramref name="length" /> digits.</summary>
+    protected string GenerateNumeric(int length)
+    {
+        return string.Concat(Enumerable.Range(0, length).Select(_ => RandomFrom('0', 10)));
+    }
+
     /// <summary>
-    ///     Returns a string of <paramref name="length" /> numeric characters. Mirrors the Java helper,
-    ///     whose single-character range produces all zeros.
+    ///     A random value with the token's shape: each digit is replaced with a random digit, each letter with a
+    ///     random letter of the same case (a letter with no case becomes a lower-case letter), and every other
+    ///     character, such as a hyphen, space, or parenthesis, is kept.
     /// </summary>
-    protected string GenerateNumeric(int length) => new('0', length);
+    protected string ReplaceLikeForLike(string token)
+    {
+        var sb = new StringBuilder(token.Length);
+
+        // By rune, so a letter outside the Basic Multilingual Plane is replaced rather than kept.
+        foreach (var rune in token.EnumerateRunes())
+        {
+            if (Rune.IsDigit(rune)) sb.Append(RandomFrom('0', 10));
+            else if (Rune.IsUpper(rune)) sb.Append(RandomFrom('A', 26));
+            else if (Rune.IsLetter(rune)) sb.Append(RandomFrom('a', 26));
+            else sb.Append(rune);
+        }
+
+        return sb.ToString();
+    }
+
+    private char RandomFrom(char first, int count) => (char)(first + Random.Next(count));
+
+    /// <summary>
+    ///     <paramref name="value" /> in the token's case: upper case when the token's letters are all upper case,
+    ///     capitalized when the token begins with an upper-case letter, and lower case otherwise.
+    /// </summary>
+    protected static string MatchCase(string token, string value)
+    {
+        if (value.Length == 0 || token.Length == 0)
+            return value;
+
+        if (token.Length > 1 && token.Any(char.IsLetter) && token == token.ToUpperInvariant())
+            return value.ToUpperInvariant();
+
+        return char.IsUpper(token[0])
+            ? char.ToUpperInvariant(value[0]) + value[1..].ToLowerInvariant()
+            : value.ToLowerInvariant();
+    }
 
     /// <summary>
     ///     Writes the digits of <paramref name="generated" /> into <paramref name="token" />'s format: each ASCII

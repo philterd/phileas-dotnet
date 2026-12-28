@@ -31,6 +31,6 @@ public class SurnameAnonymizationService : AbstractAnonymizationService
 
     protected override string GenerateRealistic(string token)
     {
-        return DataGenerator.Surnames().Random();
+        return MatchCase(token, DataGenerator.Surnames().Random());
     }
 }

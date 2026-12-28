@@ -31,13 +31,9 @@ public class IpAddressAnonymizationService : AbstractAnonymizationService
 
     protected override string GenerateRealistic(string token)
     {
-        if (token.Contains(":"))
-        {
-            return GenerateNumeric(4) + ":" + GenerateNumeric(4) + ":" + GenerateNumeric(4) + ":"
-                   + GenerateNumeric(4) + ":" + GenerateNumeric(4) + ":" + GenerateNumeric(4) + ":"
-                   + GenerateNumeric(4) + ":" + GenerateNumeric(4);
-        }
-        return GenerateNumeric(3) + "." + GenerateNumeric(3) + "." + GenerateNumeric(3) + "."
-               + GenerateNumeric(3);
+        // IPv6: eight groups of four hexadecimal digits. IPv4: four octets from 0 to 255.
+        return token.Contains(':')
+            ? string.Join(":", Enumerable.Range(0, 8).Select(_ => GenerateInteger(0, 0xffff).ToString("x4")))
+            : string.Join(".", Enumerable.Range(0, 4).Select(_ => GenerateInteger(0, 255)));
     }
 }

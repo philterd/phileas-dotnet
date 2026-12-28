@@ -32,6 +32,6 @@ public class VinAnonymizationService : AbstractAnonymizationService
 
     protected override string GenerateRealistic(string token)
     {
-        return new VinGenerator(Random).Random();
+        return new VinGenerator(Random, true).Random();
     }
 }

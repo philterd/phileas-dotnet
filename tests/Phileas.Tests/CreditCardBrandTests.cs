@@ -85,8 +85,8 @@ public class CreditCardBrandTests
     [Fact]
     public void WithValidationOff_TheShapeAloneIsEnough()
     {
-        // Documented consequence of detecting by shape: with the check disabled, any run of 13 to 16
-        // digits is redacted. This is the precision cost the option now carries.
+        // Documented consequence of detecting by shape: with the check disabled, any number of 12 to
+        // 19 digits is redacted. This is the precision cost the option now carries.
         var spans = Detect(new CreditCard { OnlyValidCreditCardNumbers = false },
             "order 1234567890123 end");
 
@@ -147,7 +147,7 @@ public class CreditCardBrandTests
         // 4-4-4-4, validated by Luhn alone, so a formatted number with no issuer prefix was redacted
         // while the same digits unformatted were not. Validation is now the same either way: issuer
         // prefix and checksum. A policy that wants the old reach can set onlyValidCreditCardNumbers
-        // to false, which keeps every run of 13 to 16 digits. See #102.
+        // to false, which keeps every number of 12 to 19 digits. See #102.
         Assert.Empty(Detect(new CreditCard(), "card " + formatted + " end"));
         Assert.Single(Detect(new CreditCard { OnlyValidCreditCardNumbers = false },
             "card " + formatted + " end"));
@@ -165,12 +165,12 @@ public class CreditCardBrandTests
     }
 
     [Theory]
-    [InlineData("411111111111", 0)] // 12 digits, below the window
+    [InlineData("411111111111", 0)] // 12 digits, too short for Visa
     [InlineData("4222222222222", 1)] // 13, the shortest card
-    [InlineData("4111111111111111", 1)] // 16, the longest
-    [InlineData("41111111111111111", 0)] // 17, above the window
-    [InlineData("4111111111111111111", 0)] // 19-digit cards are out of range, as in the Java filter
-    public void TheDetectionWindowIsThirteenToSixteenDigits(string number, int expected)
+    [InlineData("4111111111111111", 1)] // 16
+    [InlineData("41111111111111111", 0)] // 17, not a Visa length
+    [InlineData("4111111111111111111", 0)] // 19, fails Luhn
+    public void AVisaNumberMustHaveAVisaLength(string number, int expected)
     {
         Assert.Equal(expected, Detect(new CreditCard(), "card " + number + " end").Count);
     }

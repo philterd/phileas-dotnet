@@ -273,22 +273,39 @@ The JSON key for the filter strategies list is `canadaSinFilterStrategies`:
 
 ### Credit Card
 
-Detects credit and debit card numbers including Visa, Mastercard (both the `51-55` and `2221-2720`
-ranges), American Express, Diners Club, Discover, JCB, and UnionPay.
+Detects credit and debit card numbers. A number may have spaces or hyphens between its digits, in any
+grouping, so an American Express number printed `NNNN NNNNNN NNNNN` is recognized as readily as a card
+grouped four by four.
 
-Detection happens in two stages. The pattern matches any run of 13 to 16 digits, with spaces or
-hyphens allowed between them, and the issuer prefix is then checked along with the Luhn checksum as
-part of `OnlyValidCreditCardNumbers`. Keeping issuer prefixes out of the pattern is deliberate: when
-they were in it, a card whose range was not listed went undetected rather than merely unvalidated,
-which is the worse way for a redaction filter to fail.
+With `OnlyValidCreditCardNumbers`, the default, a number is detected when it passes the
+[Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) check and has the leading digits and length of one of
+these networks:
 
-A number is detected whatever grouping it is written in, so an American Express printed
-`NNNN NNNNNN NNNNN` is recognised as readily as a card grouped four by four. Numbers shorter than 13
-or longer than 16 digits are outside the window, which excludes the 19-digit forms some issuers use.
+| Network | Begins with | Digits |
+|---|---|---|
+| American Express | 34, 37 | 15 |
+| Diners Club | 300 to 305, 3095, 36, 38, 39 | 14 to 19 |
+| Discover | 6011, 644 to 649, 65 | 16 to 19 |
+| JCB | 35 | 16 to 19 |
+| JCB | 1800, 2131 | 15 |
+| Maestro | 5018, 5020, 5038, 5893, 6304, 6390, 67 | 12 to 19 |
+| Mastercard | 51 to 55, 2221 to 2720 | 16 |
+| Mir | 2200 to 2204 | 16 to 19 |
+| RuPay | 508, 60, 65, 81, 82 | 16 |
+| UnionPay | 62 | 16 to 19 |
+| Visa | 4 | 13, 16, 19 |
 
-The consequence is that `OnlyValidCreditCardNumbers` carries more weight than its name suggests. With
-it enabled, which is the default, only issuer-shaped numbers passing the checksum are redacted. With
-it disabled, every run of 13 to 16 digits is redacted, including order numbers and timestamps.
+Some numbers that are not cards pass these checks by chance, such as order, account, or transaction
+numbers. The share of random numbers detected ranges from about 0.1% for 12 digits to about 3% for 16.
+
+A security code that follows a card after only a space is sometimes redacted with it. For example,
+`4111 1111 1111 1111 003` passes the checks as a 19-digit Visa number, so the whole value is detected, where
+`4111 1111 1111 1111 123` is detected as the card alone. A comma or other punctuation between the card and
+the code keeps the code out of the span.
+
+With `OnlyValidCreditCardNumbers` set to `false`, any number of 12 to 19 digits is redacted, including order
+numbers, account numbers, and timestamps. Digits that follow a card after a space can be redacted with it, in
+whole or in part: with `4111 1111 1111 1111 12/27`, the `12` is redacted with the card and the `/27` is left.
 
 Setting `OnlyWordBoundaries` to `false` also costs throughput. The pattern then has to be tried at
 every offset inside a run of digits rather than only where one begins, so a document containing long
@@ -303,9 +320,9 @@ Identifiers = new Identifiers { CreditCard = new CreditCard() }
 
 | Property | JSON key | Default | Description |
 |---|---|---|---|
-| `OnlyValidCreditCardNumbers` | `onlyValidCreditCardNumbers` | `true` | Keep only numbers that carry a known issuer prefix **and** pass the Luhn checksum. Disabling it keeps every run of 13 to 16 digits. |
-| `OnlyWordBoundaries` | `onlyWordBoundaries` | `true` | Require the number to sit on a word boundary. Set to `false` to find a number embedded in a longer token, at the cost of precision and throughput. |
-| `IgnoreWhenInUnixTimestamp` | `ignoreWhenInUnixTimestamp` | `false` | Drop digit runs shaped like a thirteen-digit Unix timestamp in epoch milliseconds. Relevant mainly with `OnlyValidCreditCardNumbers` set to `false`, where any digit run of the right length is detected. |
+| `OnlyValidCreditCardNumbers` | `onlyValidCreditCardNumbers` | `true` | Keep only numbers that carry a known issuer prefix **and** pass the Luhn checksum. Disabling it keeps every number of 12 to 19 digits. |
+| `OnlyWordBoundaries` | `onlyWordBoundaries` | `true` | Require the number to sit on a word boundary. Set to `false` to find a number of 13 to 16 digits embedded in a longer token, at the cost of precision and throughput. Numbers of 12 or 17 to 19 digits are found only at word boundaries either way. |
+| `IgnoreWhenInUnixTimestamp` | `ignoreWhenInUnixTimestamp` | `false` | Drop digit runs that are, or begin with, a thirteen-digit Unix timestamp in epoch milliseconds. Relevant mainly with `OnlyValidCreditCardNumbers` set to `false`, where any digit run of the right length is detected. |
 
 ---
 

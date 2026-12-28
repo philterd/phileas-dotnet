@@ -103,15 +103,29 @@ public partial class Mod97Validator : ISpanValidator
         if (!IbanRegex().IsMatch(s) || s.Length < 5 || s.Length > 34)
             return false;
 
-        var rearranged = s[4..] + s[..4];
+        return IbanRemainder(s[4..] + s[..4]) == 1;
+    }
+
+    /// <summary>
+    ///     The two check digits for an IBAN with the given country code and account number (ISO 7064 MOD 97-10).
+    ///     Both may contain only ASCII letters and digits.
+    /// </summary>
+    internal static string IbanCheckDigits(string country, string account)
+    {
+        return (98 - IbanRemainder((account + country).ToUpperInvariant() + "00")).ToString("D2");
+    }
+
+    // The value modulo 97, with letters mapped to numbers (A=10 ... Z=35).
+    private static int IbanRemainder(string value)
+    {
         var numeric = new System.Text.StringBuilder();
-        foreach (var c in rearranged)
+        foreach (var c in value)
             if (c is >= '0' and <= '9')
                 numeric.Append(c);
             else
                 numeric.Append(10 + (c - 'A'));
 
-        return BigInteger.Parse(numeric.ToString()) % 97 == 1;
+        return (int)(BigInteger.Parse(numeric.ToString()) % 97);
     }
 
     [GeneratedRegex(@"\s")]
