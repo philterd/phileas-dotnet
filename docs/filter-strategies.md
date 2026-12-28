@@ -43,7 +43,7 @@ Every other filter type still falls back to `REDACT`.
 
 Replaces the token with a formatted label. The `redactionFormat` string may contain:
 
-- `%t` is replaced with the filter type name (e.g. `ssn`, `email-address`)
+- `%t` is replaced with the filter type name (e.g. `ssn`, `email-address`, or `id` for a custom identifier)
 - `%l` is replaced with the token's classification label: the custom identifier or dictionary classification, the tracking number carrier (e.g. `ups`), the PhEye label, or `US` for a passport number. Filters without a classification, including the driver's license filter, replace it with an empty string.
 - `%v` is replaced with the original text, exactly as it appears (a `%t` or `%l` inside it is not expanded). This keeps the sensitive value in the output, so use it to annotate text, not to redact it.
 
@@ -261,7 +261,7 @@ A policy that uses the strategy on an enabled filter is refused when it is loade
 
 These are the rules of redaction policy schema 1.5.0, whose `hmac` description defines them exactly. There is no option to turn them off, since two pipelines with different settings would make hashes that do not join.
 
-**Reproducing a replacement.** The Java port, from 4.7.0, gives the same hash for the same value and key, when every character of the value was assigned in Unicode 13.0 or earlier. The text around the hash can differ, because the ports have different names for some filter types: `%t` is `identifier` for a custom identifier here and `id` in Java. To compute the hash yourself:
+**Reproducing a replacement.** The Java port, from 4.7.0, gives the same hash for the same value and key, when every character of the value was assigned in Unicode 13.0 or earlier. The text around the hash can differ, because `%t` differs for a PhEye value: it is `ph-eye` here and the lowercase label, such as `person`, in Java. To compute the hash yourself:
 
 1. Normalize the value as above.
 2. Compute the HMAC-SHA256 of the value's UTF-8 bytes, with the key's UTF-8 bytes as the HMAC key.

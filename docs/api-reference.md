@@ -236,7 +236,7 @@ IList<Span> Span.ResolveOverlappingSpans(IList<Span> spans, string input);
 | `Hospital` | `"hospital"` |
 | `HospitalAbbreviation` | `"hospital-abbreviation"` |
 | `IbanCode` | `"iban-code"` |
-| `Identifier` | `"identifier"` |
+| `Identifier` | `"id"` |
 | `IpAddress` | `"ip-address"` |
 | `Itin` | `"itin"` |
 | `MacAddress` | `"mac-address"` |

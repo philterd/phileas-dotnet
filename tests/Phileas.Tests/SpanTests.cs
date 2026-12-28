@@ -368,7 +368,7 @@ public class SpanTests
         var result = new FilterService().Filter(policy, "ctx", 0, "xx AB12CD34 yy");
 
         Assert.Equal(2, result.Spans.Count);
-        Assert.Equal("xx {{{REDACTED-identifier}}}{{{REDACTED-identifier}}} yy", result.FilteredText);
+        Assert.Equal("xx {{{REDACTED-id}}}{{{REDACTED-id}}} yy", result.FilteredText);
     }
 
     [Fact]

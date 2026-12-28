@@ -141,7 +141,7 @@ namespace Phileas.Tests
 
             WordDocumentRedactor.Redact(input, output, FilterWith(MrnPolicy));
 
-            Assert.Equal("Chart {{{REDACTED-identifier}}} reviewed", Render(output));
+            Assert.Equal("Chart {{{REDACTED-id}}} reviewed", Render(output));
         }
 
         [Fact]

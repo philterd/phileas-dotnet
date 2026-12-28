@@ -1180,7 +1180,7 @@ word, a multi-word cue word as a phrase, and may be followed by punctuation such
 `Member#: 123456` matches the cue word `member #`. Punctuation ending the cue word is optional in the text, so
 `serial no.` matches `Serial No:` and `Serial No`, and a cue word of punctuation alone, such as `#`, counts. A
 token is a run of non-whitespace, except that `#` starts a new one, and a punctuation-only token counts toward
-the window. The cue word itself is not redacted, and the span keeps the `identifier` filter type and the
+the window. The cue word itself is not redacted, and the span keeps the `id` filter type and the
 configured `classification`. An empty list, or a blank cue word, is refused when the filter is built, since no
 value could follow it. In a PDF the cue word may be on an earlier line of the same page; a page is filtered as
 one text, so the window crosses line breaks but not pages. Word documents are filtered one paragraph at a time

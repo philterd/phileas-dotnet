@@ -138,7 +138,7 @@ public sealed class PolicyFilesTests : IDisposable
             Filter("123-45-6789 and 123-45-6780", new { ssn = new { ignoredFiles = new[] { ssn } } }));
         Assert.Equal("Johnson and {{{REDACTED-surname}}}",
             Filter("Johnson and Smith", new { surname = new { ignoredFiles = new[] { names } } }));
-        Assert.Equal("EMP-1 and {{{REDACTED-identifier}}}", Filter("EMP-1 and EMP-2", new
+        Assert.Equal("EMP-1 and {{{REDACTED-id}}}", Filter("EMP-1 and EMP-2", new
         {
             identifiers = new[] { new { pattern = @"EMP-\d", classification = "employee", ignoredFiles = new[] { Write("ids.txt", "EMP-1") } } }
         }));

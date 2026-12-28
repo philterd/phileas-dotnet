@@ -81,7 +81,7 @@ public class Last4StrategyTests
     [Theory]
     [InlineData("Mu\u00F1oz", "u\u00F1oz")] // one character for the n and its tilde
     [InlineData("Mun\u0303oz", "un\u0303oz")] // the tilde as a combining mark
-    [InlineData("n\u0303-\u0303abc", "{{{REDACTED-identifier}}}")] // four letters; marks are not counted
+    [InlineData("n\u0303-\u0303abc", "{{{REDACTED-id}}}")] // four letters; marks are not counted
     [InlineData("\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF",
         "\U0001D7CF\U0001D7CF\U0001D7CF\U0001D7CF")] // digits of two chars each
     [InlineData("x1234", "1234")] // a label matched as part of the value is counted

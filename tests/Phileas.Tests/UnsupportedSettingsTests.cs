@@ -86,7 +86,7 @@ public class UnsupportedSettingsTests
         var policy = PolicySerializer.DeserializeFromJson(
             """{"metadata":{"tabular":"x"},"identifiers":{"identifiers":[{"classification":"npi","pattern":"\\bNPI-[0-9]+\\b"}]}}""");
 
-        Assert.Equal("{{{REDACTED-identifier}}} signed",
+        Assert.Equal("{{{REDACTED-id}}} signed",
             new FilterService().Filter(policy, "ctx", 0, "NPI-12 signed").FilteredText);
     }
 

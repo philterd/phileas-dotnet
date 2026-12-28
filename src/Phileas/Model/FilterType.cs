@@ -170,7 +170,7 @@ public static class FilterTypeExtensions
             FilterType.Hospital => "hospital",
             FilterType.HospitalAbbreviation => "hospital-abbreviation",
             FilterType.IbanCode => "iban-code",
-            FilterType.Identifier => "identifier",
+            FilterType.Identifier => "id",
             FilterType.IpAddress => "ip-address",
             FilterType.Itin => "itin",
             FilterType.MacAddress => "mac-address",

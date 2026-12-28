@@ -59,7 +59,7 @@ public class RedactionFormatPlaceholderTests
     [Fact]
     public void CustomIdentifier_KeepsItsClassification()
     {
-        Assert.Equal("Record [identifier|mrn|MRN 00482913] ok",
+        Assert.Equal("Record [id|mrn|MRN 00482913] ok",
             Filter(CustomIdentifier("MRN \\\\d{8}", "mrn"), "Record MRN 00482913 ok"));
     }
 
@@ -83,7 +83,7 @@ public class RedactionFormatPlaceholderTests
     public void Value_IsInsertedLiterally()
     {
         // $ and \ are not substitution syntax, and a %l or %t in the text is not expanded.
-        Assert.Equal("Id [identifier|custom-identifier|ID:a$1\\b%l%t] ok",
+        Assert.Equal("Id [id|custom-identifier|ID:a$1\\b%l%t] ok",
             Filter(CustomIdentifier("ID:\\\\S+", null), "Id ID:a$1\\b%l%t ok"));
     }
 

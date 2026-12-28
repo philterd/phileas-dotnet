@@ -263,7 +263,7 @@ The `identifiers.identifiers` array holds custom regex-based identifiers. Each d
 
 | Property | JSON key | Type | Default | Description |
 |---|---|---|---|---|
-| `Classification` | `classification` | `string` | `custom-identifier` | Label applied to matches (used as the filter type). |
+| `Classification` | `classification` | `string` | `custom-identifier` | Label applied to matches: `%l` in a `redactionFormat`, and `type` in a condition. The filter type name, `%t`, is always `id`. |
 | `Pattern` | `pattern` | `string` | `\b[A-Z0-9_-]{6,}\b` | The regular expression to match. |
 | `CaseSensitive` | `caseSensitive` | `bool` | `true` | Whether matching is case-sensitive. |
 | `GroupNumber` | `groupNumber` | `int` | `0` | The capture group to extract as the matched value (`0` is the whole match). |

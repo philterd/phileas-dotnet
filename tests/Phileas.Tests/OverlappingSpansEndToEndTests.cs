@@ -146,7 +146,7 @@ public class OverlappingSpansEndToEndTests
             }
         };
 
-        Assert.Equal("Passed\naway {{{REDACTED-identifier}}}/2/1***",
+        Assert.Equal("Passed\naway {{{REDACTED-id}}}/2/1***",
             Filter(policy, "Passed\naway Ref: 1/2/1990"));
     }
 
