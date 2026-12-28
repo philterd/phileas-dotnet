@@ -241,7 +241,17 @@ public class Span
     /// </summary>
     public void ReplaceTrimmedText()
     {
-        if (MatchedText == null || Replacer == null)
+        if (MatchedText != null)
+            RemakeReplacement();
+    }
+
+    /// <summary>
+    ///     Makes this span's replacement again from its current text. The replacement is kept if the filter set no
+    ///     <see cref="Replacer" />.
+    /// </summary>
+    internal void RemakeReplacement()
+    {
+        if (Replacer == null)
             return;
 
         var remade = Replacer(Text);

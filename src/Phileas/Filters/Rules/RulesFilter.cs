@@ -146,12 +146,17 @@ public abstract class RulesFilter : AbstractFilter
     /// <returns>The refined list of spans.</returns>
     protected IList<Span> PostFilter(IList<Span> spans, string input)
     {
+        var matched = spans.Select(span => (Span: span, span.Text)).ToList();
         if (PostFiltersConfig.RemoveTrailingNewLines)
             spans = TrailingNewLinesPostFilter.Apply(spans);
         if (PostFiltersConfig.RemoveTrailingPeriods)
             spans = TrailingPeriodPostFilter.Apply(spans);
         if (PostFiltersConfig.RemoveTrailingSpaces)
             spans = TrailingSpacePostFilter.Apply(spans);
+        // The replacement was made from the text before it was trimmed. See #345.
+        foreach (var (span, text) in matched)
+            if (span.Text.Length > 0 && span.Text != text)
+                span.RemakeReplacement();
         spans = IgnoredTermsPostFilter.Apply(spans, Ignored);
         spans = IgnoredPatternsPostFilter.Apply(spans, IgnoredPatterns, RegexTimeout, RecordRegexTimeout);
         return spans;

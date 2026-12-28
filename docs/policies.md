@@ -404,13 +404,13 @@ var policy = new Policy
 
 ## PostFilters
 
-`PostFilters` (on `Config.PostFilters`) controls lightweight cleanup applied to each replaced token after the strategy produces a replacement value.
+`PostFilters` (on `Config.PostFilters`) controls what is trimmed from the end of each detected value. A trimmed character stays in the output and is not part of the span, and the replacement is made from the trimmed value, so `Acme Inc.` and `Acme Inc` get the same hash. Values found by a custom identifier, a section, or PhEye are not trimmed.
 
 | Property | JSON key | Type | Default | Description |
 |---|---|---|---|---|
-| `RemoveTrailingPeriods` | `removeTrailingPeriods` | `bool` | `true` | Strip trailing period characters from the replacement. |
-| `RemoveTrailingSpaces` | `removeTrailingSpaces` | `bool` | `true` | Strip trailing whitespace from the replacement. |
-| `RemoveTrailingNewLines` | `removeTrailingNewLines` | `bool` | `true` | Strip trailing newline characters from the replacement. |
+| `RemoveTrailingPeriods` | `removeTrailingPeriods` | `bool` | `true` | Leave periods at the end of a value out of it. |
+| `RemoveTrailingSpaces` | `removeTrailingSpaces` | `bool` | `true` | Leave spaces at the end of a value out of it. |
+| `RemoveTrailingNewLines` | `removeTrailingNewLines` | `bool` | `true` | Leave line breaks at the end of a value out of it. |
 
 ```csharp
 var policy = new Policy
