@@ -165,10 +165,10 @@ public class DateFilterTests
     [Theory]
     [InlineData("13/13/2020")] // neither value is a valid month
     [InlineData("32/01/2020")] // day out of range
-    public void Filter_DoesNotDetect_ImpossibleNumericDate(string input)
+    public void Filter_DetectsAnImpossibleNumericDate_UnlessOnlyValidDates(string input)
     {
-        var result = CreateFilter().Filter(CreatePolicy(), "test", 0, input);
-        Assert.Empty(result.Spans);
+        Assert.Equal(input, Assert.Single(CreateFilter().Filter(CreatePolicy(), "test", 0, input).Spans).Text);
+        Assert.Empty(CreateFilter(onlyValidDates: true).Filter(CreatePolicy(), "test", 0, input).Spans);
     }
 
     [Fact]

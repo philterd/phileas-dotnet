@@ -27,6 +27,8 @@ public class VinFilter : RegexFilter
     /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "vin", "car", "truck", "vehicle", "automobile" };
 
+    // Unlike Phileas for Java, the check digit is not checked: a mistyped VIN, or one from a country that does not use check
+    // digits, can still identify a vehicle.
     private static readonly Analyzer VinAnalyzer = new(ContextualTerms,
         new FilterPattern.Builder().WithPattern(@"\b[A-HJ-NPR-Z0-9]{17}\b").WithInitialConfidence(0.90).Build()
     );

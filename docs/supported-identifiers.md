@@ -362,10 +362,14 @@ Detects dates in common written and numeric forms.
 | Day first, month name | `15 January 1990`, `15 Jan 1990`, `15 Jan. 1990`, `15-Jan-1990`, `15/Jan/1990`, `15.Jan.1990`, `15-January-1990` |
 | Day first, month name, comma | `27 March, 1965`, `3 Mar, 2020`, `27 Mar., 1965` |
 | Day first with an ordinal | `27th March 1965`, `1st May, 2020`, `22nd Dec, 2099`, `31st-Oct-2025` |
-| Month first, numeric | `01/15/1990`, `01-15-1990`, `01.15.1990`, and the same with a two-digit year |
-| Day first, numeric | `15/01/1990`, `15-01-1990`, `15.01.1990`, and the same with a two-digit year |
+| Month first, numeric | `01/15/1990`, `01-15-1990`, `01.15.1990`, and the same with a two-digit year or any other four-digit year, such as `01/15/1890` |
+| Day first, numeric | `15/01/1990`, `15-01-1990`, `15.01.1990`, and the same with a two-digit year or any other four-digit year |
 | Year first, numeric | `1990-01-15`, `1990/01/15`, `1990.01.15`, and the same with any other four-digit year, such as `1875-01-15` |
 | ISO 8601 timestamp | `2024-06-01T09:30:00Z` (the date part is the span; the time is left alone) |
+
+A numeric date with an impossible month or day, such as `02-35-19` or `32/01/2020`, is also detected, since it is more likely a
+mistyped date than anything else. Set `onlyValidDates` to `true` to leave it out. Such a date, or one with a year outside 1900
+to 2099, is not detected inside a longer run of numbers with the same separator, such as `40.50.60.70`.
 
 A day and a month name may be separated by a space, `-`, `/` or `.`, and both separators in the date
 must be the same character, except that after a space the year may follow `, ` (a comma and one
@@ -1196,7 +1200,8 @@ Identifiers = new Identifiers { Url = new Url() }
 
 ### VIN
 
-Detects 17-character Vehicle Identification Numbers.
+Detects 17-character Vehicle Identification Numbers. The check digit is not checked, so a mistyped VIN, or one from a country
+that does not use check digits, is also detected. Phileas for Java leaves out a VIN whose check digit is wrong.
 
 ```csharp
 Identifiers = new Identifiers { Vin = new Vin() }

@@ -105,8 +105,16 @@ public class DateFilter : RegexFilter
         // it can carry the exact date format used to validate the match when onlyValidDates is enabled.
         foreach (var (regexDelimiter, formatDelimiter) in new[] { (@"\/", "/"), (@"\-", "-"), (@"\.", ".") })
         {
+            // Any four-digit year. A date with one outside 1900 to 2099, or with an impossible month or day, is more often
+            // part of a longer number, so another group of digits before or after it rules it out. Phileas for Java
+            // looks only after it, so it takes the "50.60.70" in "40.50.60.70".
+            var notAfterDigits = $@"(?<!\d{regexDelimiter})";
+            var notBeforeDigits = $@"(?!{regexDelimiter}\d)";
+            var anyShape = $@"\d{{1,2}}{regexDelimiter}\d{{1,2}}{regexDelimiter}";
+            var year = $@"(?:(?:19|20)\d{{2}}\b|\d{{4}}\b{notBeforeDigits}(?<={notAfterDigits}\b{anyShape}\d{{4}}))";
+
             patterns.Add(new FilterPattern.Builder()
-                .WithPattern($@"\b{month}{regexDelimiter}{day}{regexDelimiter}(19|20)\d{{2}}\b")
+                .WithPattern($@"\b{month}{regexDelimiter}{day}{regexDelimiter}{year}")
                 .WithInitialConfidence(0.75)
                 .WithFormat($"M{formatDelimiter}d{formatDelimiter}yyyy")
                 .Build());
@@ -123,7 +131,7 @@ public class DateFilter : RegexFilter
             // matches exactly one ordering. Genuinely ambiguous dates (e.g. 03/04/1981) match both and
             // are collapsed by DropOverlappingSpans.
             patterns.Add(new FilterPattern.Builder()
-                .WithPattern($@"\b{day}{regexDelimiter}{month}{regexDelimiter}(19|20)\d{{2}}\b")
+                .WithPattern($@"\b{day}{regexDelimiter}{month}{regexDelimiter}{year}")
                 .WithInitialConfidence(0.75)
                 .WithFormat($"d{formatDelimiter}M{formatDelimiter}yyyy")
                 .Build());
@@ -145,13 +153,21 @@ public class DateFilter : RegexFilter
                 .WithFormat($"yyyy{formatDelimiter}MM{formatDelimiter}dd")
                 .Build());
 
-            // The same with any other year, such as 1875 or 2205, as in Phileas for Java. Four digits outside 1900 to 2099
-            // are more often part of a longer number, so another group of digits after the date rules it out.
+            // The same with any other year, such as 1875, or an impossible month or day, such as 1990-12-45.
             patterns.Add(new FilterPattern.Builder()
-                .WithPattern($@"\b(?!19|20)\d{{4}}{regexDelimiter}{paddedMonth}{regexDelimiter}{paddedDay}{isoDateEnd}" +
-                             $@"(?!{regexDelimiter}\d)")
+                .WithPattern($@"{notAfterDigits}\b\d{{4}}{regexDelimiter}\d{{2}}{regexDelimiter}\d{{2}}{isoDateEnd}" +
+                             notBeforeDigits)
                 .WithInitialConfidence(0.75)
                 .WithFormat($"yyyy{formatDelimiter}MM{formatDelimiter}dd")
+                .Build());
+
+            // The shape of a date with an impossible month or day, such as 02-35-19, as in Phileas for Java. It is more
+            // likely a mistyped date than anything else. Last, so a real date keeps the format of a pattern above, and
+            // onlyValidDates drops it.
+            patterns.Add(new FilterPattern.Builder()
+                .WithPattern($@"{notAfterDigits}\b{anyShape}\d{{2,4}}\b{notBeforeDigits}")
+                .WithInitialConfidence(0.75)
+                .WithFormat($"M{formatDelimiter}d{formatDelimiter}yyyy")
                 .Build());
         }
 

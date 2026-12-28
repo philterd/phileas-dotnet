@@ -366,12 +366,6 @@
       "issue": "https://github.com/philterd/phileas-dotnet/issues/261"
     },
     {
-      "id": "date/impossible-month-with-time",
-      "reason": "not-implemented",
-      "issue": "https://github.com/philterd/phileas-dotnet/issues/162",
-      "note": "No issue of its own yet."
-    },
-    {
       "id": "date/lowercase-month",
       "reason": "not-implemented",
       "issue": "https://github.com/philterd/phileas-dotnet/issues/179"
@@ -468,11 +462,6 @@
     },
     {
       "id": "date/month-year-numeric",
-      "reason": "not-implemented",
-      "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
-    },
-    {
-      "id": "date/nineteenth-century-year",
       "reason": "not-implemented",
       "issue": "https://github.com/philterd/phileas-dotnet/issues/259"
     },
@@ -1973,15 +1962,13 @@
     },
     {
       "id": "vin/negative-bad-check-digit",
-      "reason": "divergent-behavior",
-      "issue": "https://github.com/philterd/phileas-dotnet/issues/162",
-      "note": "No issue of its own yet."
+      "reason": "wontfix",
+      "note": "Kept on purpose: a mistyped VIN, or one from a country that does not use check digits, can still identify a vehicle."
     },
     {
       "id": "vin/negative-bad-check-digit-x",
-      "reason": "divergent-behavior",
-      "issue": "https://github.com/philterd/phileas-dotnet/issues/162",
-      "note": "No issue of its own yet."
+      "reason": "wontfix",
+      "note": "Kept on purpose: a mistyped VIN, or one from a country that does not use check digits, can still identify a vehicle."
     },
     {
       "id": "zip-code/negative-decimal-places",
