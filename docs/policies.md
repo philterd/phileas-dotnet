@@ -408,7 +408,7 @@ var policy = new Policy
 
 | Property | JSON key | Type | Default | Description |
 |---|---|---|---|---|
-| `RemoveTrailingPeriods` | `removeTrailingPeriods` | `bool` | `true` | Leave periods at the end of a value out of it. |
+| `RemoveTrailingPeriods` | `removeTrailingPeriods` | `bool` | `true` | Leave periods at the end of a value out of it, except in a [street address](supported-identifiers.md#street-address). |
 | `RemoveTrailingSpaces` | `removeTrailingSpaces` | `bool` | `true` | Leave spaces at the end of a value out of it. |
 | `RemoveTrailingNewLines` | `removeTrailingNewLines` | `bool` | `true` | Leave line breaks at the end of a value out of it. |
 

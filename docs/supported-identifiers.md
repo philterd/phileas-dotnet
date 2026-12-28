@@ -928,6 +928,11 @@ The JSON key for the filter strategies list is `ssnFilterStrategies`:
 
 Detects US street addresses (e.g. `123 Main St`, `456 Oak Ave Apt 7`).
 
+A period after an abbreviated street type is part of the address, also at the end of a sentence, so in
+`Mail it to 4567 Oak Ave.` the span is `4567 Oak Ave.`, whatever `config.postFilters.removeTrailingPeriods` is. A period after
+a full street type ends the sentence and is left out, so in `Please use 123 Main Street.` the span is `123 Main Street`,
+unless a unit with a number follows it, as in `123 Main Street. Apt 4B`.
+
 ```csharp
 Identifiers = new Identifiers { StreetAddress = new StreetAddress() }
 ```

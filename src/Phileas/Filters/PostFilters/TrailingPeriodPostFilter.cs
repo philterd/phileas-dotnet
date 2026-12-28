@@ -21,6 +21,7 @@ namespace Phileas.Filters.PostFilters;
 /// <summary>
 ///     Post-filter that removes trailing period characters from the end of each matched entity's text,
 ///     adjusting the character end index accordingly. Spans that become empty after trimming are discarded.
+///     A street address keeps its period, which its filter takes only as part of an abbreviation, as in "Oak Ave.".
 /// </summary>
 public static class TrailingPeriodPostFilter
 {
@@ -37,7 +38,7 @@ public static class TrailingPeriodPostFilter
         foreach (var span in spans)
         {
             var text = span.Text;
-            if (!string.IsNullOrEmpty(text))
+            if (!string.IsNullOrEmpty(text) && span.FilterType != FilterType.StreetAddress)
             {
                 var trimCount = text.Length - text.TrimEnd('.').Length;
                 if (trimCount > 0)

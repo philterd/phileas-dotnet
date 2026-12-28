@@ -30,7 +30,7 @@ public class TrimmedReplacementTests
     private static string Dictionary(string strategy, string options = "") =>
         $"\"dictionaries\":[{{\"terms\":[\"Acme Inc.\",\"Acme Inc\"]{options},\"customFilterStrategies\":[{strategy}]}}]";
 
-    private static string Street(string strategy) => $"\"streetAddress\":{{\"streetAddressFilterStrategies\":[{strategy}]}}";
+    private static string Age(string strategy) => $"\"age\":{{\"ageFilterStrategies\":[{strategy}]}}";
 
     [Fact]
     public void AMaskIsAsLongAsTheTrimmedValue()
@@ -39,7 +39,7 @@ public class TrimmedReplacementTests
         Assert.Equal("at ********. today", Filter(Dictionary(mask), "at Acme Inc. today").FilteredText);
         Assert.Equal("at ********. today",
             Filter(Dictionary(mask, ",\"fuzzy\":true,\"sensitivity\":\"medium\""), "at Acma Inc. today").FilteredText);
-        Assert.Equal("At ***********.", Filter(Street(mask), "At 100 Main St.").FilteredText);
+        Assert.Equal("He is ****** today", Filter(Age(mask), "He is 45 yrs today").FilteredText);
     }
 
     [Theory]
@@ -50,14 +50,14 @@ public class TrimmedReplacementTests
         var json = $"{{\"strategy\":\"{strategy}\"}}";
         Assert.Equal(Assert.Single(Filter(Dictionary(json), "at Acme Inc today").Spans).Replacement,
             Assert.Single(Filter(Dictionary(json), "at Acme Inc. today").Spans).Replacement);
-        Assert.Equal(Assert.Single(Filter(Street(json), "At 100 Main St today").Spans).Replacement,
-            Assert.Single(Filter(Street(json), "At 100 Main St. today").Spans).Replacement);
+        Assert.Equal(Assert.Single(Filter(Age(json), "He is 45 yrs").Spans).Replacement,
+            Assert.Single(Filter(Age(json), "He is 45 yrs.\nok").Spans).Replacement);
     }
 
     [Fact]
     public void AValueThatIsNotTrimmedKeepsItsPeriod()
     {
-        Assert.Equal("At ************", Filter(Street("{\"strategy\":\"MASK\"}"), "At 100 Main St.",
+        Assert.Equal("at *********", Filter(Dictionary("{\"strategy\":\"MASK\"}", ",\"fuzzy\":true,\"sensitivity\":\"medium\"").Replace(",\"Acme Inc\"", ""), "at Acma Inc.",
             "{\"postFilters\":{\"removeTrailingPeriods\":false}}").FilteredText);
     }
 
@@ -73,10 +73,10 @@ public class TrimmedReplacementTests
     {
         const string key = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
         var policy = PolicySerializer.DeserializeFromJson(
-            $"{{\"fpe\":{{\"key\":\"{key}\",\"tweak\":\"d8e7920afa330a73\"}},\"identifiers\":{{{Street("{\"strategy\":\"FPE_ENCRYPT_REPLACE\"}")}}}}}");
-        var with = Assert.Single(new FilterService().Filter(policy, "context", 0, "At 1000 Main St.").Spans);
-        var without = Assert.Single(new FilterService().Filter(policy, "context", 0, "At 1000 Main St").Spans);
+            $"{{\"fpe\":{{\"key\":\"{key}\",\"tweak\":\"d8e7920afa330a73\"}},\"identifiers\":{{{Dictionary("{\"strategy\":\"FPE_ENCRYPT_REPLACE\"}").Replace("Acme", "Acme 441763")}}}}}");
+        var with = Assert.Single(new FilterService().Filter(policy, "context", 0, "at Acme 441763 Inc.").Spans);
+        var without = Assert.Single(new FilterService().Filter(policy, "context", 0, "at Acme 441763 Inc").Spans);
         Assert.Equal(without.Replacement, with.Replacement);
-        Assert.Equal("1000 Main St".Length, with.Replacement.Length);
+        Assert.Equal("Acme 441763 Inc".Length, with.Replacement.Length);
     }
 }

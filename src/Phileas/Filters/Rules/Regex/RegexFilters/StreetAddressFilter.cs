@@ -37,9 +37,23 @@ public class StreetAddressFilter : RegexFilter
         @"Gardens|Garden|Gdns|Commons|Manor|Mnr|Ridge|Rdg|Point|Pt|Grove|Grv|Alley|Aly|" +
         @"Cove|Cv|Bend|Bnd|Loop|Pike|Path|Mews|Row|Run|Walk|Close)";
 
+    // The street types that are abbreviations, so a period after one is part of the word.
+    private const string AbbreviatedStreetType =
+        @"(?:St|Ave|Blvd|Dr|Rd|Ln|Ct|Pl|Cir|Hwy|Pkwy|Sq|Trl|Ter|Tpke|Expy|Fwy|Xing|Cres|Plz|Lndg|Gdns|Mnr|Rdg|" +
+        @"Pt|Grv|Aly|Cv|Bnd)";
+
+    private const string UnitWord = @"(?:Apt|Apartment|Suite|Ste|Unit|Bldg|Building|Floor|Fl|Room|Rm)";
+
+    // The period after the street type. After an abbreviation, as in "Oak Ave.", it is part of the word. After a full
+    // word, as in "Main Street.", it ends the sentence and is left out, unless a unit with a digit follows it, as in
+    // "Main Street. Apt 4B". In "Main Street. Unit tests pass", none does. See #297.
+    private const string StreetTypePeriod =
+        @"(?:(?<=\b" + AbbreviatedStreetType + @")\.|" +
+        @"\.(?=\s+" + UnitWord + @"(?![A-Za-z])\.?\s*#?\s*[A-Za-z]*\d[A-Za-z0-9-]*\b|\s*#\s*\d))?";
+
     // Optional secondary unit designator, folded into the span (e.g. "Apt 4B", "Suite 200", ", Unit 12", "#5").
     private const string Unit =
-        @"(?:[,\s]+(?:Apt|Apartment|Suite|Ste|Unit|Bldg|Building|Floor|Fl|Room|Rm|#)\.?\s*#?\s*[A-Za-z0-9-]+)?";
+        @"(?:[,\s]+(?:" + UnitWord + @"|#)\.?\s*#?\s*[A-Za-z0-9-]+)?";
 
     // House number (with optional range/letter, e.g. 123, 123-125, 123A), optional pre-directional, 1-5
     // street-name words (allowing ordinals like "5th" and saint/abbreviated forms like "St. Charles"),
@@ -48,8 +62,8 @@ public class StreetAddressFilter : RegexFilter
         @"\b\d{1,6}(?:-\d{1,6})?[A-Za-z]?\s+" +
         @"(?:" + Directional + @"\s+)?" +
         @"(?:[A-Za-z0-9'.-]+\s+){1,5}" +
-        StreetType + @"\b\.?" +
-        @"(?:\s+" + Directional + @")?" +
+        StreetType + @"\b" + StreetTypePeriod +
+        @"(?:\s+" + Directional + @"\b)?" +
         Unit;
 
     // Post office box, e.g. "PO Box 1234", "P.O. Box 56", "Post Office Box 789".
