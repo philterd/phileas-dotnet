@@ -27,7 +27,12 @@ public class StreetAddressFilter : RegexFilter
 {
     // A leading or trailing directional (pre-name "123 N Main St" or post-suffix quadrant "Main St NW").
     private const string Directional =
-        @"(?:NE|NW|SE|SW|N|S|E|W|North|South|East|West|Northeast|Northwest|Southeast|Southwest)";
+        "(?:Northeast|Northwest|Southeast|Southwest|North|South|East|West|NE|NW|SE|SW|N|S|E|W)";
+
+    // A directional after the street type is a whole word, so the start of "serves" or "Wednesday" is not one. Unlike in
+    // Java, neither is the first letter of "E-mail", "N/A", "w/", or "S&P". Only these, since other punctuation can
+    // follow a real one, as in "'12 Oak Street N'" and "12 Oak Street N-Apt 4". See #239.
+    private const string TrailingDirectional = @"(?!E-mail|N/A\b|(?-i:w/)|S&P\b)" + Directional + @"\b";
 
     // Recognized street-type tokens (longer forms before their abbreviations so the fuller match wins).
     private const string StreetType =
@@ -80,7 +85,7 @@ public class StreetAddressFilter : RegexFilter
         "(?:" + Directional + Space + "+)?" +
         "(?:[A-Za-z0-9'.-]+" + Space + "+){1,5}" +
         StreetType + @"\b" + StreetTypePeriod +
-        "(?:" + Space + "+" + Directional + @"\b)?" +
+        "(?:" + Space + "+" + TrailingDirectional + ")?" +
         Unit;
 
     // Post office box, e.g. "PO Box 1234", "P.O. Box 56", "Post Office Box 789".
