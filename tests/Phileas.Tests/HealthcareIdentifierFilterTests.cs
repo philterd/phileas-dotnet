@@ -23,7 +23,7 @@ using Xunit;
 
 namespace Phileas.Tests;
 
-// #218: NPIs, DEA numbers, and MBIs, as in the Java port (philterd/phileas#456). Every number is invented.
+// #218: NPIs, DEA numbers, and MBIs, as in Phileas for Java (philterd/phileas#456). Every number is invented.
 public class HealthcareIdentifierFilterTests
 {
     private static TextFilterResult Filter(string identifiers, string text) => new FilterService().Filter(

@@ -35,7 +35,7 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 /// </summary>
 public class DateFilter : RegexFilter
 {
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "date", "day", "birthdate", "dob", "d.o.b." };
 
     private static readonly Analyzer DateAnalyzer = new(ContextualTerms, BuildPatterns());

@@ -28,7 +28,7 @@ namespace Phileas.Tests;
 
 /// <summary>
 ///     A random date shift with the CONTEXT replacement scope, and the 30-day minimum on a random shift.
-///     See philterd/phileas-dotnet#202 and, for the Java port, philterd/phileas#514 and philterd/phileas#518.
+///     See philterd/phileas-dotnet#202 and, for Phileas for Java, philterd/phileas#514 and philterd/phileas#518.
 /// </summary>
 public class DateShiftContextTests
 {

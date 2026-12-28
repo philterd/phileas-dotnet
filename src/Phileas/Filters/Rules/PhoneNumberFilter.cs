@@ -39,7 +39,7 @@ public class PhoneNumberFilter : RulesFilter
 {
     // A fully NANP-formatted number (optional country code, 3-3-4 grouping). A found number that matches is
     // scored highest; other found numbers are scored by length, mirroring the Java PhoneNumberRulesFilter.
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "phone", "telephone", "fax", "cell", "mobile" };
 
     private static readonly SysRegex NanpPattern =

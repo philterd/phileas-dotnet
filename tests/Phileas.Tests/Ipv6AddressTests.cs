@@ -74,7 +74,7 @@ public class Ipv6AddressTests
     [InlineData("file10.0.0.1.txt", "10.0.0.1")]
     public void AnIpv4AddressAbuttingText_IsStillDetected(string input, string address)
     {
-        // Still redacted, because it may well be an address. It reports 0.9, the Java port's confidence
+        // Still redacted, because it may well be an address. It reports 0.9, Phileas for Java's confidence
         // for any IPv4 address, rather than a lower one of its own (philterd/phileas-dotnet#159).
         var span = Assert.Single(Detect("x " + input + " y"));
 

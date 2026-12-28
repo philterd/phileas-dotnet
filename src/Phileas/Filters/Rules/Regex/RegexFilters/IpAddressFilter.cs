@@ -31,7 +31,7 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 ///     <para>
 ///         An IPv4 address with a letter or underscore against it, such as the <c>1.2.3.4</c> of
 ///         <c>v1.2.3.4</c>, is still detected, by a second pattern that only requires no digit on either
-///         side. Both report 0.9, the Java port's confidence for any IPv4 address
+///         side. Both report 0.9, Phileas for Java's confidence for any IPv4 address
 ///         (philterd/phileas-dotnet#159).
 ///     </para>
 /// </summary>
@@ -46,7 +46,7 @@ public class IpAddressFilter : RegexFilter
     ///     the same offsets is not added again. Only an address that abuts other text is found by the
     ///     relaxed form.
     /// </summary>
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "ipv4", "ipv6", "ip", "ip address" };
 
     private static readonly Analyzer IpAnalyzer = new(ContextualTerms,

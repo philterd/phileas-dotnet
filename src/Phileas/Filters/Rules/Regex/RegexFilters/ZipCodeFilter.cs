@@ -27,7 +27,7 @@ public class ZipCodeFilter : RegexFilter
 {
     // With a required delimiter the +4 extension must be dash-separated and the match is high confidence;
     // without it the extension may be undelimited and the match is lower confidence. Mirrors Java's ZipCodeFilter.
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "zip", "zipcode", "postal" };
 
     // Five digits joined by a hyphen to a letter or digit before them, as in a case number like 2026-00847

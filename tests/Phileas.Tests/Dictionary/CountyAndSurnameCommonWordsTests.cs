@@ -25,7 +25,7 @@ using Xunit;
 namespace Phileas.Tests.Dictionary;
 
 // A bundled county or surname that is also a common word, such as "Cook" or "Brown", is reported only where it is used
-// as one, as in the Java port (philterd/phileas#702 and philterd/phileas#703).
+// as one, as in Phileas for Java (philterd/phileas#702 and philterd/phileas#703).
 public class CountyAndSurnameCommonWordsTests
 {
     private static string Found(string text, string filter, object options) => string.Join(',', new FilterService()

@@ -28,7 +28,7 @@ namespace Phileas.Tests;
 
 /// <summary>
 ///     The <c>TRUNCATE</c> strategy honours <c>truncateLeaveCharacters</c>, <c>truncateDirection</c> and
-///     <c>truncateCharacter</c>, as the Java port does. See philterd/phileas-dotnet#160.
+///     <c>truncateCharacter</c>, as Phileas for Java does. See philterd/phileas-dotnet#160.
 /// </summary>
 public class TruncateStrategyTests
 {
@@ -43,7 +43,7 @@ public class TruncateStrategyTests
     private static string Filter(PhileasPolicy policy, string input) =>
         new FilterService().Filter(policy, "ctx", 0, input).FilteredText;
 
-    // Each row is the Java port's output for the same policy and input.
+    // Each row is Phileas for Java's output for the same policy and input.
     [Theory]
     [InlineData("", "Card 4111************ on file.")]
     [InlineData(",\"truncateLeaveCharacters\":4", "Card 4111************ on file.")]
@@ -80,7 +80,7 @@ public class TruncateStrategyTests
     }
 
     // At most length - 1 characters are kept, so a value no longer than the characters to leave still has at least
-    // one character replaced, as in the Java port. See philterd/phileas-dotnet#163.
+    // one character replaced, as in Phileas for Java. See philterd/phileas-dotnet#163.
     private static string TruncateWord(string word, string settings) =>
         Filter("{\"identifiers\":{\"identifiers\":[{\"pattern\":\"\\\\b[A-Z][A-Z0-9]*\\\\b\","
                + "\"identifierFilterStrategies\":[{\"strategy\":\"TRUNCATE\"" + settings + "}]}]}}", $"value {word} end");

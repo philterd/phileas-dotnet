@@ -30,7 +30,7 @@ public class TrackingNumberFilter : RegexFilter
     ///     Analyzers are keyed by the carriers enabled and whether spaces are allowed, so each distinct
     ///     configuration compiles once per process rather than once per request.
     /// </summary>
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "tracking", "shipment", "shipping", "mailing", "sent", "delivered" };
 
     private static readonly ConcurrentDictionary<(bool Ups, bool Fedex, bool Usps, bool Spaces), Analyzer>
@@ -62,7 +62,7 @@ public class TrackingNumberFilter : RegexFilter
         _allowSpaces = allowSpaces;
     }
 
-    // The formats and confidences are the Java filter's, so the ports detect the same numbers. Three
+    // The formats and confidences are the Java filter's, so both implementations detect the same numbers. Three
     // differences are deliberate (see philterd/phileas-dotnet#154):
     // - Java's UPS pattern for a bare 9-digit number is left out. It matches any standalone 9-digit
     //   number, including SSNs written without dashes, ZIP+4 codes and invoice numbers.

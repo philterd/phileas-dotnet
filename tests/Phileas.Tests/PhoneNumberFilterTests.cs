@@ -262,7 +262,7 @@ public class PhoneNumberFilterTests
     {
         // libphonenumber matches region codes exactly (uppercase ISO 3166-1 alpha-2), so "gb" and "ZZ" are
         // both unknown regions: national-format numbers are then unreachable and only "+"-prefixed numbers
-        // are found. Verified to be the same in the Java port, which is given the region code unchanged too.
+        // are found. Verified to be the same in Phileas for Java, which is given the region code unchanged too.
         const string input = "call 555-123-4567 or +44 20 7946 0958 now";
 
         foreach (var region in new[] { "gb", "ZZ" })

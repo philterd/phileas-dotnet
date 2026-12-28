@@ -307,7 +307,7 @@ public class Span
     {
         // Rank by length (longest first), then confidence, then priority, then start position, and
         // greedily keep each span that does not overlap an already-kept span. The end is exclusive, so
-        // two spans that abut share no character and are both kept, as in the Java port
+        // two spans that abut share no character and are both kept, as in Phileas for Java
         // (philterd/phileas#343); dropping one left its text unredacted.
         var ranked = spans
             .OrderByDescending(s => s.CharacterEnd - s.CharacterStart)
@@ -393,7 +393,7 @@ public class Span
     }
 
     // The spans without those covered whole by a span of a type that outranks them, or that overlap a span of another
-    // filter found after a nearer cue word, as in the Java port. A span that changes no text does not outrank
+    // filter found after a nearer cue word, as in Phileas for Java. A span that changes no text does not outrank
     // one of another filter, as in the rest of the resolution. The given list is not modified.
     internal static IList<Span> DropYieldingSpans(IList<Span> spans)
     {

@@ -53,7 +53,7 @@ public class UrlFilter : RegexFilter
     /// </summary>
     private const string EndsOnUrlCharacter = @"(?<=[\w/#&=~+$*@%-])";
 
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "web", "webpage", "website", "url", "uri", "address" };
 
     private static readonly Analyzer PrefixedAnalyzer = new(ContextualTerms,

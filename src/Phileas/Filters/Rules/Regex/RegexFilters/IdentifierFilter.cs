@@ -86,7 +86,7 @@ public class IdentifierFilter : RegexFilter
         if (_validator != null)
             spans = spans.Where(span => _validator.Validate(span)).ToList();
 
-        // Trimmed last, so the validator sees the whole match, as in the Java port. See #290.
+        // Trimmed last, so the validator sees the whole match, as in Phileas for Java. See #290.
         return new Filtered(context, piece, PostFilter(spans, input));
     }
 

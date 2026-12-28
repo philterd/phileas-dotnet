@@ -26,7 +26,7 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 /// </summary>
 public class BankRoutingNumberFilter : RegexFilter
 {
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "routing", "bank" };
 
     private static readonly Analyzer BankRoutingAnalyzer = new(ContextualTerms,
@@ -48,7 +48,7 @@ public class BankRoutingNumberFilter : RegexFilter
         var spans = FindSpans(policy, BankRoutingAnalyzer, input, context, piece);
         spans = PostFilter(spans, input);
 
-        // Only a nine-digit run passing the ABA checksum is a routing number, as the Java port checks. Without
+        // Only a nine-digit run passing the ABA checksum is a routing number, as Phileas for Java checks. Without
         // it every nine-digit number was claimed at 0.95, ahead of an unformatted SSN, ITIN or SIN.
         spans = spans.Where(span => AbaValidator.IsValid(span.Text)).ToList();
         spans = Span.DropOverlappingSpans(spans);

@@ -21,7 +21,7 @@ using Xunit;
 
 namespace Phileas.Tests;
 
-// #292: a custom identifier's type name is "id", whatever its classification, as in the Java port.
+// #292: a custom identifier's type name is "id", whatever its classification, as in Phileas for Java.
 public class IdentifierTypeNameTests
 {
     private static TextFilterResult Filter(string options) =>

@@ -24,7 +24,7 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 /// </summary>
 public class MacAddressFilter : RegexFilter
 {
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "mac", "network" };
 
     private static readonly Analyzer MacAnalyzer = new(ContextualTerms,

@@ -181,7 +181,7 @@ public class Identifiers
     public Ssn? Ssn { get; set; }
 
     // Retired: it matched common words such as "or" and "in" as states (philterd/phisql#93). Kept only so a policy
-    // that still sets it can be refused when it is loaded, rather than silently ignored, as in the Java port.
+    // that still sets it can be refused when it is loaded, rather than silently ignored, as in Phileas for Java.
     [JsonInclude]
     [JsonPropertyName("stateAbbreviation")]
     internal JsonElement? RetiredStateAbbreviation { get; set; }

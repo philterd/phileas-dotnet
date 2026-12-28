@@ -27,7 +27,7 @@ public class SsnFilter : RegexFilter
     private const string Digit = IdentifierSeparators.Digit;
     private const string Space = IdentifierSeparators.HorizontalSpace;
 
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     // "social security" is two words, so "social insurance", a Canadian SIN term, does not also raise an SSN.
     private static readonly HashSet<string> ContextualTerms = new() { "ssn", "social security", "ssid" };
 
@@ -54,7 +54,7 @@ public class SsnFilter : RegexFilter
             // A match may not begin or end partway through a longer run of digits. Repeating the SSN
             // between the boundaries keeps SSNs written with nothing between them redacted, as one
             // span covering the run, while a run that does not divide evenly into SSNs (an account
-            // number, say) still matches nothing. Bounded as in the Java port (philterd/phileas#343).
+            // number, say) still matches nothing. Bounded as in Phileas for Java (philterd/phileas#343).
             .WithPattern(IdentifierSeparators.NotWordBefore
                          + "(?:" + IdentifierSeparators.Join("(?!000|666|9" + Digit + "{2})" + Digit + "{3}",
                              "(?!00)" + Digit + "{2}", "(?!0000)" + Digit + "{4}") + "){1,8}"

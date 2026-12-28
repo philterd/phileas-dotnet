@@ -530,7 +530,7 @@ such as `D1234567`, is identified without a contextual term.
 
 Some states' formats are broad, and a match that contains a letter needs no contextual term, so a letter followed by
 three to nine digits (such as a room number `B204`, or an ICD-10 code written without its dot, such as `E1165`) and
-any 12 capital letters or digits (such as `CONFIDENTIAL`) are also identified. The Java port behaves the same way.
+any 12 capital letters or digits (such as `CONFIDENTIAL`) are also identified. Phileas for Java behaves the same way.
 
 ```csharp
 Identifiers = new Identifiers { DriversLicense = new DriversLicense() }
@@ -678,7 +678,7 @@ IPv4-mapped (`::ffff:192.0.2.128`), and link-local with a zone identifier (`fe80
 
 An IPv4 address with a letter or underscore immediately against it, such as the `1.2.3.4` of
 `v1.2.3.4`, is still detected and still redacted, as is one delimited by punctuation, such as
-`build-10.0.0.1-rc`. Every IPv4 and IPv6 address reports a confidence of 0.9, as in the Java port.
+`build-10.0.0.1-rc`. Every IPv4 and IPv6 address reports a confidence of 0.9, as in Phileas for Java.
 
 A bare `::` on its own is not treated as an address. It is the unspecified address, but accepting it
 meant every `::` in prose or code became a span, so `std::vector` and `Foo::Bar` were reported as IP
@@ -1045,7 +1045,7 @@ These forms produce no span, each by design:
 - Whitespace before the hyphen, as in `078 - 05 - 1120`, with the same exception.
 - Two separators of different kinds, as in `123-456789`, `12345-6789` (a ZIP+4 shape), or
   `123 45-6789`.
-- More than eight SSNs with nothing between them. The repetition is bounded, as in the Java port,
+- More than eight SSNs with nothing between them. The repetition is bounded, as in Phileas for Java,
   so the whole run is left undetected.
 
 The JSON key for the filter strategies list is `ssnFilterStrategies`:
@@ -1097,25 +1097,25 @@ Identifiers = new Identifiers { TrackingNumber = new TrackingNumber() }
 
 Letters match in either case. Each span's classification is the carrier whose format matched: `ups`, `fedex`,
 or `usps`. A 22-digit number starting `92` to `95` matches both a FedEx and a USPS format and is reported as
-`fedex`; a 26-digit number matches both a UPS and a USPS format and is reported as `ups`, as in the Java port.
+`fedex`; a 26-digit number matches both a UPS and a USPS format and is reported as `ups`, as in Phileas for Java.
 A 20-digit USPS number starting `92` to `95` written in five groups of four (`9400 1000 0000 0000 0000`) is
 detected whether or not `allowSpaces` is set.
 
-The formats match the Java port, with two deliberate differences:
+The formats match Phileas for Java, with two deliberate differences:
 
-- A bare 9-digit number is not detected. The Java port treats one as a UPS number, which also matches SSNs
+- A bare 9-digit number is not detected. Phileas for Java treats one as a UPS number, which also matches SSNs
   written without dashes, ZIP+4 codes, and other 9-digit identifiers.
-- A UPS `T` number must have ten digits after the `T`. The Java port also accepts letters there, which matches
+- A UPS `T` number must have ten digits after the `T`. Phileas for Java also accepts letters there, which matches
   ordinary words such as "Temperature".
 
 With `allowSpaces` set, the USPS international format allows a space between its letters and digits, so two
 two-letter words around a 9-digit number can match: `is 123456789 on` is redacted as one tracking number,
-words included. The Java port behaves the same way.
+words included. Phileas for Java behaves the same way.
 
 The grouped USPS form matches exactly five groups of four. Without `allowSpaces`, a grouped number with more
 groups after them is redacted up to the fifth group and the rest is left: `9400 1000 0000 0000 0000 0000` keeps
 its last `0000`. With `allowSpaces` set, the same number is redacted whole when its length matches a format, as
-this 24-digit one does. The Java port behaves the same way.
+this 24-digit one does. Phileas for Java behaves the same way.
 
 ---
 

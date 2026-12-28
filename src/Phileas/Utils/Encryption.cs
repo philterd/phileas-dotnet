@@ -43,7 +43,7 @@ public static class Encryption
     ///     digits are read as one number, in base 10 at each digit and base 26 at each letter, which FF3 encrypts in
     ///     radix 10, repeating until the result is again a number that pattern can hold (cycle walking). For a value of
     ///     digits and separators only, this is FF3 on its digits. The <paramref name="fpe" /> key and tweak are
-    ///     hex-encoded. Gives the same result as the Java port for the same key, tweak, and value.
+    ///     hex-encoded. Gives the same result as Phileas for Java for the same key, tweak, and value.
     /// </summary>
     /// <exception cref="FormatPreservingEncryptionException">
     ///     The value has a letter or digit outside ASCII, or its letters and digits allow fewer than a million or
@@ -54,7 +54,7 @@ public static class Encryption
     /// <summary>Reverses <see cref="FormatPreservingEncrypt" /> with the same key and tweak.</summary>
     public static string FormatPreservingDecrypt(Fpe fpe, string token) => FormatPreserving(fpe, token, encrypt: false);
 
-    // Close to Java's Character.isDigit and isAlphabetic, which decide which characters the Java port encrypts.
+    // Close to Java's Character.isDigit and isAlphabetic, which decide which characters Phileas for Java encrypts.
     // .NET has no test for Unicode's Other_Alphabetic characters (such as circled letters and Indic vowel signs),
     // which Java counts as letters and refuses, and which are kept in place here.
     private static bool IsLetterOrDigit(char c)

@@ -29,7 +29,7 @@ using PhileasPolicy = Phileas.Policy.Policy;
 
 namespace Phileas.Tests;
 
-// A custom identifier with cueWords finds only the values after one of them, as in the Java port
+// A custom identifier with cueWords finds only the values after one of them, as in Phileas for Java
 // (philterd/phileas#695). See #325.
 public class IdentifierCueWordsTests
 {

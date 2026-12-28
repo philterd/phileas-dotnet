@@ -21,7 +21,7 @@ using Xunit;
 
 namespace Phileas.Tests;
 
-// #217: medical record numbers, as in the Java port (philterd/phileas#508). What they share with member IDs and serial
+// #217: medical record numbers, as in Phileas for Java (philterd/phileas#508). What they share with member IDs and serial
 // numbers is tested in CueWordFilterTests.
 public class MedicalRecordNumberFilterTests
 {

@@ -22,7 +22,7 @@ using Xunit;
 
 namespace Phileas.Tests.Dictionary;
 
-// The name and location filters detect a policy's own terms in place of the bundled list, as in the Java port
+// The name and location filters detect a policy's own terms in place of the bundled list, as in Phileas for Java
 // (philterd/phileas#345). See #342.
 public class PolicyTermsTests
 {

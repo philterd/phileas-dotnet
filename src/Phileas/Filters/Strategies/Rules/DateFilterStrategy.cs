@@ -31,7 +31,7 @@ public class DateFilterStrategy : StandardFilterStrategy
 {
     /// <summary>
     ///     The key of the context value that holds a context's random shift, in days. A detected token cannot
-    ///     contain a NUL character, so the key cannot be a token. The same key as the Java port.
+    ///     contain a NUL character, so the key cannot be a token. The same key as Phileas for Java.
     /// </summary>
     internal const string ContextShiftKey = "\0date-shift";
 
@@ -289,7 +289,7 @@ public class DateFilterStrategy : StandardFilterStrategy
     ///     back, and returns it in days. A draw that moves the date by fewer than
     ///     <see cref="MinRandomShiftDays" /> days is drawn again: the amounts can nearly cancel, and 29 days
     ///     and 11 months forward and a year back from February 28, 2021 leave it unchanged. Drawn with a
-    ///     cryptographic generator, as the Java port's <c>SecureRandom</c>, since the shift is what hides the
+    ///     cryptographic generator, as Phileas for Java's <c>SecureRandom</c>, since the shift is what hides the
     ///     real dates.
     /// </summary>
     private static int DrawRandomShiftDays(DateTime date)

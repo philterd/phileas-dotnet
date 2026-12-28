@@ -24,10 +24,10 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 /// </summary>
 public class PassportNumberFilter : RegexFilter
 {
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "passport" };
 
-    // As in the Java port, every match is labelled US (the %l placeholder of a redaction format).
+    // As in Phileas for Java, every match is labelled US (the %l placeholder of a redaction format).
     private static readonly Analyzer PassportAnalyzer = new(ContextualTerms,
         // 1-2 letter prefix + digits: most alphanumeric passports, plus the US passport card (C + 8 digits).
         new FilterPattern.Builder().WithPattern(@"\b[A-Z]{1,2}[0-9]{6,9}\b").WithInitialConfidence(0.75).WithClassification("US").Build(),

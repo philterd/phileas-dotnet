@@ -20,7 +20,7 @@ using Xunit;
 
 namespace Phileas.Tests;
 
-// #345: a replacement is made from the value after config.postFilters trims its end, as in the Java port.
+// #345: a replacement is made from the value after config.postFilters trims its end, as in Phileas for Java.
 public class TrimmedReplacementTests
 {
     private static Phileas.Model.TextFilterResult Filter(string identifiers, string text, string config = "{}") =>

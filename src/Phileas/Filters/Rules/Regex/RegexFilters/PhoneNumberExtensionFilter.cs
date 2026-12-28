@@ -25,7 +25,7 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 /// </summary>
 public class PhoneNumberExtensionFilter : RegexFilter
 {
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "phone", "extension", "ext" };
 
     private static readonly Analyzer PhoneExtAnalyzer = new(ContextualTerms,

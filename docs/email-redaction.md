@@ -8,7 +8,7 @@ the `Phileas` package, and the service runs on Linux, macOS, and Windows.
 
 The policy's identifiers decide what is redacted in the message's text, as they do for plain text. The policy's
 [`config.email`](#configemail) decides which headers are removed outright and what happens to attachments and inline
-images. Behavior follows the Java port (philterd/phileas#540) for the same policy and input, except for the
+images. Behavior follows Phileas for Java (philterd/phileas#540) for the same policy and input, except for the
 features this library does not have yet (see [Cross-port parity](#cross-port-parity)).
 
 ## Quick start
@@ -231,7 +231,7 @@ policy. Applying every span `Detect` returns gives the same message as `Filter`.
 |---|:---:|:---:|:---:|
 | Email `.eml` and `.msg` | ✅ | ✅ | ❌ |
 
-The Java port also redacts RTF and CSV attachments, offers text output for email, and runs the policy's leftover check
+Phileas for Java also redacts RTF and CSV attachments, offers text output for email, and runs the policy's leftover check
 over the message and its redacted attachments. This library does not have those yet: RTF and CSV redaction are
 [#222](https://github.com/philterd/phileas-dotnet/issues/222) and
 [#230](https://github.com/philterd/phileas-dotnet/issues/230), and the leftover check is

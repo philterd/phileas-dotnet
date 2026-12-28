@@ -85,10 +85,10 @@ public static class PolicySerializer
 
         PolicyCueWords.Validate(policy);
 
-        // Also checked whether or not validate is set, as in the Java port: no rate outside 0.0 to 1.0 can be applied.
+        // Also checked whether or not validate is set, as in Phileas for Java: no rate outside 0.0 to 1.0 can be applied.
         policy.Config?.Review?.Validate();
 
-        // Refused whether or not validate is set, as in the Java port, so a policy that relied on the removed filter
+        // Refused whether or not validate is set, as in Phileas for Java, so a policy that relied on the removed filter
         // does not silently stop redacting state codes.
         if (policy.Identifiers?.HasStateAbbreviation == true)
             throw new PolicyValidationException([StateAbbreviationLocation + ": " + StateAbbreviationRemoved],

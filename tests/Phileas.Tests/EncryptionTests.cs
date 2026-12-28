@@ -57,7 +57,7 @@ public class EncryptionTests
 
     private static readonly Fpe LettersFpe = new("EF4359D8D580AA4F7F036D6F04FC6A94", "D8E7920AFA330A73");
 
-    // Generated with the Java port's Encryption.formatPreservingEncrypt (philterd/phileas#577, 7dc5895f) and the
+    // Generated with Phileas for Java's Encryption.formatPreservingEncrypt (philterd/phileas#577, 7dc5895f) and the
     // same key and tweak, so both runtimes give the same replacement for the same value.
     [Theory]
     [InlineData("123-45-6789", "096-61-6337")]

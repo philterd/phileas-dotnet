@@ -281,7 +281,7 @@ everywhere. Names not in the table use the strategy's `fallbackStrategy`:
 ```
 
 `CRYPTO_REPLACE` and `FPE_ENCRYPT_REPLACE` use the policy's `crypto` and `fpe` settings, as for any other
-filter. The Java port does not support `MAP_REPLACE` on PhEye: it logs a warning and redacts instead.
+filter. Phileas for Java does not support `MAP_REPLACE` on PhEye: it logs a warning and redacts instead.
 
 See [Filter Strategies](filter-strategies.md) for all available options.
 

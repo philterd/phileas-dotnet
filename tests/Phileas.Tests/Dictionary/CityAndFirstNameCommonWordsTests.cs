@@ -23,7 +23,7 @@ using Xunit;
 namespace Phileas.Tests.Dictionary;
 
 // #173 and #341: a bundled city or first name that is also a common word, such as "Call" or "Will", is reported only where
-// it is used as one, as in the Java port. The sentences include those of its DictionaryCases.
+// it is used as one, as in Phileas for Java. The sentences include those of its DictionaryCases.
 public class CityAndFirstNameCommonWordsTests
 {
     private static string Found(string text, string filter, object options) => string.Join(',', new FilterService()

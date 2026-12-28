@@ -24,7 +24,7 @@ namespace Phileas.Tests;
 
 /// <summary>
 ///     <c>token is "birthdate"</c>, <c>"deathdate"</c> and <c>"birthdate or deathdate"</c>, decided from the words
-///     around a date as the Java port does. See philterd/phileas-dotnet#137.
+///     around a date as Phileas for Java does. See philterd/phileas-dotnet#137.
 /// </summary>
 public class DateClassConditionTests
 {
@@ -37,7 +37,7 @@ public class DateClassConditionTests
         new FilterService().Filter(PolicySerializer.DeserializeFromJson(DatePolicy(condition, windowSize)), "ctx", 0, text)
             .FilteredText;
 
-    // DateFilterStrategyTest.evaluateCondition1 to 7 in the Java port.
+    // DateFilterStrategyTest.evaluateCondition1 to 7 in Phileas for Java.
     [Theory]
     [InlineData("token is \"birthdate\"", "dob 10-05-2005", true)]
     [InlineData("token is \"birthdate\"", "document filed 10-05-2005 on", false)]
@@ -115,7 +115,7 @@ public class DateClassConditionTests
         Assert.Contains(alternative, error);
     }
 
-    // The Java port refuses these too.
+    // Phileas for Java refuses these too.
     [Theory]
     [InlineData("token is birthdate", "without quotes")]
     [InlineData("token is birthdate or deathdate", "without quotes")]

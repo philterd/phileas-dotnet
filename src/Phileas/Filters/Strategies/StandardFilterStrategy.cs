@@ -109,6 +109,10 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
                     : GetRedactedToken(token, classification, filterType), salt),
             Mask => new Replacement(MaskToken(token), salt),
             Abbreviate => new Replacement(AbbreviateToken(token), salt),
+            // The last four are most of a ZIP code or a short name, or a date's year, so these are redacted, as in
+            // Phileas for Java.
+            Last4 when filterType is FilterType.ZipCode or FilterType.Date or FilterType.PhEye =>
+                new Replacement(GetRedactedToken(token, classification, filterType), salt),
             Last4 => new Replacement(Last4Token(token, classification, filterType), salt),
             HashSha256Replace => new Replacement(HashSha256(token + salt), salt),
             HmacSha256Replace => new Replacement(HmacToken(token, classification, filterType), string.Empty),
@@ -125,10 +129,10 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
     }
 
     // Keeps TruncateLeaveCharacters characters at the LEADING or TRAILING end and puts TruncateCharacter in place
-    // of each of the others, so the value keeps its length, as the Java port does. The settings were not bound
+    // of each of the others, so the value keeps its length, as Phileas for Java does. The settings were not bound
     // and every value was cut to its first character. See philterd/phileas-dotnet#160.
     //
-    // At most length - 1 characters are kept, so at least one is always replaced, as in the Java port. A value no
+    // At most length - 1 characters are kept, so at least one is always replaced, as in Phileas for Java. A value no
     // longer than the characters to leave used to be returned whole, so a short detected value was left in the
     // output. See philterd/phileas-dotnet#163.
     private string TruncateToken(string token)

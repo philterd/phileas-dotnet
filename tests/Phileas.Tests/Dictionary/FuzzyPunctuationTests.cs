@@ -21,7 +21,7 @@ using Xunit;
 
 namespace Phileas.Tests.Dictionary;
 
-// #345: punctuation beside a word is not compared with the term, and is not part of a fuzzy match, as in the Java port.
+// #345: punctuation beside a word is not compared with the term, and is not part of a fuzzy match, as in Phileas for Java.
 public class FuzzyPunctuationTests
 {
     private static Phileas.Model.TextFilterResult Filter(string text, string sensitivity, object strategy, params string[] terms) =>

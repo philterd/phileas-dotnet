@@ -83,13 +83,13 @@ internal static class IdentifierSeparators
     }
 
     /// <summary>
-    ///     The initial confidence of an SSN or ITIN matched by <see cref="SpacedDigitGroups" />, the Java port's
+    ///     The initial confidence of an SSN or ITIN matched by <see cref="SpacedDigitGroups" />, Phileas for Java's
     ///     <c>SPACED_DIGITS_CONFIDENCE</c>.
     /// </summary>
     public const double SpacedDigitGroupsConfidence = 0.75;
 
     /// <summary>
-    ///     The initial confidence of each value in a match of <see cref="SpacedRun" />, as in the Java port. It is
+    ///     The initial confidence of each value in a match of <see cref="SpacedRun" />, as in Phileas for Java. It is
     ///     low because nearly any row of 18, 27 or 36 single digits divides into valid values, so a strategy
     ///     condition can leave these out.
     /// </summary>

@@ -87,7 +87,7 @@ public class StreetAddressFilter : RegexFilter
     private const string PoBoxPattern =
         @"\b(?:P\.?" + Space + @"?O\.?" + Space + "?Box|Post" + Space + "+Office" + Space + "+Box)" + Space + @"+\d+\b";
 
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "address", "location" };
 
     private static readonly Analyzer StreetAddressAnalyzer = new(ContextualTerms,

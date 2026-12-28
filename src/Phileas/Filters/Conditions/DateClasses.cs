@@ -22,8 +22,8 @@ namespace Phileas.Filters.Conditions;
 /// <summary>
 ///     Decides whether a date is a birth date or a death date from the words around it, for
 ///     <c>token is "birthdate"</c>, <c>"deathdate"</c> and <c>"birthdate or deathdate"</c>. The cue words, the window
-///     and the matching are the Java port's (<c>AbstractFilterStrategy.isBirthdate</c>, <c>isDeathdate</c> and
-///     <c>Filter.getWindow</c>), so both ports give the same answer for the same text.
+///     and the matching are Phileas for Java's (<c>AbstractFilterStrategy.isBirthdate</c>, <c>isDeathdate</c> and
+///     <c>Filter.getWindow</c>), so both implementations give the same answer for the same text.
 /// </summary>
 internal static class DateClasses
 {
@@ -53,7 +53,7 @@ internal static class DateClasses
     }
 
     /// <summary>
-    ///     The words from <paramref name="windowSize" /> before the match to as many after it, as the Java port finds
+    ///     The words from <paramref name="windowSize" /> before the match to as many after it, as Phileas for Java finds
     ///     them. <c>AbstractFilter.GetWindow</c> splits only at spaces, so it joins the words on either side of a line
     ///     break and a cue such as "passed away" would be missed there.
     /// </summary>

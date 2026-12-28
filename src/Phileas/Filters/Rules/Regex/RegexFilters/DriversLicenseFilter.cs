@@ -25,8 +25,8 @@ namespace Phileas.Filters.Rules.Regex.RegexFilters;
 public class DriversLicenseFilter : RegexFilter
 {
     /// <summary>
-    ///     Words near a match that raise its confidence, and one of which a match with no letter needs; the Java
-    ///     port's list. Compared ignoring case, with punctuation removed, so <c>driver's</c> is <c>drivers</c>.
+    ///     Words near a match that raise its confidence, and one of which a match with no letter needs; Phileas for
+    ///     Java's list. Compared ignoring case, with punctuation removed, so <c>driver's</c> is <c>drivers</c>.
     /// </summary>
     private static readonly HashSet<string> ContextualTerms = new() { "license", "licence", "lic", "driver", "drivers" };
 

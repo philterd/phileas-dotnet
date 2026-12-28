@@ -50,7 +50,7 @@ internal static class PolicyFiles
     }
 
     /// <summary>
-    ///     Reads terms to ignore. A file that cannot be read is skipped, as in the Java port, so its terms are
+    ///     Reads terms to ignore. A file that cannot be read is skipped, as in Phileas for Java, so its terms are
     ///     still redacted.
     /// </summary>
     public static List<string> ReadIgnoredTerms(IEnumerable<string> files)

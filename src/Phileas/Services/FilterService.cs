@@ -564,7 +564,7 @@ public class FilterService : IFilterService
     {
         var config = BuildDictionaryConfig(policyFilter, policyStrategies, filterType, policy, contextService);
 
-        // The policy's own terms replace the bundled list. An empty list is the same as none, as in the Java port.
+        // The policy's own terms replace the bundled list. An empty list is the same as none, as in Phileas for Java.
         if (terms is { Count: > 0 })
             return fuzzy
                 ? new FuzzyDictionaryFilter(filterType, config, SensitivityLevels.FromName(sensitivity), terms, capitalized)

@@ -275,7 +275,7 @@ public class SsnFilterTests
     }
 
     // -------------------------------------------------------------------------
-    // SSNs written with nothing between them, as in the Java port (philterd/phileas#343).
+    // SSNs written with nothing between them, as in Phileas for Java (philterd/phileas#343).
     // -------------------------------------------------------------------------
 
     [Theory]
@@ -313,7 +313,7 @@ public class SsnFilterTests
     [Fact]
     public void Filter_DoesNotDetectARunOfMoreThanEightSsns()
     {
-        // The repetition is bounded, as in the Java port, so a ninth SSN leaves the whole run undetected.
+        // The repetition is bounded, as in Phileas for Java, so a ninth SSN leaves the whole run undetected.
         AssertNotDetected("the ssns are " + string.Concat(Enumerable.Repeat("123-45-6789", 9)) + ".");
     }
 
@@ -359,7 +359,7 @@ public class SsnFilterTests
             }).ToList();
     }
 
-    // Issues #254 and #321, as in the Java port (philterd/phileas#544 and philterd/phileas#687).
+    // Issues #254 and #321, as in Phileas for Java (philterd/phileas#544 and philterd/phileas#687).
     [Theory]
     [InlineData("5 1 2  4 8  7 3 2 9")]
     [InlineData("5 1 2   4 8   7 3 2 9")]
@@ -401,7 +401,7 @@ public class SsnFilterTests
         Assert.Empty(Detect("Number " + input + " on the form."));
     }
 
-    // Issue #314, as in the Java port (philterd/phileas#678): the dependents' SSNs on Form 1040 are side by side.
+    // Issue #314, as in Phileas for Java (philterd/phileas#678): the dependents' SSNs on Form 1040 are side by side.
     [Theory]
     [InlineData(2)]
     [InlineData(3)]

@@ -301,7 +301,7 @@ public abstract class AbstractFilterStrategy
 
     /// <summary>
     ///     Produces a redacted token string by substituting the filter-type slug, the label and the
-    ///     original text into <see cref="RedactionFormat" />, as the Java port does.
+    ///     original text into <see cref="RedactionFormat" />, as Phileas for Java does.
     /// </summary>
     /// <param name="token">The original entity text, substituted for the <c>%v</c> placeholder.</param>
     /// <param name="label">Label substituted for the <c>%l</c> placeholder; empty when <see langword="null" />.</param>

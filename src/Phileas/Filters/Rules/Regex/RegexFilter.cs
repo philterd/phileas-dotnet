@@ -138,7 +138,7 @@ public abstract class RegexFilter : RulesFilter
     /// <summary>
     ///     Whether a match counts, decided from the text around it before any replacement is made for it.
     ///     Every match counts by default. A filter whose values count only after a cue word overrides this,
-    ///     as in the Java port's <c>RulesFilter.accepts</c>.
+    ///     as in Phileas for Java's <c>RulesFilter.accepts</c>.
     /// </summary>
     /// <param name="input">The text being filtered.</param>
     /// <param name="characterStart">Where the match, or its capture group, starts.</param>
@@ -159,8 +159,8 @@ public abstract class RegexFilter : RulesFilter
         return [(start, end)];
     }
 
-    // The pattern's confidence, adjusted by its modifiers from the characters either side of the match, as the
-    // Java port's RulesFilter does: each modifier in turn either adds its delta or, with no delta, sets its
+    // The pattern's confidence, adjusted by its modifiers from the characters either side of the match, as Phileas for
+    // Java's RulesFilter does: each modifier in turn either adds its delta or, with no delta, sets its
     // confidence, and the result is kept between 0 and 1. The modifiers were declared on FilterPattern but
     // never applied. See philterd/phileas-dotnet#159.
     private static double ApplyConfidenceModifiers(FilterPattern filterPattern, string input, int start, int end)

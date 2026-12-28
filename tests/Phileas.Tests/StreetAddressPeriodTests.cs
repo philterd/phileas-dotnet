@@ -22,7 +22,7 @@ using Xunit;
 namespace Phileas.Tests;
 
 // #297: the period after an abbreviated street type is part of the address, and the period after a full one ends the
-// sentence. The sentences include those of the Java port's StreetAddressPeriodTest.
+// sentence. The sentences include those of Phileas for Java's StreetAddressPeriodTest.
 public class StreetAddressPeriodTests
 {
     private static void AssertAddress(string text, string expected)

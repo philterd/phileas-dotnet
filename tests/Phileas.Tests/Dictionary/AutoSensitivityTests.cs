@@ -22,7 +22,7 @@ using Xunit;
 
 namespace Phileas.Tests.Dictionary;
 
-// Sensitivity auto allows more edits for longer words, as in the Java port. See #169.
+// Sensitivity auto allows more edits for longer words, as in Phileas for Java. See #169.
 public class AutoSensitivityTests
 {
     // Each span as "start-end text confidence".

@@ -21,7 +21,7 @@ using Xunit;
 
 namespace Phileas.Tests;
 
-// #185: a street address is on one line, except for a unit alone on the next, as in the Java port.
+// #185: a street address is on one line, except for a unit alone on the next, as in Phileas for Java.
 public class StreetAddressLineBreakTests
 {
     private static IList<Phileas.Model.Span> Spans(string text, Identifiers identifiers) =>

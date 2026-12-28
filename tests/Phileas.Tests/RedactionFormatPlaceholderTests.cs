@@ -21,7 +21,7 @@ using Xunit;
 namespace Phileas.Tests;
 
 /// <summary>
-///     <c>%l</c> and <c>%v</c> in a <c>redactionFormat</c> behave as in the Java port: <c>%l</c> is the
+///     <c>%l</c> and <c>%v</c> in a <c>redactionFormat</c> behave as in Phileas for Java: <c>%l</c> is the
 ///     classification or empty, and <c>%v</c> is the original text, inserted literally.
 ///     See philterd/phileas-dotnet#187.
 /// </summary>

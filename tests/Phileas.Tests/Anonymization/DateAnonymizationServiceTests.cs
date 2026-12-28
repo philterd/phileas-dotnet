@@ -59,7 +59,7 @@ public class DateAnonymizationServiceTests
         Assert.NotNull(service.GetContextService());
     }
 
-    // The cases of the Java port's test (philterd/phileas#509), then every other abbreviation. See #188.
+    // The cases of Phileas for Java's test (philterd/phileas#509), then every other abbreviation. See #188.
     [Theory]
     [InlineData("Sep 5, 2020", @"^\p{L}+ \d{2}, \d{4}$")]
     [InlineData("Sep. 5, 2020", @"^\p{L}+ \d{2}, \d{4}$")]

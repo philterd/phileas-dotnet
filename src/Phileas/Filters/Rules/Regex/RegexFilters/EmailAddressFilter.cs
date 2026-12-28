@@ -28,7 +28,7 @@ public class EmailAddressFilter : RegexFilter
     ///     The strict form follows RFC 5322's unquoted local part, so it accepts the specials the RFC
     ///     permits. "Strict" means strictly conformant, not narrower: it matches more, not less.
     /// </summary>
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "email", "e-mail" };
 
     private static readonly Analyzer StrictAnalyzer = new(ContextualTerms,

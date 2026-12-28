@@ -32,7 +32,7 @@ internal static class PolicyStrategies
         {
             var location = string.IsNullOrEmpty(strategy.Id) ? path : $"{path} (id \"{strategy.Id}\")";
 
-            // A disabled filter replaces nothing, so it needs no key, as in the Java port. One enabled after the policy
+            // A disabled filter replaces nothing, so it needs no key, as in Phileas for Java. One enabled after the policy
             // is loaded is checked when it is built.
             if (enabled && HmacSettings.GetError(strategy.Strategy, strategy.FallbackStrategy, strategy.HmacLength,
                     strategy.HmacFormat, policy.Hmac) is { } error)

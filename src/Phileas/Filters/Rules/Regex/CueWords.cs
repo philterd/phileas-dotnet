@@ -154,8 +154,8 @@ internal sealed class CueWords
     }
 
     // A token is a run of non-whitespace, except that '#' starts a new one, so "Member#:" is "Member" and
-    // "#:", which matches the cue word "member #". Whitespace here is the Java pattern's \s, as in the Java
-    // port, so the same text tokenizes the same way in both.
+    // "#:", which matches the cue word "member #". Whitespace here is the Java pattern's \s, as in Phileas for
+    // Java, so the same text tokenizes the same way in both.
     private static List<Token> Tokens(string text, int offset)
     {
         var tokens = new List<Token>();

@@ -21,7 +21,7 @@ using Xunit;
 namespace Phileas.Tests;
 
 /// <summary>
-///     Rules-based filters report the canonical confidence for each pattern: the Java port's, except for its
+///     Rules-based filters report the canonical confidence for each pattern: Phileas for Java's, except for its
 ///     two date patterns that report 75 and its URL pattern order under <c>requireHttpWwwPrefix: false</c>.
 ///     See philterd/phileas-dotnet#159 and philterd/phileas-conformance#7. No input has a contextual term near
 ///     the match, so each value is the pattern's own, before <see cref="ContextualTermTests" />'s boost.
@@ -63,7 +63,7 @@ public class RulesConfidenceTests
         Assert.Equal(confidence, span.Confidence, 3);
     }
 
-    // The Java port's credit card confidence modifiers, applied from the characters either side of the number.
+    // Phileas for Java's credit card confidence modifiers, applied from the characters either side of the number.
     [Theory]
     [InlineData("", "number 4111111111111111 on file", 0.90)]
     [InlineData("", "ref-4111111111111111 on file", 0.60)]          // hyphen before

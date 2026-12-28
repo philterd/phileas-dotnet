@@ -32,7 +32,7 @@ namespace Phileas.Tests;
 
 /// <summary>
 ///     The normalization rules of <c>HMAC_SHA256_REPLACE</c>. The 16-character tokens are the examples of redaction
-///     policy schema 1.5.0 under the key <c>test-key</c>, which the Java port also gives.
+///     policy schema 1.5.0 under the key <c>test-key</c>, which Phileas for Java also gives.
 /// </summary>
 public class KeyedHashNormalizationTests
 {

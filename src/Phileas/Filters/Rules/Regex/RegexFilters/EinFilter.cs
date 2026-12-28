@@ -35,7 +35,7 @@ public class EinFilter : RegexFilter
 {
     private const string Digit = IdentifierSeparators.Digit;
 
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "ein", "fein", "employer", "tax" };
 
     private static readonly Analyzer EinAnalyzer = new(ContextualTerms,

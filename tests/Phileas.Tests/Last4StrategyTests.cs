@@ -126,4 +126,42 @@ public class Last4StrategyTests
 
         Assert.Equal(redacted ? "[id]" : expected, value);
     }
+
+    // Java's ZIP code, date, and PhEye filters do not accept LAST_4, and redact.
+    [Theory]
+    [InlineData("zipCode", "zip 90210 ok", "zip [zip-code] ok")]
+    [InlineData("zipCode", "zip 90210-1234 ok", "zip [zip-code] ok")]
+    [InlineData("date", "on 05/12/2024 ok", "on [date] ok")]
+    [InlineData("date", "on March 5, 2024 ok", "on [date] ok")]
+    [InlineData("date", "on 2024-05-12 ok", "on [date] ok")]
+    public void Last4_AZipCodeOrDateIsRedacted(string identifier, string input, string expected)
+    {
+        foreach (var name in new[] { "LAST_4", "last_4" })
+            Assert.Equal(expected, Filtered("\"" + identifier + "\":{\"" + identifier + "FilterStrategies\":[{"
+                                            + "\"strategy\":\"" + name + "\",\"redactionFormat\":\"[%t]\"}]}", input));
+    }
+
+    [Fact]
+    public void Last4_AsAFallbackRedactsAZipCodeOrDate()
+    {
+        var zipCode = new ZipCodeFilterStrategy { Strategy = "MAP_REPLACE", FallbackStrategy = "LAST_4" };
+        var date = new DateFilterStrategy { Strategy = "MAP_REPLACE", FallbackStrategy = "LAST_4" };
+
+        Assert.Equal("{{{REDACTED-zip-code}}}",
+            zipCode.GetReplacement("ctx", "90210", [], 0.9, null, null, null, null).Value);
+        Assert.Equal("{{{REDACTED-date}}}",
+            date.GetReplacement("ctx", "05/12/2024", [], 0.9, null, null, null, null).Value);
+    }
+
+    [Theory]
+    [InlineData("LAST_4", "Smith")]
+    [InlineData("last_4", "John Smith")]
+    [InlineData("MAP_REPLACE", "John Smith")] // LAST_4 as the fallback
+    public void Last4_APhEyeValueIsRedacted(string strategy, string token)
+    {
+        PhEyeFilterStrategy With(string name) => new() { Strategy = name, FallbackStrategy = "LAST_4" };
+
+        Assert.Equal(With("REDACT").GetReplacement("ctx", token, [], 0.9, "PERSON", null, null, null).Value,
+            With(strategy).GetReplacement("ctx", token, [], 0.9, "PERSON", null, null, null).Value);
+    }
 }

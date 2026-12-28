@@ -56,7 +56,7 @@ public class CreditCardFilter : RegexFilter
     ///     The issuer prefixes, applied after the separators are stripped. Mastercard's 2-series
     ///     (2221-2720, opened in 2017) is included: omitting it is what let valid cards through.
     /// </summary>
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "credit", "card", "american express", "amex", "discover", "jcb", "diners" };
 
     private static readonly Rx BrandedNumber = new(

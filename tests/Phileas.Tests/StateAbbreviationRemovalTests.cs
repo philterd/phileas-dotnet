@@ -21,7 +21,7 @@ namespace Phileas.Tests;
 
 /// <summary>
 ///     The stateAbbreviation identifier is removed (#227, philterd/phisql#93). A policy that still sets it is refused,
-///     with or without schema validation, as in the Java port, rather than loading without it.
+///     with or without schema validation, as in Phileas for Java, rather than loading without it.
 /// </summary>
 public class StateAbbreviationRemovalTests
 {

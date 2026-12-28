@@ -370,7 +370,7 @@ public class ItinFilterTests
         Assert.Empty(Filter(input).Spans);
     }
 
-    // Issues #254 and #321, as in the Java port (philterd/phileas#544 and philterd/phileas#687).
+    // Issues #254 and #321, as in Phileas for Java (philterd/phileas#544 and philterd/phileas#687).
     [Theory]
     [InlineData("9 1 2  7 0  1 2 3 4")]
     [InlineData("9 1 2   7 0   1 2 3 4")]
@@ -395,7 +395,7 @@ public class ItinFilterTests
         Assert.Empty(Filter("Number " + input + " on the form.").Spans);
     }
 
-    // Issue #314, as in the Java port (philterd/phileas#678).
+    // Issue #314, as in Phileas for Java (philterd/phileas#678).
     [Fact]
     public void Filter_DetectsEachItinSideBySide()
     {

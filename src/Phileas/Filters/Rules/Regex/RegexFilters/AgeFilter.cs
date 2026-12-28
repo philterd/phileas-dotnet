@@ -144,7 +144,7 @@ public class AgeFilter : RegexFilter
     private const string SpelledKeywordEnd =
         $@"\b(?![\s-]+(?:and\s+)?{AllNumberWords}\b)(?![-/][0-9])";
 
-    /// <summary>Words near a match that raise its confidence; the Java port's list.</summary>
+    /// <summary>Words near a match that raise its confidence; Phileas for Java's list.</summary>
     private static readonly HashSet<string> ContextualTerms = new() { "age", "years" };
 
     private static readonly Analyzer AgeAnalyzer = new(ContextualTerms,

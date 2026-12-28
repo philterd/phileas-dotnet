@@ -44,7 +44,7 @@ public class InvalidConditionException : Exception
 
 /// <summary>
 ///     Parses strategy conditions: one or more <c>field op value</c> comparisons joined with <c>and</c>, the grammar of
-///     the Java port's <c>FilterCondition.g4</c>. A condition that does not fit it is rejected with a reason, never
+///     Phileas for Java's <c>FilterCondition.g4</c>. A condition that does not fit it is rejected with a reason, never
 ///     treated as satisfied. See philterd/phileas-dotnet#143.
 /// </summary>
 public static class ConditionParser

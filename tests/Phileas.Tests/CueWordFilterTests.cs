@@ -24,7 +24,7 @@ using Xunit;
 
 namespace Phileas.Tests;
 
-// #216: health plan member IDs and device identifiers, as in the Java port (philterd/phileas#515).
+// #216: health plan member IDs and device identifiers, as in Phileas for Java (philterd/phileas#515).
 public class CueWordFilterTests
 {
     private const string Member = "\"healthPlanMemberId\":{}";

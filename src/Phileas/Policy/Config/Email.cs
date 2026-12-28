@@ -85,7 +85,7 @@ public class EmailHeaders
 ///     fields are always redacted by the policy's identifiers.
 /// </summary>
 /// <remarks>
-///     Read strictly, as in the Java port, so a policy the schema would not allow fails to load even when schema
+///     Read strictly, as in Phileas for Java, so a policy the schema would not allow fails to load even when schema
 ///     validation is off: an unknown key, a header setting that is not a boolean, and an <c>attachments</c> or
 ///     <c>inlineImages</c> value outside its list are refused. Keys and values are case-sensitive.
 /// </remarks>

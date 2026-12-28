@@ -351,7 +351,7 @@ This policy reduces birth dates to the year and redacts every other date:
 }
 ```
 
-PhiSQL's `TOKEN IS BIRTHDATE` compiles to this condition. The results match the Java port's.
+PhiSQL's `TOKEN IS BIRTHDATE` compiles to this condition. The results match Phileas for Java's.
 
 - The words searched are the filter's `windowSize` (default 5) words on each side of the date. Case, digits, and punctuation are ignored.
 - A date with no such word nearby is in neither class, so a birth date written without one falls through to the next strategy. End the list with a strategy that is safe for a birth date.

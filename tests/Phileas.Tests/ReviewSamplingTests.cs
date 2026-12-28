@@ -81,7 +81,7 @@ public class ReviewSamplingTests
 
         Assert.Throws<PolicyValidationException>(() => PolicySerializer.DeserializeFromJson(json));
 
-        // Refused without schema validation too, as in the Java port.
+        // Refused without schema validation too, as in Phileas for Java.
         var ex = Assert.Throws<PolicyValidationException>(
             () => PolicySerializer.DeserializeFromJson(json, validate: false));
         Assert.Contains("samplingRate", ex.Message);
