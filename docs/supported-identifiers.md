@@ -28,7 +28,7 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `Mbi` | `mbi` | Medicare Beneficiary Identifiers (`1EG4TE5MK73` or `1EG4-TE5-MK73`) |
 | `MedicalRecordNumber` | `medicalRecordNumber` | Medical record numbers after a cue word (e.g. "MRN: 00482913") |
 | `Npi` | `npi` | US National Provider Identifiers (ten digits, check digit validated) |
-| `PassportNumber` | `passportNumber` | Passport numbers |
+| `PassportNumber` | `passportNumber` | US passport numbers, and other countries' after a cue word |
 | `PhoneNumber` | `phoneNumber` | US and international phone numbers |
 | `PhoneNumberExtension` | `phoneNumberExtension` | Phone number extensions (e.g. "ext. 123") |
 | `Ssn` | `ssn` | US Social Security Numbers (`NNN-NN-NNNN`) |
@@ -82,7 +82,7 @@ public abstract class AbstractPolicyFilter
 | `Id` | `id` | none | Optional label for this filter, so it can be named in logs and diagnostics. Carries no PII and has no effect on detection or redaction. |
 | `Ignored` | `ignored` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `null` | [Files](policies.md#ignored-values) whose lines provide additional ignored terms. |
-| `IgnoredPatterns` | `ignoredPatterns` | `null` | Regex patterns whose matches are not redacted. |
+| `IgnoredPatterns` | `ignoredPatterns` | `null` | Regex [patterns](policies.md#ignored-patterns); a value that matches one as a whole is not redacted. |
 | `WindowSize` | `windowSize` | `0` | Context words on each side of a match, searched for [contextual terms](#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), the tokens before a custom identifier's value searched for its [`cueWords`](#custom-regex-identifiers), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `0` | Higher-priority filter spans win when spans overlap. |
 
@@ -118,7 +118,7 @@ The terms are fixed per identifier and cannot be configured:
 | `macAddress` | mac, network |
 | `mbi` | mbi, medicare, beneficiary |
 | `npi` | npi, provider |
-| `passportNumber` | passport |
+| `passportNumber` | passport, passports, passport-number, passport-no., passport_number, passport_no, passportnumber, passportno |
 | `phoneNumber` | phone, telephone, fax, cell, mobile |
 | `phoneNumberExtension` | phone, extension, ext |
 | `ssn` | ssn, social security, ssid |
@@ -792,7 +792,18 @@ The last digit must be the NPI check digit: the Luhn check digit of the number w
 
 ### Passport Number
 
-Detects US passport numbers.
+Detects US passport numbers, and other countries' passport numbers after a passport cue word.
+
+| Number | Needs a cue word | Classification |
+|---|---|---|
+| Nine digits | No | `US` |
+| A letter and eight digits: the US passport book issued since 2021, and the passport card | Yes, unless it is the whole input | `US` |
+| A two-digit prefix (`01` to `17`, `20`, `21`, `30`, `40`, `50`, `60`, `80`, or `90`), then four to eight letters and digits: older US passport books | Yes, unless it is the whole input | `US` |
+| Six to nine capital letters and digits with at least one digit, or one or two capital letters and up to nine digits: other countries, such as `AB123456` | Yes | None |
+
+A cue word is one of the [contextual terms](#contextual-terms), such as `passport` or `passport_number`, within `windowSize` words before the number. Without one, codes such as the order number in `Order AB123456 shipped` have the same shape and are not detected. A code or an eight-digit date after a cue word is detected, as in `passport expires 20310415`.
+
+The classification `US` (the `%l` of a redaction format) means that the value has the shape of a US passport number, not that the US issued it: other countries also use nine-digit numbers.
 
 ```csharp
 Identifiers = new Identifiers { PassportNumber = new PassportNumber() }

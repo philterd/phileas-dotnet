@@ -329,6 +329,7 @@ public class FilterService : IFilterService
         // before any text is filtered. See #143.
         PolicyConditions.Validate(policy);
         PolicyCueWords.Validate(policy);
+        PolicyIgnoredPatterns.Validate(policy);
 
         var filters = new List<AbstractFilter>();
         var identifiers = policy.Identifiers;

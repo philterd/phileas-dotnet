@@ -28,7 +28,7 @@ internal static class PolicyStrategies
     {
         var errors = new List<string>();
 
-        PolicyConditions.Walk(policy, "", (strategy, path, enabled) =>
+        PolicyConditions.Walk<AbstractFilterStrategy>(policy, "", (strategy, path, enabled) =>
         {
             var location = string.IsNullOrEmpty(strategy.Id) ? path : $"{path} (id \"{strategy.Id}\")";
 

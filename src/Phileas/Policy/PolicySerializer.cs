@@ -51,7 +51,7 @@ public static class PolicySerializer
     /// <exception cref="PolicyValidationException">
     ///     The policy does not match the schema and <paramref name="validate" /> is
     ///     <see langword="true" />, or, whatever <paramref name="validate" /> is, a strategy condition does not parse,
-    ///     an <c>HMAC_SHA256_REPLACE</c> setting or key is missing or invalid, a date strategy sets <c>shiftKey</c>,
+    ///     an ignored pattern is not a valid regular expression, an <c>HMAC_SHA256_REPLACE</c> setting or key is missing or invalid, a date strategy sets <c>shiftKey</c>,
     ///     <c>config.review.samplingRate</c> is not from 0.0 to 1.0, or the policy sets the removed
     ///     <c>identifiers.stateAbbreviation</c> or a setting this library does not support yet.
     /// </exception>
@@ -84,6 +84,8 @@ public static class PolicySerializer
         PolicyStrategies.Validate(policy);
 
         PolicyCueWords.Validate(policy);
+
+        PolicyIgnoredPatterns.Validate(policy);
 
         // Also checked whether or not validate is set, as in Phileas for Java: no rate outside 0.0 to 1.0 can be applied.
         policy.Config?.Review?.Validate();

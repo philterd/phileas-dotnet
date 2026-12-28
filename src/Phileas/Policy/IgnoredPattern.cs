@@ -15,11 +15,12 @@
  */
 
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace Phileas.Policy;
 
 /// <summary>
-///     Specifies a named regular-expression pattern whose matches should be excluded from filtering.
+///     Specifies a named regular-expression pattern; a detected value that matches it as a whole is not redacted.
 /// </summary>
 public class IgnoredPattern
 {
@@ -28,7 +29,8 @@ public class IgnoredPattern
     public string? Name { get; set; }
 
     /// <summary>
-    ///     Gets or sets the regular expression string. Tokens matching this pattern will not be filtered.
+    ///     Gets or sets the regular expression string. The whole of a detected value must match it, as in
+    ///     Phileas for Java, so <c>court</c> ignores only <c>court</c>, and <c>.*court.*</c> any value containing it.
     ///     <para>
     ///         Matching is case-sensitive, as the Java filter's <c>Pattern.compile</c> is. Write
     ///         <c>(?i)</c> at the start of the pattern for a case-insensitive match. The redaction
@@ -39,4 +41,21 @@ public class IgnoredPattern
     /// </summary>
     [JsonPropertyName("pattern")]
     public string? Pattern { get; set; }
+
+    /// <summary>Whether the whole of a value matches the pattern.</summary>
+    /// <exception cref="RegexMatchTimeoutException">The match took longer than <paramref name="timeout" />.</exception>
+    internal bool Matches(string value, TimeSpan timeout)
+    {
+        if (Pattern == null) return false;
+
+        try
+        {
+            return Regex.IsMatch(value, @"\A(?:" + Pattern + @")\z", RegexOptions.None, timeout);
+        }
+        catch (RegexParseException)
+        {
+            // A comment at the end of a (?x) pattern runs to the end of its line, so the group closes on the next.
+            return Regex.IsMatch(value, @"\A(?:" + Pattern + "\n" + @")\z", RegexOptions.None, timeout);
+        }
+    }
 }

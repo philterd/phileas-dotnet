@@ -54,7 +54,7 @@ Phileas requires no external dependencies (e.g. no ChatGPT/etc.) and is intended
 | `Mbi`                  | Medicare Beneficiary Identifiers                                                                |
 | `MedicalRecordNumber`  | Medical record numbers                                                                          |
 | `Npi`                  | US National Provider Identifiers                                                                |
-| `PassportNumber`       | Passport numbers                                                                                |
+| `PassportNumber`       | US passport numbers, and other countries' after a cue word                                      |
 | `PhEye`                | AI-powered NER via a remote [PhEye](https://github.com/philterd/pheye) service or a local GLiNER model |
 | `PhoneNumber`          | Phone numbers                                                                                   |
 | `PhoneNumberExtension` | Phone number extensions                                                                         |

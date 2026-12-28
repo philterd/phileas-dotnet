@@ -17,12 +17,11 @@
 using System.Text.RegularExpressions;
 using Phileas.Model;
 using Phileas.Policy;
-using RegexOptions = System.Text.RegularExpressions.RegexOptions;
 
 namespace Phileas.Filters.PostFilters;
 
 /// <summary>
-///     Post-filter that removes spans whose entity text matches any of the filter's configured ignored-pattern
+///     Post-filter that removes spans whose whole entity text matches any of the filter's configured ignored-pattern
 ///     regular expressions.
 /// </summary>
 public static class IgnoredPatternsPostFilter
@@ -51,14 +50,12 @@ public static class IgnoredPatternsPostFilter
         {
             foreach (var pattern in ignoredPatterns)
             {
-                if (pattern.Pattern == null) continue;
                 try
                 {
                     // Case-sensitive, matching the Java filter. A pattern needing otherwise starts with (?i).
                     // A span trimmed where it overlapped another is also compared with what its filter matched.
-                    if (Regex.IsMatch(span.Text, pattern.Pattern, RegexOptions.None, timeout) ||
-                        (span.MatchedText != null &&
-                         Regex.IsMatch(span.MatchedText, pattern.Pattern, RegexOptions.None, timeout)))
+                    if (pattern.Matches(span.Text, timeout) ||
+                        (span.MatchedText != null && pattern.Matches(span.MatchedText, timeout)))
                         return false;
                 }
                 catch (RegexMatchTimeoutException)

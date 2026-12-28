@@ -37,13 +37,13 @@ public class IgnoredPatternScopeTests
     [Theory]
     // Top level, which was never applied at all.
     [InlineData("{\"identifiers\":{\"ssn\":{}},"
-                + "\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"^078\"}]}", "078-05-1120")]
+                + "\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"^078.*\"}]}", "078-05-1120")]
     [InlineData("{\"identifiers\":{\"dictionaries\":[{\"terms\":[\"Acme\"]}]},"
                 + "\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"^Acme$\"}]}", "Acme")]
     [InlineData("{\"identifiers\":{\"surname\":{}},"
                 + "\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"^Smith$\"}]}", "Smith")]
     // Per filter, which worked only on the regex filters.
-    [InlineData("{\"identifiers\":{\"ssn\":{\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"^078\"}]}}}",
+    [InlineData("{\"identifiers\":{\"ssn\":{\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"^078.*\"}]}}}",
         "078-05-1120")]
     [InlineData("{\"identifiers\":{\"dictionaries\":[{\"terms\":[\"Acme\"],"
                 + "\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"^Acme$\"}]}]}}", "Acme")]
@@ -146,5 +146,50 @@ public class IgnoredPatternScopeTests
         Assert.Equal("John Smith", span.Text);
         Assert.Equal(4, span.CharacterStart);
         Assert.Equal(14, span.CharacterEnd);
+    }
+
+    // The whole value must match, as in Phileas for Java. A partial match left the rest of the value readable.
+    [Theory]
+    [InlineData("078", false)]
+    [InlineData("^078", false)]
+    [InlineData("1120$", false)]
+    [InlineData("078-05-1120", true)]
+    [InlineData("078|078-05-1120", true)]
+    [InlineData("078-05|.*1120", true)]
+    [InlineData("\\d{3}-\\d{2}-\\d{4}", true)]
+    [InlineData(".*05.*", true)]
+    [InlineData("(?x) 078 - 05 - 1120 # one number", true)]
+    [InlineData("", false)]
+    public void APatternMustMatchTheWholeValue(string pattern, bool suppressed)
+    {
+        var list = "\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"" + pattern.Replace("\\", "\\\\") + "\"}]";
+
+        foreach (var json in new[]
+                 {
+                     "{\"identifiers\":{\"ssn\":{" + list + "}}}", "{\"identifiers\":{\"ssn\":{}}," + list + "}"
+                 })
+            Assert.Equal(suppressed, Filter(json, "078-05-1120").FilteredText == "078-05-1120");
+    }
+
+    [Theory]
+    [InlineData("{\"identifiers\":{\"ssn\":{\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"secret(\"}]}}}",
+        "/identifiers/ssn/ignoredPatterns/0/pattern:")]
+    [InlineData("{\"identifiers\":{\"ssn\":{}},\"ignoredPatterns\":[{\"name\":\"n\",\"pattern\":\"a\"},"
+                + "{\"name\":\"n\",\"pattern\":\"secret)|(?:b\"}]}", "/ignoredPatterns/1/pattern:")]
+    public void AnInvalidPatternIsRefusedWhenThePolicyIsLoaded(string json, string location)
+    {
+        var e = Assert.Throws<PolicyValidationException>(() => PolicySerializer.DeserializeFromJson(json));
+
+        Assert.StartsWith(location, Assert.Single(e.Errors));
+        Assert.DoesNotContain("secret", e.Message);
+    }
+
+    [Fact]
+    public void AnInvalidPatternInAPolicyBuiltInCodeIsRefusedBeforeFiltering()
+    {
+        var policy = new Phileas.Policy.Policy { Name = "p" };
+        policy.IgnoredPatterns.Add(new IgnoredPattern { Pattern = "(" });
+
+        Assert.Throws<PolicyValidationException>(() => new FilterService().Filter(policy, "ctx", 0, "nothing here"));
     }
 }

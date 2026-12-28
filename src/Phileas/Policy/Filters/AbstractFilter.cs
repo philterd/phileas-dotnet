@@ -163,11 +163,10 @@ public abstract class AbstractFilter
         if (Ignored.Contains(token)) return true;
         foreach (var pattern in IgnoredPatterns)
         {
-            if (pattern.Pattern == null) continue;
             try
             {
                 // Case-sensitive, matching the Java filter. A pattern needing otherwise starts with (?i).
-                if (Regex.IsMatch(token, pattern.Pattern, RegexOptions.None, RegexTimeout))
+                if (pattern.Matches(token, RegexTimeout))
                     return true;
             }
             catch (RegexMatchTimeoutException)

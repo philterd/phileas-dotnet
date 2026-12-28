@@ -236,7 +236,7 @@ Each identifier class extends `AbstractPolicyFilter` and supports these common o
 | `Id` | `id` | `string?` | `null` | Optional label for this filter, so it can be named in logs and diagnostics. Carries no PII and has no effect on detection or redaction. |
 | `Ignored` | `ignored` | `List<string>?` | `null` | Exact values that should not be redacted. |
 | `IgnoredFiles` | `ignoredFiles` | `List<string>?` | `null` | [Files](#ignored-values) whose lines provide additional ignored terms. |
-| `IgnoredPatterns` | `ignoredPatterns` | `List<IgnoredPattern>?` | `null` | Regex patterns whose matches are not redacted. |
+| `IgnoredPatterns` | `ignoredPatterns` | `List<IgnoredPattern>?` | `null` | Regex patterns; a value that matches one as a whole is not redacted. |
 | `WindowSize` | `windowSize` | `int` | `0` | Context words on each side of a match, searched for [contextual terms](supported-identifiers.md#contextual-terms) and, on the `date` filter, the words that decide a [class](filter-conditions.md#classes), and used by span disambiguation; `0` uses the default (5). |
 | `Priority` | `priority` | `int` | `0` | Higher-priority filter spans win when spans overlap. |
 
@@ -332,7 +332,7 @@ A custom dictionary's `files` are read differently: one that cannot be read is a
 
 ## Ignored Patterns
 
-Use `ignoredPatterns` to whitelist tokens matching a regular expression:
+Use `ignoredPatterns` to leave detected values that match a regular expression unredacted:
 
 ```csharp
 var policy = new Policy
@@ -358,7 +358,11 @@ var policy = new Policy
 | Property | JSON key | Type | Default | Description |
 |---|---|---|---|---|
 | `Name` | `name` | `string?` | `null` | Human-readable name for the pattern. |
-| `Pattern` | `pattern` | `string?` | `null` | Regular expression to match against the detected token. |
+| `Pattern` | `pattern` | `string?` | `null` | Regular expression that the whole of the detected value must match. |
+
+A pattern must match the whole of a detected value, not part of it: `court` ignores only the value `court`, and
+`(?i).*\bcourt\b.*` ignores any value that contains the word. It is compared only with the detected value, not with the
+text around it. A pattern that is not a valid regular expression is refused when the policy is loaded.
 
 Matching is case-sensitive, as the Java filter's `Pattern.compile` is. Start the pattern with `(?i)`
 for a case-insensitive match. An earlier `caseSensitive` field on this object has been removed: the

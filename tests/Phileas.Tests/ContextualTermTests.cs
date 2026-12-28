@@ -178,7 +178,7 @@ public class ContextualTermTests
     [InlineData("ipAddress", "host 192.0.2.10 x", "ip 192.0.2.10 x")]
     [InlineData("itin", "ref 912-70-1234 x", "ITIN 912-70-1234 x")]
     [InlineData("macAddress", "seen 00:1A:2B:3C:4D:5E x", "mac 00:1A:2B:3C:4D:5E x")]
-    [InlineData("passportNumber", "ref A12345678 x", "passport A12345678 x")]
+    [InlineData("passportNumber", "ref 987654321 x", "passport 987654321 x")]
     [InlineData("phoneNumber", "call +44 20 7946 0958 x", "phone +44 20 7946 0958 x")]
     [InlineData("phoneNumberExtension", "call 555-0199 x1234 now", "call 555-0199 x1234 extension")]
     [InlineData("ssn", "ref 123-45-6789 x", "SSN 123-45-6789 x")]

@@ -41,7 +41,7 @@ public static class PolicyConditions
     public static IReadOnlyList<string> GetErrors(Policy policy)
     {
         var errors = new List<string>();
-        Walk(policy, "", (strategy, path, _) =>
+        Walk<AbstractFilterStrategy>(policy, "", (strategy, path, _) =>
         {
             if (string.IsNullOrWhiteSpace(strategy.Condition) || GetError(strategy) is not { } reason) return;
 
@@ -61,18 +61,18 @@ public static class PolicyConditions
     }
 
     /// <summary>
-    ///     Calls <paramref name="visit" /> with every strategy under a policy object, its JSON path, and whether its
+    ///     Calls <paramref name="visit" /> with every strategy, or other <typeparamref name="T" />, under a policy object, its JSON path, and whether its
     ///     filter is enabled.
     /// </summary>
-    internal static void Walk(object? value, string path, Action<AbstractFilterStrategy, string, bool> visit,
-        bool enabled = true)
+    internal static void Walk<T>(object? value, string path, Action<T, string, bool> visit, bool enabled = true)
+        where T : class
     {
         switch (value)
         {
             case null or string:
                 return;
-            case AbstractFilterStrategy strategy:
-                visit(strategy, path, enabled);
+            case T found:
+                visit(found, path, enabled);
                 return;
             case IDictionary:
                 return;
