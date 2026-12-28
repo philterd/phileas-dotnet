@@ -296,7 +296,7 @@ Replaces characters with a mask character (default `*`). Use `maskLength` to con
 | `maskLength` value | Behaviour |
 |---|---|
 | `"same"` (default) | Mask has the same length as the original token |
-| Integer string, e.g. `"6"` | Mask has exactly that many characters (capped at token length) |
+| A number, e.g. `6`, or the same as a string, `"6"` | Mask has exactly that many characters, whatever the length of the token. A number below 1 gives 5 |
 
 ```csharp
 new SsnFilterStrategy
@@ -308,7 +308,7 @@ new SsnFilterStrategy
 ```
 
 ```json
-{ "strategy": "MASK", "maskCharacter": "#", "maskLength": "6" }
+{ "strategy": "MASK", "maskCharacter": "#", "maskLength": 6 }
 ```
 
 ---

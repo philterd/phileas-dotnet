@@ -313,9 +313,12 @@ public abstract class StandardFilterStrategy : AbstractFilterStrategy
 
     private string MaskToken(string token)
     {
-        if (MaskLength == "same") return new string(MaskCharacter[0], token.Length);
-        if (int.TryParse(MaskLength, out var len)) return new string(MaskCharacter[0], Math.Min(len, token.Length));
-        return new string(MaskCharacter[0], token.Length);
+        // A fixed length is not capped at the value's, which would show how long a shorter value was. As in Phileas for
+        // Java, a length below 1 is 5.
+        var length = int.TryParse(MaskLength, NumberStyles.Integer, CultureInfo.InvariantCulture, out var fixedLength)
+            ? fixedLength
+            : token.Length;
+        return new string(MaskCharacter[0], length < 1 ? 5 : length);
     }
 
     private static string GenerateSalt()

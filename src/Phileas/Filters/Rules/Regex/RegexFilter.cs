@@ -66,7 +66,7 @@ public abstract class RegexFilter : RulesFilter
             List<Match> matches;
             try
             {
-                matches = filterPattern.GetPattern(RegexTimeout).Matches(input).ToList();
+                matches = CompiledRegex.Run(filterPattern.GetPattern(RegexTimeout), regex => regex.Matches(input).ToList());
             }
             catch (RegexMatchTimeoutException)
             {

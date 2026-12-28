@@ -52,7 +52,7 @@ public class TruncateStrategyTests
     [InlineData(",\"truncateLeaveCharacters\":2", "Card 41************** on file.")]
     [InlineData(",\"truncateDirection\":\"LEADING\"", "Card 4111************ on file.")]
     [InlineData(",\"truncateLeaveCharacters\":4,\"truncateCharacter\":\"\"", "Card 4111 on file.")]
-    public void Truncate_MatchesTheJavaPort(string settings, string expected)
+    public void Truncate_MatchesJava(string settings, string expected)
     {
         Assert.Equal(expected, Filter(CardPolicy(settings), Card));
     }

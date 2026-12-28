@@ -204,7 +204,7 @@ public sealed class GlinerModel : IDisposable
     internal static List<Word> SplitWords(string text)
     {
         var words = new List<Word>();
-        foreach (Match m in WordRegex.Matches(text))
+        foreach (var m in CompiledRegex.Run(WordRegex, regex => regex.Matches(text).ToList()))
             words.Add(new Word(m.Value, m.Index, m.Index + m.Length));
         return words;
     }

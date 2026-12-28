@@ -363,6 +363,11 @@ The budget applies to a single match operation, so it bounds how long any one pa
 before it gives up. It does not cap the total time to filter a document: a large input that produces
 many matches can take considerably longer than the budget without any pattern exceeding it.
 
+.NET compiles a built-in pattern during its first matches, which can use up the budget on a busy
+machine. A built-in pattern that times out while code is being compiled is therefore run again, up to
+three times in all, before the timeout is reported. A pattern from a policy is not compiled, and is run
+once.
+
 **A timeout is reported, not silently absorbed.** An abandoned pattern contributes no spans, which on
 its own is indistinguishable from a document that genuinely contained nothing. Every timeout is
 therefore recorded and surfaced on `TextFilterResult.RegexTimeouts`.
@@ -393,7 +398,7 @@ does not suppress the detection it was being tested against, so the value is sti
 | `RedactionFormat` | `string` | `"{{{REDACTED-%t}}}"` | Redaction label template. |
 | `StaticReplacement` | `string` | `""` | Value used by `STATIC_REPLACE`. |
 | `MaskCharacter` | `string` | `"*"` | Character used by `MASK`. |
-| `MaskLength` | `string` | `"same"` | Mask length (`"same"` or integer string). |
+| `MaskLength` | `string` | `"same"` | Mask length (`"same"` or a number as a string; a JSON policy can also give a number). |
 | `Condition` | `string?` | `null` | Condition expression evaluated to decide whether the strategy applies (see [Filter Conditions](filter-conditions.md)). |
 | `Salt` | `bool` | `false` | Whether to add a random salt before hashing. |
 | `ContextService` | `IContextService?` | `null` | Context service for `RANDOM_REPLACE`, and a date `SHIFT` with `shiftRandom`, under `CONTEXT` scope. |

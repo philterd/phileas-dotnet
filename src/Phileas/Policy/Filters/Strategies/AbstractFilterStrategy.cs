@@ -113,6 +113,7 @@ public abstract class AbstractFilterStrategy
     ///     numeric string for a fixed length.
     /// </summary>
     [JsonPropertyName("maskLength")]
+    [JsonConverter(typeof(StringOrIntegerConverter))]
     public string MaskLength { get; set; } = "same";
 
     /// <summary>

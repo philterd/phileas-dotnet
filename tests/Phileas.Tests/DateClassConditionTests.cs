@@ -49,7 +49,7 @@ public class DateClassConditionTests
     [InlineData("token is \"birthdate or deathdate\"", "died on 10-05-2005", true)]
     [InlineData("token is \"birthdate or deathdate\"", "filed on 10-05-2005", false)]
     [InlineData("TOKEN IS \"BirthDate\"", "born on 10-05-2005", true)]
-    public void TheJavaPortsCasesGiveTheSameResult(string condition, string window, bool expected)
+    public void JavasCasesGiveTheSameResult(string condition, string window, bool expected)
     {
         Assert.Equal(expected,
             ConditionEvaluator.Evaluate(condition, "ctx", "10-05-2005", 1.0, null, window.Split(' ')));

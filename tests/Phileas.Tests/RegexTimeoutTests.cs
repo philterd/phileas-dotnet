@@ -78,7 +78,8 @@ public class RegexTimeoutTests
             .Build();
         var filter = new SsnFilter(config);
         var policy = new PhileasPolicy { Name = "t", Identifiers = new Identifiers { Ssn = new Ssn() } };
-        var large = string.Join(" ", Enumerable.Repeat("078-05-1120 filler text here", 20000));
+        // The budget is for each match, so the only SSN is after 3 MB of text that has to be searched first.
+        var large = string.Concat(Enumerable.Repeat("0780511 filler ", 200_000)) + "078-05-1120";
 
         var filtered = filter.Filter(policy, "ctx", 0, large);
 
@@ -238,5 +239,78 @@ public class RegexTimeoutTests
 
         Assert.Empty(kept);
         Assert.Empty(reported);
+    }
+
+    // Takes far longer than 100 ms to compile, and far less to match. .NET checks the budget between attempts at a
+    // match, so the text needs a near miss before the value.
+    private static string SlowToCompile(string prefix) => string.Join("|",
+        Enumerable.Range(0, 1500).Select(i => $@"\b{prefix}{i}[a-f]{{2,5}}\d+?(?:z|y{i}\s?)+[k-p]*q\b"));
+
+    private sealed class CompiledPatternFilter(FilterConfiguration configuration, string pattern)
+        : Phileas.Filters.Rules.Regex.RegexFilter(FilterType.Ssn, configuration)
+    {
+        private readonly Analyzer _analyzer = new(new FilterPattern.Builder().WithPattern(pattern).Build());
+
+        public override Filtered Filter(PhileasPolicy policy, string context, int piece, string input) =>
+            new(context, piece, FindSpans(policy, _analyzer, input, context, piece));
+    }
+
+    [Fact]
+    public void CompilingAPattern_DoesNotUseItsBudget()
+    {
+        var policy = new PhileasPolicy { Name = "t", Identifiers = new Identifiers { Ssn = new Ssn() } };
+        var filter = new CompiledPatternFilter(Config(100), SlowToCompile("s"));
+
+        Assert.Single(filter.Filter(policy, "ctx", 0, "s1ab1 s1499ab1zq").Spans);
+        Assert.Empty(filter.DrainRegexTimeouts());
+    }
+
+    [Fact]
+    public void WaitingForAnotherThreadToCompile_DoesNotUseTheBudget()
+    {
+        var regex = new FilterPattern.Builder().WithPattern(SlowToCompile("t")).Build()
+            .GetPattern(TimeSpan.FromMilliseconds(100));
+        using var start = new Barrier(4);
+        var counts = new int[4];
+        var threads = Enumerable.Range(0, 4).Select(i => new Thread(() =>
+        {
+            start.SignalAndWait();
+            try
+            {
+                counts[i] = CompiledRegex.Run(regex, r => r.Matches("t1ab1 t1499ab1zq").Count);
+            }
+            catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+            {
+                counts[i] = -1;
+            }
+        })).ToList();
+        threads.ForEach(thread => thread.Start());
+        threads.ForEach(thread => thread.Join());
+
+        Assert.Equal(new[] { 1, 1, 1, 1 }, counts);
+    }
+
+    [Theory]
+    [InlineData(true, 3)]
+    [InlineData(false, 1)] // as a policy's own patterns are
+    public void AMatchThatKeepsTimingOut_IsAbandoned(bool compiled, int expected)
+    {
+        var options = compiled
+            ? System.Text.RegularExpressions.RegexOptions.Compiled
+            : System.Text.RegularExpressions.RegexOptions.None;
+        var regex = new System.Text.RegularExpressions.Regex("a", options, TimeSpan.FromSeconds(1));
+        var attempts = 0;
+
+        Assert.Throws<System.Text.RegularExpressions.RegexMatchTimeoutException>(() =>
+            CompiledRegex.Run<int>(regex, _ =>
+            {
+                // Something is compiled during every attempt.
+                attempts++;
+                new System.Text.RegularExpressions.Regex($"a{attempts}b",
+                    System.Text.RegularExpressions.RegexOptions.Compiled, TimeSpan.FromSeconds(10)).IsMatch($"a{attempts}b");
+                throw new System.Text.RegularExpressions.RegexMatchTimeoutException();
+            }));
+
+        Assert.Equal(expected, attempts);
     }
 }

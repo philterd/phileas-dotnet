@@ -140,7 +140,8 @@ public class PhoneNumberFilter : RulesFilter
             // Confidence mirrors the Java filter: a cleanly NANP-formatted match scores highest; other found
             // numbers (e.g. international formats) score by length.
             var confidence = ApplyContextualTerms(ContextualTerms,
-                NanpPattern.IsMatch(text) ? 0.95 : text.Length > 14 ? 0.75 : 0.60, input, start, end);
+                CompiledRegex.Run(NanpPattern, regex => regex.IsMatch(text)) ? 0.95 : text.Length > 14 ? 0.75 : 0.60,
+                input, start, end);
 
             var window = GetWindow(input, start, end);
             var replacement = GetReplacement(policy, context, text, window, confidence, Classification, null);
