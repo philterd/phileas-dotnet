@@ -26,6 +26,14 @@ public class City : AbstractPolicyFilter
     [JsonPropertyName("cityFilterStrategies")]
     public List<CityFilterStrategy>? Strategies { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the terms to detect in place of the bundled city list. <see langword="null" /> or an empty
+    ///     list uses the bundled list. Terms are plain text, not regular expressions, and match in
+    ///     any case unless <see cref="Fuzzy" /> and <see cref="Capitalized" /> are both <see langword="true" />.
+    /// </summary>
+    [JsonPropertyName("terms")]
+    public List<string>? Terms { get; set; }
+
     /// <summary>Gets or sets a value indicating whether fuzzy matching is enabled. Defaults to <see langword="false" />.</summary>
     [JsonPropertyName("fuzzy")]
     public bool Fuzzy { get; set; } = false;

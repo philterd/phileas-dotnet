@@ -76,7 +76,8 @@ public abstract class AbstractDictionaryFilter : RulesFilter
             // as "UCLA Medical Center" does. See philterd/phileas-dotnet#150.
             var words = Rx.Split(term.Trim(), @"\s+", RegexOptions.None, RegexDefaults.MatchTimeout);
             var pattern = string.Join(@"\s+", words.Select(Rx.Escape));
-            dictionary[term] = new Rx(@"\b" + pattern + @"\b", RegexOptions.IgnoreCase, RegexDefaults.MatchTimeout);
+            // Keyed by the words one space apart, as near matches compare the text with the key.
+            dictionary[string.Join(' ', words)] = new Rx(@"\b" + pattern + @"\b", RegexOptions.IgnoreCase, RegexDefaults.MatchTimeout);
         }
 
         return dictionary;

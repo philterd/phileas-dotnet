@@ -1011,7 +1011,7 @@ Two strategies apply only to ZIP codes: [`ZERO_LEADING`](filter-strategies.md#ze
 
 ### Names and Locations (dictionary-backed)
 
-`FirstName`, `Surname`, `City`, `County`, `State`, and `Hospital` detect entries from bundled reference dictionaries. Each supports `fuzzy` matching tuned by a `sensitivity` level and a `capitalized` flag.
+`FirstName`, `Surname`, `City`, `County`, `State`, and `Hospital` detect entries from bundled reference dictionaries, or from a policy's own `terms`. Each supports `fuzzy` matching tuned by a `sensitivity` level and a `capitalized` flag.
 
 ```csharp
 Identifiers = new Identifiers
@@ -1026,11 +1026,30 @@ Identifiers = new Identifiers
 
 | Property | JSON key | Default | Description |
 |---|---|---|---|
+| `Terms` | `terms` | `null` | Terms to detect in place of the bundled list. `null` or an empty list uses the bundled list. |
 | `Fuzzy` | `fuzzy` | `false` | Enable fuzzy (near-match) detection. |
 | `Sensitivity` | `sensitivity` | `"medium"` | Fuzzy sensitivity: `"off"`, `"low"`, `"medium"`, `"high"`, or `"auto"`. |
 | `Capitalized` | `capitalized` | `false` | Only match terms that are capitalized in the input. |
 
 The strategies list keys are `firstNameFilterStrategies`, `surnameFilterStrategies`, `cityFilterStrategies`, `countyFilterStrategies`, `stateFilterStrategies`, and `hospitalFilterStrategies` respectively.
+
+With `terms`, only the given terms are detected, not the bundled list, and the span keeps the filter's type:
+
+```json
+"identifiers": {
+  "surname": { "terms": ["Quorlan", "Thrandia"] }
+}
+```
+
+With this policy, `Quorlan and Smith are here` becomes `{{{REDACTED-surname}}} and Smith are here`. Terms are plain
+text, not regular expressions. They match as whole words, in any case unless `fuzzy` and `capitalized` are both `true`,
+and the words of a multi-word term may be separated by any whitespace. To detect terms as well as the bundled list, use
+a [custom dictionary](#dictionary) alongside the filter.
+
+> **Note:** the redaction policy schema bundled with `Philterd.PhiSql` 1.7.0 (schema 1.4.0) does not define `terms` on
+> these filters yet, so a JSON policy that sets it is refused by schema validation when it is loaded. Until the package
+> is raised to a version whose schema defines it, set `Terms` on a policy built in code, or load the JSON with
+> `PolicySerializer.DeserializeFromJson(json, validate: false)`.
 
 ---
 

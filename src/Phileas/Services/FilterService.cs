@@ -451,22 +451,28 @@ public class FilterService : IFilterService
         // Dictionary-backed name/location filters (load the bundled term lists by filter type).
         if (IsEnabled(identifiers.City))
             filters.Add(BuildDictionaryFilter(identifiers.City, identifiers.City.Strategies, FilterType.LocationCity,
-                identifiers.City.Fuzzy, identifiers.City.Sensitivity, identifiers.City.Capitalized, policy, contextService));
+                identifiers.City.Terms, identifiers.City.Fuzzy, identifiers.City.Sensitivity,
+                identifiers.City.Capitalized, policy, contextService));
         if (IsEnabled(identifiers.County))
             filters.Add(BuildDictionaryFilter(identifiers.County, identifiers.County.Strategies, FilterType.LocationCounty,
-                identifiers.County.Fuzzy, identifiers.County.Sensitivity, identifiers.County.Capitalized, policy, contextService));
+                identifiers.County.Terms, identifiers.County.Fuzzy, identifiers.County.Sensitivity,
+                identifiers.County.Capitalized, policy, contextService));
         if (IsEnabled(identifiers.State))
             filters.Add(BuildDictionaryFilter(identifiers.State, identifiers.State.Strategies, FilterType.LocationState,
-                identifiers.State.Fuzzy, identifiers.State.Sensitivity, identifiers.State.Capitalized, policy, contextService));
+                identifiers.State.Terms, identifiers.State.Fuzzy, identifiers.State.Sensitivity,
+                identifiers.State.Capitalized, policy, contextService));
         if (IsEnabled(identifiers.Hospital))
             filters.Add(BuildDictionaryFilter(identifiers.Hospital, identifiers.Hospital.Strategies, FilterType.Hospital,
-                identifiers.Hospital.Fuzzy, identifiers.Hospital.Sensitivity, identifiers.Hospital.Capitalized, policy, contextService));
+                identifiers.Hospital.Terms, identifiers.Hospital.Fuzzy, identifiers.Hospital.Sensitivity,
+                identifiers.Hospital.Capitalized, policy, contextService));
         if (IsEnabled(identifiers.FirstName))
             filters.Add(BuildDictionaryFilter(identifiers.FirstName, identifiers.FirstName.Strategies, FilterType.FirstName,
-                identifiers.FirstName.Fuzzy, identifiers.FirstName.Sensitivity, identifiers.FirstName.Capitalized, policy, contextService));
+                identifiers.FirstName.Terms, identifiers.FirstName.Fuzzy, identifiers.FirstName.Sensitivity,
+                identifiers.FirstName.Capitalized, policy, contextService));
         if (IsEnabled(identifiers.Surname))
             filters.Add(BuildDictionaryFilter(identifiers.Surname, identifiers.Surname.Strategies, FilterType.Surname,
-                identifiers.Surname.Fuzzy, identifiers.Surname.Sensitivity, identifiers.Surname.Capitalized, policy, contextService));
+                identifiers.Surname.Terms, identifiers.Surname.Fuzzy, identifiers.Surname.Sensitivity,
+                identifiers.Surname.Capitalized, policy, contextService));
 
         if (identifiers.CustomDictionaries != null)
             foreach (var customDictionary in identifiers.CustomDictionaries.Where(IsEnabled))
@@ -520,9 +526,17 @@ public class FilterService : IFilterService
 
     private AbstractFilter BuildDictionaryFilter(AbstractPolicyFilter policyFilter,
         IEnumerable<Policy.Filters.Strategies.AbstractFilterStrategy>? policyStrategies, FilterType filterType,
-        bool fuzzy, string sensitivity, bool capitalized, PhileasPolicy policy, IContextService contextService)
+        List<string>? terms, bool fuzzy, string sensitivity, bool capitalized, PhileasPolicy policy,
+        IContextService contextService)
     {
         var config = BuildDictionaryConfig(policyFilter, policyStrategies, filterType, policy, contextService);
+
+        // The policy's own terms replace the bundled list. An empty list is the same as none, as in the Java port.
+        if (terms is { Count: > 0 })
+            return fuzzy
+                ? new FuzzyDictionaryFilter(filterType, config, SensitivityLevels.FromName(sensitivity), terms, capitalized)
+                : new SetDictionaryFilter(filterType, config, terms, classification: null);
+
         return fuzzy
             ? new FuzzyDictionaryFilter(filterType, config, SensitivityLevels.FromName(sensitivity), capitalized)
             : new SetDictionaryFilter(filterType, config);

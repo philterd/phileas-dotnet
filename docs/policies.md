@@ -242,6 +242,21 @@ Each identifier class extends `AbstractPolicyFilter` and supports these common o
 
 ---
 
+### Terms for Names and Locations
+
+`firstName`, `surname`, `city`, `county`, `state`, and `hospital` detect the entries of a bundled list. Set `terms` to
+detect a policy's own terms in place of that list; `null` or an empty list uses the bundled list.
+
+```json
+"identifiers": {
+  "city": { "terms": ["Zzyzxville", "Morvaton"] }
+}
+```
+
+The schema bundled with `Philterd.PhiSql` 1.7.0 does not define `terms` on these filters yet. See
+[Names and Locations](supported-identifiers.md#names-and-locations-dictionary-backed) for how terms match and how to
+set them until it does.
+
 ## Custom Identifiers
 
 The `identifiers.identifiers` array holds custom regex-based identifiers. Each detects values with a user-supplied pattern.
