@@ -554,7 +554,8 @@ public class FilterService : IFilterService
 
         return customDictionary.Fuzzy
             ? new FuzzyDictionaryFilter(FilterType.CustomDictionary, config,
-                SensitivityLevels.FromName(customDictionary.Sensitivity), terms, customDictionary.Capitalized)
+                SensitivityLevels.FromName(customDictionary.Sensitivity), terms, customDictionary.Capitalized,
+                customDictionary.Classification)
             : new SetDictionaryFilter(FilterType.CustomDictionary, config, terms, customDictionary.Classification);
     }
 

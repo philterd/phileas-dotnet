@@ -47,8 +47,17 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
     /// <summary>Creates a fuzzy filter over an explicit term set.</summary>
     public FuzzyDictionaryFilter(FilterType filterType, FilterConfiguration configuration,
         SensitivityLevel sensitivityLevel, IEnumerable<string> terms, bool requireCapitalization)
+        : this(filterType, configuration, sensitivityLevel, terms, requireCapitalization, null)
+    {
+    }
+
+    /// <summary>Creates a fuzzy filter over an explicit term set with an optional classification label.</summary>
+    public FuzzyDictionaryFilter(FilterType filterType, FilterConfiguration configuration,
+        SensitivityLevel sensitivityLevel, IEnumerable<string> terms, bool requireCapitalization,
+        string? classification)
         : base(filterType, configuration)
     {
+        Classification = classification;
         _sensitivityLevel = sensitivityLevel;
         _dictionary = LoadData(terms);
         _maxNgrams = GetMaxNgrams();
@@ -148,6 +157,7 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
         if (replacement == null) return null;
         var span = Span.Make(characterStart, characterEnd, FilterType, context, confidence, token, replacement.Value,
             replacement.Salt, ignored, replacement.Applied, window, Priority, replacement.Color);
+        span.Classification = Classification;
         span.Replacer = t => GetReplacement(policy, context, t, window, confidence, Classification, null,
             conditionToken: token);
         return span;
