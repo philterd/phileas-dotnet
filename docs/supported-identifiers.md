@@ -1064,6 +1064,42 @@ a misspelling that is lowercase, under 5 characters, or itself a common word, su
 report a capitalized word that is not in the list of common words, such as `Monday`. Terms given in `terms`, and custom
 dictionaries, are not compared with the common words. Check the output against your own documents.
 
+#### Counties and surnames that are common words
+
+About 270 counties in the bundled list, such as `Cook`, `Lake`, and `Orange`, and 23 surnames, such as `Brown`, `Long`, and
+`Price`, are also common English words. One of these is reported only when it begins with a capital letter and the text
+around it shows that it is used as a county or a name, so `The judge heard it.` and `The price is long.` have none.
+
+A **county** needs at least one of these:
+
+- It comes before `County` or `Parish`, as in `Cook County`, or is in a list that does, as in `Cook, Lake, and Will counties`.
+- It follows `County of`, `Counties of`, or a label such as `County:`.
+- It follows `in`, `from`, `to`, `near`, `outside`, `toward`, `towards`, or `via`, as in `She lives in Cook.`
+- It is followed by a comma and a state, as in `Bay, Florida` or `Cook Co., IL`.
+- It is alone on its line, or between tabs or vertical bars, as in a table cell.
+
+A **surname** needs at least one of these:
+
+- It is not the first word of a sentence, as in `We met Robert Brown.`
+- It comes before another capitalized word, an initial, or a number, as in `Brown Robert signed.`
+- It comes before a comma and a name in the bundled lists, as in `Brown, Robert`.
+- It follows a title or an initial, as in `Mr. Brown called.` or `J. Brown called.`
+- It is alone on its line.
+- It is usually a name when it is capitalized, such as `Smith`, `Miller`, or `Walker`.
+
+A surname in all capitals is reported when it is next to another word in all capitals, as in `ROBERT BROWN`, follows a title
+or a colon, is alone on its line, or is usually a name.
+
+One of these words without such a context is not reported, such as `Cook` in `Cook has a new courthouse.` or `Brown` in
+`Brown called.` To have it reported everywhere, give it as a term of a [custom dictionary](#dictionary). Other entries, such as
+`Cochise` and `Johnson`, are reported wherever they appear, in any case. This applies to exact and fuzzy matches of the
+bundled lists, not to `terms`.
+
+When long input is [split](policies.md#splitting), the context has to be in the same piece as the word. With `She is in` at the
+end of one piece and `Cook today` at the start of the next, `Cook` is not reported.
+
+#### Terms in place of the bundled list
+
 With `terms`, only the given terms are detected, not the bundled list, and the span keeps the filter's type:
 
 ```json

@@ -23,8 +23,11 @@ namespace Phileas.Filters.Rules.Dictionary;
 internal static class CommonWords
 {
     // Loaded the first time a near match needs it.
-    private static readonly Lazy<HashSet<string>> Words = new(() => AbstractDictionaryFilter
-        .ReadResourceLines("common-words.txt").Where(line => !line.StartsWith('#')).ToHashSet(StringComparer.Ordinal));
+    private static readonly Lazy<HashSet<string>> Words = new(() => Load("common-words.txt"));
+
+    /// <summary>The lines of a bundled word list in lowercase, without its comments.</summary>
+    public static HashSet<string> Load(string fileName) => AbstractDictionaryFilter.ReadResourceLines(fileName)
+        .Where(line => !line.StartsWith('#')).Select(line => line.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Whether a lowercase word, with or without <c>'s</c>, is a common English word.</summary>
     public static bool Contains(string word)

@@ -47,6 +47,26 @@ public abstract class AbstractDictionaryFilter : RulesFilter
     protected bool IsIgnoredTerm(string token) =>
         Ignored.Contains(token) || _normalizedIgnored.Contains(NormalizeWhitespace(token));
 
+    /// <summary>
+    ///     Whether the text at <c>[start, end)</c>, which matched <paramref name="entry" /> in a bundled list, is used as
+    ///     one. Only a county or surname that is also a common word, such as "Cook" or "Brown", can not be.
+    /// </summary>
+    protected bool IsUsedAsEntry(string entry, string text, int start, int end)
+    {
+        if (FilterType is not (FilterType.LocationCounty or FilterType.Surname)) return true;
+
+        // Punctuation beside a word is part of its n-gram.
+        while (start < end && !char.IsLetterOrDigit(text[start])) start++;
+        while (end > start && !char.IsLetterOrDigit(text[end - 1])) end--;
+        if (start == end) return true;
+
+        if (FilterType == FilterType.Surname) return SurnameCommonWords.IsName(text, start, end);
+
+        // The word itself may be a county close to another, as "Bee" is to "Lee".
+        return !(CountyCommonWords.IsCommonWord(entry) || CountyCommonWords.IsCommonWord(text[start..end]))
+               || CountyCommonWords.InLocationContext(text, start, end);
+    }
+
     /// <summary>Loads the dictionary for a built-in name/location <paramref name="filterType" />.</summary>
     /// <exception cref="ArgumentException">If the filter type has no associated dictionary.</exception>
     protected Dictionary<string, Rx> LoadData(FilterType filterType)

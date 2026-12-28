@@ -51,7 +51,9 @@ Bundled data
 ================================================================================
 Data files built into the Phileas library.
 
-- SCOWL 2020.12.07  (common-words.txt, generated from its word lists)
+- SCOWL 2020.12.07  (common-words.txt, county-common-words.txt,
+    first-name-common-words.txt, and surname-common-words.txt, generated from its
+    word lists)
     Copyright 2000-2018 by Kevin Atkinson, and others
     License: SCOWL's own permission notice, and those of its sources, in
     SCOWL-Copyright.txt (src/Phileas/Data/Resources/ in the source, and the root

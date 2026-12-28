@@ -86,11 +86,13 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
                 {
                     if (_requireCapitalization && !char.IsUpper(input[match.Index])) continue;
 
+                    covered.Add(new Position(match.Index, match.Index + match.Length));
+                    if (_bundled && !IsUsedAsEntry(entry, input, match.Index, match.Index + match.Length)) continue;
+
                     // The document's own text, not the dictionary's spelling of it, so a span's text is
                     // what sits at its offsets. SetDictionaryFilter has always done this.
                     AddIfReplaced(spans, CreateSpan(input, match.Index, match.Index + match.Length, 1.0, context, piece,
                         match.Value, policy));
-                    covered.Add(new Position(match.Index, match.Index + match.Length));
                 }
 
                 // The near-match scan runs whichever way the exact scan went. Gating it on the term
@@ -120,6 +122,8 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
 
                         var distance = Levenshtein.Distance(entry.ToLowerInvariant(),
                             NormalizeWhitespace(ngram).ToLowerInvariant());
+                        if (distance > 2 || (_bundled && !IsUsedAsEntry(entry, input, position.Start, position.End))) continue;
+
                         if (_sensitivityLevel == SensitivityLevel.High && distance == 0)
                         {
                             AddIfReplaced(spans, CreateSpan(input, position.Start, position.End, 0.9, context, piece, ngram, policy));
@@ -180,6 +184,7 @@ public class FuzzyDictionaryFilter : AbstractDictionaryFilter
 
             // "Please" is one edit from the city "Pease". A policy's own terms are not compared with the common words.
             if (_bundled && distance > 0 && CommonWords.Contains(word)) continue;
+            if (_bundled && !IsUsedAsEntry(entry, input, start, stop)) continue;
 
             var confidence = distance switch { 0 => 0.9, 1 => 0.7, _ => 0.5 };
             AddIfReplaced(spans, CreateSpan(input, start, stop, confidence, context, piece, token, policy));

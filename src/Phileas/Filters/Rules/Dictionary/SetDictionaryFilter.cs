@@ -28,12 +28,14 @@ namespace Phileas.Filters.Rules.Dictionary;
 public class SetDictionaryFilter : AbstractDictionaryFilter
 {
     private readonly HashSet<string> _lowerCaseTerms = new();
+    private readonly bool _bundled;
     private int _maxNgramSize;
 
     /// <summary>Creates a filter whose terms are the built-in dictionary for <paramref name="filterType" />.</summary>
     public SetDictionaryFilter(FilterType filterType, FilterConfiguration configuration)
         : base(filterType, configuration)
     {
+        _bundled = true;
         Init(LoadData(filterType).Keys);
     }
 
@@ -84,6 +86,8 @@ public class SetDictionaryFilter : AbstractDictionaryFilter
 
             var characterStart = position.Start + begin;
             var characterEnd = position.Start + end;
+            if (_bundled && !IsUsedAsEntry(input[characterStart..characterEnd], input, characterStart, characterEnd)) continue;
+
             var originalToken = input.Substring(characterStart, characterEnd - characterStart);
             var isIgnored = IsIgnoredTerm(originalToken);
             const double confidence = 1.0;
