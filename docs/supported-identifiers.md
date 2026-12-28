@@ -328,7 +328,23 @@ Identifiers = new Identifiers { CreditCard = new CreditCard() }
 
 ### Currency
 
-Detects currency amounts with a symbol or ISO code prefix (e.g. `$1,234.56`, `€99.00`).
+Detects amounts of money written with a currency symbol, an ISO 4217 code, or a currency name.
+
+| Form | Examples |
+|---|---|
+| Symbol (`$`, `€`, `£`, `¥`, `₹`) before or after the amount | `$1,234.56`, `€99.00`, `$.99`, `1.234,56 €`, `₹1,00,000`, `$3,450.75 USD` |
+| ISO code before or after the amount | `EUR 500.00`, `250 GBP`, `500USD`, `235,000 SEK` |
+| Currency name after the amount, with an optional nationality | `5,000 euros`, `100 dollars`, `20 pounds sterling`, `235,000 Swedish crowns` |
+| Scale letter (`k`, `M`, `B`, `bn`) or word (`thousand`, `million`, `billion`, `trillion`) | `$1.5M`, `EUR 250k`, `$5 million`, `5 million euros`, `USD 5 million` |
+
+Some codes and names are also words or abbreviations, so they are detected only in these forms:
+
+- `USD`, `EUR`, `GBP`, `JPY`, `CAD`, `AUD`, and `INR` are detected in any case, but a code straight after the amount with no space, as in `500USD`, must be uppercase.
+- `SEK`, `NOK`, `CZK`, `HUF`, `NZD`, `HKD`, `SGD`, `KRW`, `MXN`, `BRL`, `ZAR`, `BGN`, `ISK`, `UAH`, and `HRK` must be uppercase.
+- `CHF`, `RUB`, `TRY`, and `RON` must be uppercase, and the number needs a comma or period with two or three digits after the last one, as in `CHF 3,000` or `250.50 TRY`. `CHF 500` and `CHF 2.5 years` are not detected. A number with a scale letter needs any decimal (`CHF 1.5M`), and one with a scale word needs none (`CHF 5 million`). A code before the amount is not detected when a unit such as `mg` or `days`, or a word in capitals, follows. A code after the amount is not detected when a word in capitals comes directly before the amount or after the code.
+- `DKK`, `PLN`, and `CNY` must be uppercase. Before the amount they follow the same rules as `CHF`. After it, any number is detected, as in `500 DKK`.
+- `pounds` needs a nationality or `sterling`, and `crowns` needs a nationality, since `180 pounds` and `2 crowns` are usually a weight and dental work. Neither is detected after `US`, `U.S.`, or `American`. `marks` needs `German`, `Deutsche`, or `Finnish`.
+- A nationality must be capitalized, and without one, `Cent` and `Rand` in title case are read as names (`50 Cent`).
 
 ```csharp
 Identifiers = new Identifiers { Currency = new Currency() }
