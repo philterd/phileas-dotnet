@@ -138,6 +138,52 @@ public class IdentifierCueWordsTests
     }
 
     [Fact]
+    public void AnIdentifierDoesNotGiveWayToAnSsn()
+    {
+        var identifier = Identifier("control", "[0-9]{3}-[0-9]{2}-[0-9]{4}", ["Control"]);
+        identifier.Priority = 10;
+        var policy = Policy(identifier);
+        policy.Identifiers.Ssn = new Ssn();
+
+        Assert.Equal("Control <control>", Filter(policy, "Control 123-45-6789"));
+        // With no cue word, only the SSN filter finds it.
+        Assert.Equal("Order {{{REDACTED-ssn}}}", Filter(policy, "Order 123-45-6789"));
+    }
+
+    [Theory]
+    [InlineData('\u00a0')]
+    [InlineData('\u2007')]
+    [InlineData('\u202f')]
+    [InlineData('\u0085')]
+    public void WordsJoinedByANonBreakingSpaceAreOneToken(char space)
+    {
+        // As in Java, these characters do not end a token, so the text between is one token, not five.
+        var text = $"Control number a{space}b{space}c{space}d{space}e ";
+
+        Assert.Equal(text + "<control>", Filter(text + "123456", ["Control number"], 3));
+        Assert.Equal(text + "123456", Filter(text + "123456", ["Control number"], 2));
+    }
+
+    [Fact]
+    public void ACueWordInAnEarlierPieceOfASplitDocumentNeedsAnOverlap()
+    {
+        const string text = "Control number\n123456\nControl number 654321";
+
+        PhileasPolicy Split(int overlap)
+        {
+            var policy = Policy(Identifier("control", SixDigits, ["Control number"]));
+            policy.Config = new Config
+            {
+                Splitting = new Splitting { Enabled = true, Threshold = 10, Method = "newline", Overlap = overlap }
+            };
+            return policy;
+        }
+
+        Assert.Equal("Control number\n123456\nControl number <control>", Filter(Split(0), text));
+        Assert.Equal("Control number\n<control>\nControl number <control>", Filter(Split(20), text));
+    }
+
+    [Fact]
     public void TheSpanKeepsItsTypeAndClassification()
     {
         var result = new FilterService().Filter(

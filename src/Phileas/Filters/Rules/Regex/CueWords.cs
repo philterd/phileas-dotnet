@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using Phileas.Filters.Conditions;
 using Phileas.Model;
 
 namespace Phileas.Filters.Rules.Regex;
@@ -136,13 +137,15 @@ internal sealed class CueWords
     // The last tokens before the position, at most windowSize of them, lower-cased, with their offsets.
     private static List<Token> LastTokens(string input, int position, int windowSize)
     {
-        // Enough text to hold windowSize tokens: walk back over that many runs of non-whitespace.
+        // Enough text to hold windowSize tokens: walk back over that many runs of non-whitespace. A no-break space
+        // does not end a run here, as it does not end a token, or the walk would stop before the window is full.
         var start = position;
         var seen = 0;
         while (start > 0 && seen <= windowSize)
         {
             start--;
-            if (char.IsWhiteSpace(input[start]) && start + 1 < position && !char.IsWhiteSpace(input[start + 1]))
+            if (DateClasses.IsWhitespace(input[start]) && start + 1 < position
+                                                   && !DateClasses.IsWhitespace(input[start + 1]))
                 seen++;
         }
 

@@ -1064,7 +1064,7 @@ Identifiers = new Identifiers
 | `Validator` | `validator` | `null` | A named post-match validator a match must pass. |
 
 With `cueWords` set, a match counts only when one of the cue words lies within `windowSize` tokens before the
-value — the capture group, when `groupNumber` is set — so `order 654321, control number: 123456` with
+value (the capture group, when `groupNumber` is set), so `order 654321, control number: 123456` with
 `"cueWords": ["Control number"]` redacts `123456` and leaves `654321`. Every value after a cue word within the
 window is found, whatever its format; there is no list rule. A cue word matches case-insensitively as a whole
 word, a multi-word cue word as a phrase, and may be followed by punctuation such as `:` or `#`, so
@@ -1074,7 +1074,10 @@ token is a run of non-whitespace, except that `#` starts a new one, and a punctu
 the window. The cue word itself is not redacted, and the span keeps the `identifier` filter type and the
 configured `classification`. An empty list, or a blank cue word, is refused when the filter is built, since no
 value could follow it. In a PDF the cue word may be on an earlier line of the same page; a page is filtered as
-one text, so the window crosses line breaks but not pages. When two custom identifiers with `cueWords` match
+one text, so the window crosses line breaks but not pages. Word documents are filtered one paragraph at a time
+and Excel workbooks one cell at a time, so a cue word in another paragraph or cell does not count, except a
+column's header when `XlsxRedactor` is called with `useHeaderContext`. When a document is
+[split](policies.md#splitting), the cue word has to be in the same piece as the value. When two custom identifiers with `cueWords` match
 overlapping values, the one whose cue word is nearer is kept; see
 [Overlapping spans](#overlapping-spans).
 

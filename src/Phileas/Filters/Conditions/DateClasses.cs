@@ -83,7 +83,7 @@ internal static class DateClasses
 
     // Character.isWhitespace: unlike char.IsWhiteSpace, not the no-break spaces or U+0085, but the four separators
     // U+001C to U+001F.
-    private static bool IsWhitespace(char c) =>
+    internal static bool IsWhitespace(char c) =>
         c is >= '\u001C' and <= '\u001F'
         || (char.IsWhiteSpace(c) && c is not ('\u0085' or '\u00A0' or '\u2007' or '\u202F'));
 

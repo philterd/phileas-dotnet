@@ -72,12 +72,16 @@ quietly be split by a method it did not ask for. The name is resolved whenever s
 not only once a document exceeds the threshold, so a mistake surfaces on the first document rather
 than on the first large one.
 
-Splitting is an internal optimisation and is not observable in the result. Each piece is located in
-the original input, so span offsets index into the input you passed, and the replacements are applied
-to that input, so its whitespace is preserved exactly. A document filtered with splitting enabled
-produces the same output as the same document filtered without it.
+Each piece is located in the original input, so span offsets index into the input you passed, and the
+replacements are applied to that input, so its whitespace is preserved exactly.
 
-Set `overlap` when an entity could straddle a piece boundary. Each piece after the first begins that
+Each piece is searched on its own, so splitting can change what is found where a value and the text it
+depends on are in different pieces. A custom identifier's [`cueWords`](supported-identifiers.md#custom-regex-identifiers)
+count only in the same piece as the value: with the `newline` method, a label on the line above its value
+does not count, and the value is left in the output.
+
+Set `overlap` when an entity could straddle a piece boundary, or when a cue word could be in the piece
+before its value. Each piece after the first begins that
 many characters earlier, so the entity is seen whole by the later piece; a span the overlap causes
 both pieces to find is de-duplicated.
 
