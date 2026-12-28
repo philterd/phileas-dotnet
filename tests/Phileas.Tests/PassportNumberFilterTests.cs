@@ -191,6 +191,11 @@ public class PassportNumberFilterTests
     [InlineData("passport number c7f2k9x4t")]
     public void OtherTextAfterACueWordIsNotFound(string input) => Assert.Empty(Spans(input));
 
+    // A country name near the number does not set the classification (#274).
+    [Fact]
+    public void ACountryNameDoesNotSetTheClassification() =>
+        Assert.Null(Assert.Single(Spans("German passport C7F2K9X4T")).Classification);
+
     // The value reads as a date, but also as a US number with the prefix 20, so it is redacted, as in Java (#274).
     [Fact]
     public void ACompactDateAfterACueWordIsRedacted() =>
