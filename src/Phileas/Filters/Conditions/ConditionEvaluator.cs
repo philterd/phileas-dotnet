@@ -52,7 +52,8 @@ public static class ConditionEvaluator
 
     /// <summary>
     ///     Evaluates the given condition string as the other overload does, with the words around the token, which
-    ///     a date class such as <c>token is "birthdate"</c> is decided from.
+    ///     a date class such as <c>token is "birthdate"</c> is decided from, and the unit of an age such as
+    ///     <c>aged 18 months</c>.
     /// </summary>
     /// <param name="condition">The condition expression to evaluate, or <see langword="null" />.</param>
     /// <param name="context">The current context identifier.</param>
@@ -82,6 +83,7 @@ public static class ConditionEvaluator
             {
                 "population" => EvaluatePopulation(clause, token),
                 "token" when clause.DateClass != null => EvaluateDateClass(clause, window),
+                "token" when clause.Number != null => EvaluateAge(clause, token, window),
                 "token" => EvaluateText(clause, token),
                 "type" => EvaluateType(clause, classification),
                 "confidence" => EvaluateConfidence(clause, confidence),
@@ -101,6 +103,12 @@ public static class ConditionEvaluator
                 $"uses 'token {clause.Operator}' with a class, which needs the words around the token");
         return DateClasses.Matches(clause.DateClass!, window) == (clause.Operator == "is");
     }
+
+    // A number is compared with the age in years, which only the age filter's policies are allowed to ask for. A run
+    // of ages, such as "aged 39 and 95", satisfies the comparison when any of them does, so the 95 is not left in the
+    // text because of the 39. A token with no number that can be read satisfies none.
+    private static bool EvaluateAge(ConditionClause clause, string token, string[]? window) =>
+        AgeInYears.Every(token, window).Any(age => Compare(clause, age.CompareTo(clause.Number!.Value)));
 
     private static bool EvaluatePopulation(ConditionClause clause, string token)
     {
@@ -125,12 +133,12 @@ public static class ConditionEvaluator
         };
     }
 
-    // token and context: an exact comparison, a case-insensitive prefix, or an ordinal ordering.
+    // token and context: equality ignores case and a prefix does not, as in Phileas for Java.
     private static bool EvaluateText(ConditionClause clause, string actual)
     {
         return clause.Operator == "startswith"
-            ? actual.StartsWith(clause.Text, StringComparison.OrdinalIgnoreCase)
-            : Compare(clause, string.Compare(actual, clause.Text, StringComparison.Ordinal));
+            ? actual.StartsWith(clause.Text, StringComparison.Ordinal)
+            : Compare(clause, string.Compare(actual, clause.Text, StringComparison.OrdinalIgnoreCase));
     }
 
     private static bool EvaluateType(ConditionClause clause, string? classification)

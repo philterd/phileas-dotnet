@@ -144,8 +144,8 @@ internal sealed class CueWords
         while (start > 0 && seen <= windowSize)
         {
             start--;
-            if (DateClasses.IsWhitespace(input[start]) && start + 1 < position
-                                                   && !DateClasses.IsWhitespace(input[start + 1]))
+            if (ConditionWindow.IsWhitespace(input[start]) && start + 1 < position
+                                                   && !ConditionWindow.IsWhitespace(input[start + 1]))
                 seen++;
         }
 

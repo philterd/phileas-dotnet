@@ -13,6 +13,7 @@ When multiple strategies are defined for a filter, phileas-dotnet evaluates thei
 | `confidence` | `double` | The detection confidence score (0.0 to 1.0) | `confidence > 0.9` |
 | `context` | `string` | The context name passed to `FilterService.Filter()` | `context == "medical"` |
 | `token` | `string` | The detected text value | `token startswith "555"` |
+| `token` with a number | `number` | The age in years, on the `age` filter only. See [Ages](#ages) | `token > 89` |
 | `type` | `string` | The classification type (e.g., `PER`, `LOC`) | `type == "PER"` |
 | `population` | `number` | Census population of the detected ZIP code (looks the token up in the bundled census data) | `population > 50000` |
 
@@ -34,6 +35,8 @@ When multiple strategies are defined for a filter, phileas-dotnet evaluates thei
 | Operator | Description | Example |
 |---|---|---|
 | `startswith` | String starts with | `token startswith "123"` |
+
+`token` with a quoted value and `context` compare text, so they support only `==`, `!=`, `is`, `is not`, and `startswith`. `startswith` is case-sensitive, and the others ignore case: `token == "PAT@example.com"` matches `pat@example.com`, and `token startswith "PAT"` does not.
 
 ### Logical Operators
 
@@ -363,6 +366,34 @@ The classes `residential`, `organizational`, `role-unknown`, `minor`, `adult`, a
 
 To compare the token's text with one of these words, use `==` or `!=`: `token == "minor"`. With any other quoted value, `token is` and `token is not` compare the text, as `==` and `!=` do.
 
+## Ages
+
+On the `age` filter, `token` compared with a number without quotes compares the age in years, with `==`, `!=`, `>`, `<`, `>=`, and `<=`. A quoted value, as in `token == "47 years old"`, compares the text.
+
+HIPAA Safe Harbor (45 CFR 164.514(b)(2)(i)(C)) requires ages over 89 to be aggregated into a single category of 90 or older. This policy replaces those ages with `90 or older` and leaves younger ones in the text:
+
+```json
+{
+  "identifiers": {
+    "age": {
+      "ageFilterStrategies": [
+        { "strategy": "STATIC_REPLACE", "staticReplacement": "90 or older", "condition": "token > 89" }
+      ]
+    }
+  }
+}
+```
+
+`The patient is 93 years old.` becomes `The patient is 90 or older.` The whole detected text is replaced, including a keyword, so `Age: 93` becomes `90 or older`. To redact the younger ages, add a strategy with no condition after this one.
+
+- `47 years old`, `47yo`, `61 y/o`, `Age: 47`, and `aged 47` compare as the number in them. Decimals are kept: `3.5 years old` satisfies `token > 3`.
+- A spelled-out age compares as its number: `one hundred and two years old` is 102.
+- An age after a keyword is in months, weeks, or days when the next word says so (`months`, `mos`, `mo`, `mths`, `weeks`, `wks`, `days`, and their singulars). `aged 18 months` compares as 1.5, although only `aged 18` is detected and replaced.
+- A run or range, such as `aged 39 and 95` or `ages 18-95`, satisfies a comparison when any of its ages does, and is replaced as a whole.
+- An age whose number cannot be read satisfies no comparison.
+
+On any other filter, comparing `token` with a number is rejected. An age is compared as Phileas for Java compares it, but the two do not detect exactly the same ages: `age 1100 months` is not detected here, because a number after a keyword must be 125 or less.
+
 ## Rejected conditions
 
 Every strategy condition is checked when the policy is loaded, by `PolicySerializer.DeserializeFromJson` (with or without schema validation) and by `FilterService.Filter` for a policy built in code. A condition that does not parse throws `PolicyValidationException` before any text is filtered. A condition is never treated as satisfied unless it parses. `PUT /policies/{name}` returns `400` with the same detail.
@@ -384,6 +415,10 @@ These are rejected:
 | `token is birthdate` | A [class](#classes) is written in quotes | `token is "birthdate"` |
 | `token is "birthdate"` on a filter other than `date` | The date [classes](#classes) apply only to dates | `token == "birthdate"` to compare the text |
 | `token is not "residential"` | This [class](#classes) is not supported yet | Remove the condition, or match the token another way |
+| `token == 90210` on a filter other than `age` | A number is compared with an [age](#ages) | `token == "90210"` to compare the text |
+| `token > "89"`, `context > "a"` | Text has no useful order: `"100"` comes before `"89"` | `token > 89` to compare an [age](#ages) |
+| `context == 5` | `context` is text | `context == "5"` |
+| `token startswith 9`, `token is 90` | A number takes only `==`, `!=`, `>`, `<`, `>=`, and `<=` on `token` | `token startswith "9"`, `token == 90` |
 | `confidence > "high"`, `population == "many"` | `confidence` and `population` compare numbers | A number, unquoted |
 | `confidence startswith 5` | `startswith` applies to `token` and `context` | A comparison operator |
 | `type > "PER"` | `type` supports only `==`, `!=`, `is`, and `is not` | An equality operator |

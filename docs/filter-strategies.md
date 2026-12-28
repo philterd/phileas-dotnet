@@ -676,13 +676,14 @@ new EmailAddressFilterStrategy
 **Supported condition fields:**
 - `confidence` - Detection confidence (0.0 to 1.0)
 - `context` - Context name passed to `FilterService.Filter()`
-- `token` - The detected text value
+- `token` - The detected text value, or the age in years when compared with an unquoted number on the `age` filter
 - `type` - Classification type (e.g., "PER", "LOC")
 - `population` - Census population of a detected ZIP code
 
 **Supported operators:**
-- Comparison: `==`, `!=`, `>`, `<`, `>=`, `<=`, `is`, `is not`
-- String: `startswith`
+- Equality: `==`, `!=`, `is`, `is not`
+- Order: `>`, `<`, `>=`, `<=`, on `confidence`, `population`, and an age
+- Text: `startswith`, on `token` and `context`
 - Logical: `and`
 
 See [Filter Conditions](filter-conditions.md) for detailed examples and usage patterns.

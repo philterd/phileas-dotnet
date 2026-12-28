@@ -94,11 +94,17 @@ public abstract class RegexFilter : RulesFilter
                 var confidence = ApplyContextualTerms(analyzer.ContextualTerms,
                     ApplyConfidenceModifiers(filterPattern, input, matchStart, matchEnd), input, matchStart, matchEnd);
 
-                // Only a date class, as in 'token is "birthdate"', is decided from the surrounding words.
-                var conditionWindow = FilterType == FilterType.Date
-                                      && Strategies.Any(strategy => !string.IsNullOrEmpty(strategy.Condition))
-                    ? DateClasses.GetWindow(input, matchStart, matchEnd, WindowSize)
-                    : null;
+                // Only a date class, as in 'token is "birthdate"', and the unit of an age, as in "aged 18 months", are
+                // decided from the surrounding words. An age's words start at the match, so the unit after an earlier
+                // "aged 18" is not read.
+                var conditionWindow = Strategies.All(strategy => string.IsNullOrEmpty(strategy.Condition))
+                    ? null
+                    : FilterType switch
+                    {
+                        FilterType.Date => ConditionWindow.Around(input, matchStart, matchEnd, WindowSize),
+                        FilterType.Age => ConditionWindow.From(input, matchStart, matchEnd, WindowSize),
+                        _ => null
+                    };
 
                 var replacement = ignored
                     ? null

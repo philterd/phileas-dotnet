@@ -104,8 +104,46 @@ public class ConditionValidationTests
         Assert.Single(Rejected(condition).Errors);
     }
 
+    // As in Phileas for Java: equality ignores case, and a prefix does not.
+    [Theory]
+    [InlineData("token == \"PAT@Example.com\"", true)]
+    [InlineData("token is \"PAT@Example.com\"", true)]
+    [InlineData("token != \"PAT@Example.com\"", false)]
+    [InlineData("token is not \"PAT@Example.com\"", false)]
+    [InlineData("token != \"kim@example.com\"", true)]
+    [InlineData("token startswith \"pat\"", true)]
+    [InlineData("token startswith \"PAT\"", false)]
+    [InlineData("context == \"CTX\"", true)]
+    [InlineData("context != \"CTX\"", false)]
+    [InlineData("context startswith \"CT\"", false)]
+    public void EqualityIgnoresCaseAndAPrefixDoesNot(string condition, bool expected) =>
+        Assert.Equal(expected, ConditionEvaluator.Evaluate(condition, "ctx", "pat@example.com", 0.9, null));
+
+    // Text has no useful order: "100" comes before "89".
+    [Theory]
+    [InlineData("token > \"89\"", "write the number without quotes")]
+    [InlineData("token < \"06/01/2020\"", "uses '<' on 'token' with a quoted value")]
+    [InlineData("confidence > 0.5 and token >= \"90000\"", "uses '>=' on 'token' with a quoted value")]
+    [InlineData("token <= \"x\"", "uses '<=' on 'token' with a quoted value")]
+    [InlineData("context > \"a\"", "uses '>' on 'context'")]
+    [InlineData("context <= \"a\"", "uses '<=' on 'context'")]
+    [InlineData("context == 5", "write the value in double quotes")]
+    [InlineData("context > 5", "write the value in double quotes")]
+    public void TextIsNotOrdered(string condition, string reason)
+    {
+        foreach (var filter in new[] { "ssn", "age" })
+        {
+            var error = Assert.Single(Assert.Throws<PolicyValidationException>(() =>
+                PolicySerializer.DeserializeFromJson(SsnPolicy(condition).Replace("ssn", filter))).Errors);
+            Assert.Contains(reason, error);
+            Assert.DoesNotContain("89", error);
+        }
+    }
+
     [Theory]
     [InlineData("token == \"x\"")]
+    [InlineData("context == \"5\"")]
+    [InlineData("context startswith \"5\"")]
     [InlineData("token startswith \"5\"")]
     [InlineData("token is not \"x\"")]
     [InlineData("token is   not \"x\"")]
@@ -115,7 +153,7 @@ public class ConditionValidationTests
     [InlineData("Confidence > 0.9 AND token == \"x\"")]
     [InlineData("population < 4500")]
     [InlineData("type == \"PER\"")]
-    [InlineData("token == 123")]
+    [InlineData("token == \"123\"")]
     [InlineData("confidence > 0.5 and confidence < 0.9 and context == \"x\"")]
     [InlineData("  ")]
     public void ConditionsInTheGrammarStillLoad(string condition)
@@ -235,8 +273,8 @@ public class ConditionValidationTests
         Assert.True(ConditionEvaluator.Evaluate("type != \"PER\"", "c", "t", 0.9, null)); // no classification
         Assert.False(ConditionEvaluator.Evaluate("type == \"PER\"", "c", "t", 0.9, null));
         Assert.True(ConditionEvaluator.Evaluate("type is \"per\"", "c", "t", 0.9, "PER"));
-        Assert.True(ConditionEvaluator.Evaluate("token startswith \"AB\"", "c", "abc", 0.9, null));
+        Assert.True(ConditionEvaluator.Evaluate("token startswith \"ab\"", "c", "abc", 0.9, null));
         Assert.True(ConditionEvaluator.Evaluate("token == 123", "c", "123", 0.9, null));
-        Assert.True(ConditionEvaluator.Evaluate("context > \"a\"", "b", "t", 0.9, null));
+        Assert.True(ConditionEvaluator.Evaluate("context != \"a\"", "b", "t", 0.9, null));
     }
 }

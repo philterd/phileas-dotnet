@@ -52,45 +52,6 @@ internal static class DateClasses
         };
     }
 
-    /// <summary>
-    ///     The words from <paramref name="windowSize" /> before the match to as many after it, as Phileas for Java finds
-    ///     them. <c>AbstractFilter.GetWindow</c> splits only at spaces, so it joins the words on either side of a line
-    ///     break and a cue such as "passed away" would be missed there.
-    /// </summary>
-    public static string[] GetWindow(string text, int characterStart, int characterEnd, int windowSize)
-    {
-        var seen = 0;
-        var start = characterStart;
-        for (; start > 0 && seen <= windowSize; start--)
-            if (start < text.Length && IsWhitespace(text[start])) seen++;
-        // Java does not look at the first character, so a window that reached the start of the text begins there.
-        start = seen <= windowSize ? 0 : start + 1;
-
-        seen = 0;
-        var end = characterEnd;
-        for (; end < text.Length && seen <= windowSize; end++)
-            if (IsWhitespace(text[end])) seen++;
-
-        return text[start..end]
-            .Split(AsciiWhitespace)
-            .Select(WithoutPunctuation)
-            .Where(word => word.Length > 0)
-            .ToArray();
-    }
-
-    // Java splits the window with the regular expression \s, which is ASCII only.
-    private static readonly char[] AsciiWhitespace = { ' ', '\t', '\n', '\v', '\f', '\r' };
-
-    // Character.isWhitespace: unlike char.IsWhiteSpace, not the no-break spaces or U+0085, but the four separators
-    // U+001C to U+001F.
-    internal static bool IsWhitespace(char c) =>
-        c is >= '\u001C' and <= '\u001F'
-        || (char.IsWhiteSpace(c) && c is not ('\u0085' or '\u00A0' or '\u2007' or '\u202F'));
-
-    // \p{Punct} in Java: the ASCII punctuation and symbols.
-    private static string WithoutPunctuation(string word) =>
-        string.Concat(word.Where(c => !(c is > ' ' and < '\u007F' && !char.IsAsciiLetterOrDigit(c))));
-
     private static string LettersAndSpaces(string[] window)
     {
         var text = new StringBuilder();

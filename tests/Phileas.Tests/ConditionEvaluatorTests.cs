@@ -53,7 +53,7 @@ public class ConditionEvaluatorTests
     [Theory]
     [InlineData("token startswith \"test\"", "test123", true)]
     [InlineData("token startswith \"test\"", "123test", false)]
-    [InlineData("token startswith \"TEST\"", "test123", true)]
+    [InlineData("token startswith \"TEST\"", "test123", false)]
     [InlineData("token startswith \"abc\"", "test", false)]
     public void TokenStartsWith_EvaluatesCorrectly(string condition, string token, bool expected)
     {

@@ -90,7 +90,7 @@ public class PassportNumberFilter : RegexFilter
     private static bool FollowsLongRun(string input, int position)
     {
         var start = position;
-        while (start > 0 && !DateClasses.IsWhitespace(input[start - 1]))
+        while (start > 0 && !ConditionWindow.IsWhitespace(input[start - 1]))
             if (position - --start > MaxLabelLength)
                 return true;
 
@@ -103,7 +103,7 @@ public class PassportNumberFilter : RegexFilter
     private static bool IsBlank(ReadOnlySpan<char> text)
     {
         foreach (var c in text)
-            if (!DateClasses.IsWhitespace(c))
+            if (!ConditionWindow.IsWhitespace(c))
                 return false;
 
         return true;

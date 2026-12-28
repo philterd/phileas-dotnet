@@ -92,9 +92,16 @@ public static class PolicyConditions
     {
         if (ConditionParser.GetError(strategy.Condition!) is { } reason) return reason;
 
+        var clauses = ConditionParser.Parse(strategy.Condition!);
+
+        // Only an age is a number. Any other token would be compared as text, where "100" comes before "89".
+        if (strategy is not AgeFilterStrategy && clauses.Any(c => c is { Field: "token", Number: not null }))
+            return "compares 'token' with a number, which applies only to the age filter; to compare the token's text, "
+                   + "write the value in double quotes";
+
         // Only a date can be a birth date or a death date.
         return strategy is not DateFilterStrategy
-               && ConditionParser.Parse(strategy.Condition!).FirstOrDefault(c => c.DateClass != null) is { } clause
+               && clauses.FirstOrDefault(c => c.DateClass != null) is { } clause
             ? $"uses 'token {clause.Operator}' with the class \"{clause.DateClass}\", which applies only to the date "
               + $"filter; to compare the token's text, use '{(clause.Operator == "is" ? "==" : "!=")}'"
             : null;

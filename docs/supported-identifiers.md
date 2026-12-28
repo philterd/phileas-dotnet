@@ -199,6 +199,9 @@ A number following a keyword is read as an age only when it is between 0 and 125
 carrying its own unit, as in `1200 years old` or `one hundred thirty years old`, is what makes that form an age and is not
 plausibility-checked.
 
+A strategy condition can compare the age in years with a number, as in `token > 89`. See
+[Ages](filter-conditions.md#ages).
+
 ```csharp
 Identifiers = new Identifiers { Age = new Age() }
 ```

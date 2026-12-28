@@ -53,6 +53,8 @@ public static class ConditionParser
 
     private static readonly HashSet<string> SymbolOperators = new() { "==", "!=", ">", "<", ">=", "<=" };
 
+    private static readonly HashSet<string> OrderingOperators = new() { ">", "<", ">=", "<=" };
+
     private static readonly HashSet<string> EqualityOperators = new() { "==", "!=", "is", "is not" };
 
     // The classes the redaction policy language defines or proposes for 'token is' (philterd/phisql#49, #50, #56).
@@ -262,6 +264,21 @@ public static class ConditionParser
 
         switch (field)
         {
+            case "token" when number != null && !SymbolOperators.Contains(op):
+                throw new InvalidConditionException(
+                    $"uses '{op}' on 'token' with a number, which supports only ==, !=, >, <, >= and <=; to compare the "
+                    + "token's text, write the value in double quotes");
+            // Text is not ordered: "100" comes before "89", and "12/31/2019" after "06/01/2020".
+            case "token" when number == null && OrderingOperators.Contains(op):
+                throw new InvalidConditionException(
+                    $"uses '{op}' on 'token' with a quoted value, which supports only ==, !=, startswith, is and is not; to "
+                    + "compare an age, write the number without quotes");
+            case "context" when number != null:
+                throw new InvalidConditionException(
+                    "compares 'context' with a number; write the value in double quotes");
+            case "context" when OrderingOperators.Contains(op):
+                throw new InvalidConditionException(
+                    $"uses '{op}' on 'context', which supports only ==, !=, startswith, is and is not");
             case "confidence" or "population":
                 if (number == null)
                     throw new InvalidConditionException($"compares '{field}' with a value that is not a number");
