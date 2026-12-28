@@ -188,11 +188,13 @@ public class FilterService : IFilterService
     {
         var allSpans = new List<Span>();
         var regexTimeouts = new List<string>();
-        foreach (var filter in filters)
+        for (var i = 0; i < filters.Count; i++)
         {
-            var filtered = filter.Filter(policy, context, piece, input);
+            var filtered = filters[i].Filter(policy, context, piece, input);
+            foreach (var span in filtered.Spans)
+                span.FilterIndex = i;
             allSpans.AddRange(filtered.Spans);
-            regexTimeouts.AddRange(filter.DrainRegexTimeouts());
+            regexTimeouts.AddRange(filters[i].DrainRegexTimeouts());
         }
 
         return (allSpans, regexTimeouts);
@@ -202,6 +204,12 @@ public class FilterService : IFilterService
     private TextFilterResult Apply(PhileasPolicy policy, string context, int piece, string input,
         IList<Span> spans, IList<string> regexTimeouts)
     {
+        // The policy's ignore lists come first, so an ignored value does not hide a value another filter found in it.
+        var ignoredTerms = ReadGlobalIgnored(policy);
+        IList<Span> WithoutIgnored(IList<Span> found) =>
+            ApplyGlobalIgnoredPatterns(policy, ApplyGlobalIgnored(ignoredTerms, found), regexTimeouts);
+        spans = DropIgnoredSpans(spans, WithoutIgnored(spans));
+
         // Resolve spans that compete at the same location (same text classified as different types) using
         // their surrounding context, before overlapping spans are dropped. A no-op service leaves the
         // spans untouched.
@@ -224,8 +232,14 @@ public class FilterService : IFilterService
         // A span trimmed to the text another span does not cover is replaced by what its filter makes of that text.
         foreach (var span in finalSpans)
             span.ReplaceTrimmedText();
-        finalSpans = ApplyGlobalIgnored(policy, finalSpans);
-        finalSpans = ApplyGlobalIgnoredPatterns(policy, finalSpans, regexTimeouts);
+        // What is left of a trimmed span can also be on an ignore list.
+        var trimmed = finalSpans.Where(span => span.MatchedText != null).ToList();
+        if (trimmed.Count > 0)
+        {
+            var dropped = trimmed.Except(WithoutIgnored(trimmed), ReferenceEqualityComparer.Instance).ToHashSet();
+            finalSpans = finalSpans.Where(span => !dropped.Contains(span)).ToList();
+        }
+
         var (filteredText, incrementalRedactions) = ApplyReplacements(input, finalSpans);
 
         return new TextFilterResult(filteredText, context, piece, finalSpans, incrementalRedactions,
@@ -261,13 +275,25 @@ public class FilterService : IFilterService
     ///     matches an ignored term (or a term loaded from an ignored file). Mirrors the Java
     ///     <c>IgnoredTermsFilter</c> post-filter, which applies regardless of which filter produced the span.
     /// </summary>
-    private static IList<Span> ApplyGlobalIgnored(PhileasPolicy policy, IList<Span> spans)
+    private static IList<Span> ApplyGlobalIgnored(IList<(HashSet<string> Terms, bool CaseSensitive)> ignored,
+        IList<Span> spans)
     {
-        if (policy.Ignored == null || policy.Ignored.Count == 0)
-            return spans;
+        foreach (var (terms, caseSensitive) in ignored)
+        {
+            // A span trimmed where it overlapped another is also compared with what its filter matched.
+            bool IsIgnored(string? text) =>
+                text != null && terms.Contains(caseSensitive ? text : text.ToLowerInvariant());
 
-        var result = spans;
-        foreach (var ignored in policy.Ignored)
+            spans = spans.Where(span => !IsIgnored(span.Text) && !IsIgnored(span.MatchedText)).ToList();
+        }
+
+        return spans;
+    }
+
+    private static IList<(HashSet<string> Terms, bool CaseSensitive)> ReadGlobalIgnored(PhileasPolicy policy)
+    {
+        var sets = new List<(HashSet<string> Terms, bool CaseSensitive)>();
+        foreach (var ignored in policy.Ignored ?? [])
         {
             var terms = new HashSet<string>();
             foreach (var term in ignored.Terms)
@@ -281,17 +307,35 @@ public class FilterService : IFilterService
                     terms.Add(ignored.CaseSensitive ? line : line.ToLowerInvariant());
             }
 
-            if (terms.Count == 0)
-                continue;
-
-            // A span trimmed where it overlapped another is also compared with what its filter matched.
-            bool IsIgnored(string? text) =>
-                text != null && terms.Contains(ignored.CaseSensitive ? text : text.ToLowerInvariant());
-
-            result = result.Where(span => !IsIgnored(span.Text) && !IsIgnored(span.MatchedText)).ToList();
+            if (terms.Count > 0)
+                sets.Add((terms, ignored.CaseSensitive));
         }
 
-        return result;
+        return sets;
+    }
+
+    /// <summary>
+    ///     Removes the spans that are not in <paramref name="kept" />, the ignored ones, and the lower-ranked spans of
+    ///     the same filter that they overlap: ignoring "New York City" also leaves the "New York" in it. A span of
+    ///     another filter stays, so an ignored value does not hide it. See philterd/phileas-dotnet#324.
+    /// </summary>
+    private static IList<Span> DropIgnoredSpans(IList<Span> spans, IList<Span> kept)
+    {
+        if (kept.Count == spans.Count)
+            return spans;
+
+        var remaining = new HashSet<Span>(kept, ReferenceEqualityComparer.Instance);
+        foreach (var filterSpans in spans.GroupBy(span => span.FilterIndex).Select(group => group.ToList()))
+        {
+            if (filterSpans.All(remaining.Contains))
+                continue;
+
+            var ignored = Span.DropOverlappingSpans(filterSpans).Where(span => !remaining.Contains(span)).ToList();
+            remaining.ExceptWith(filterSpans.Where(span => ignored.Any(other =>
+                span.CharacterStart < other.CharacterEnd && other.CharacterStart < span.CharacterEnd)));
+        }
+
+        return spans.Where(remaining.Contains).ToList();
     }
 
     /// <inheritdoc />

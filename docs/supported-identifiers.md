@@ -138,7 +138,9 @@ text the earlier one does not cover, so none of the text they cover is left in t
 replacement is made from the text it covers, so with `TRUNCATE` the currency span gives `US*`, not `0187****`. Its strategy
 is chosen by conditions on the full match, and the policy's `ignored` terms and `ignoredPatterns` are compared with both
 the trimmed text and the full match. A span
-that is ignored, or whose strategy is `SAME`, changes no text, so it does not hide a span it overlaps in part. When
+that is ignored, or whose strategy is `SAME`, changes no text, so it does not hide a span it overlaps in part. An ignored
+span does not hide a span of another filter that is fully inside it either; see
+[Global Ignored Values](policies.md#global-ignored-values). When
 one span is fully inside another, or the spans come from the same filter, one span is kept: the longest, then the one
 with the highest confidence, then the one with the highest priority. There are two exceptions. Of two spans found after a
 [cue word](#custom-regex-identifiers), the one whose cue word is nearer the value is kept, even when it is the

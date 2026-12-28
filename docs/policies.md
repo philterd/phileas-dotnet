@@ -374,7 +374,13 @@ validate. **This changes behavior:** patterns previously matched case-insensitiv
 ## Global Ignored Values
 
 The top-level `Ignored` and `IgnoredPatterns` lists apply **across all identifier types**: any span
-whose text matches is dropped, no matter which filter produced it. An `IgnoredPatterns` entry that
+whose text matches is dropped, no matter which filter produced it. A value that another filter finds
+inside an ignored one, or partly overlapping it, is still replaced. For example, with
+`https://intranet\.example\.com/.*` in `ignoredPatterns` and the `url` and `ssn` filters on,
+`https://intranet.example.com/?ssn=123-45-6789` becomes
+`https://intranet.example.com/?ssn={{{REDACTED-ssn}}}`. To keep the inner value too, ignore it as well.
+
+An `IgnoredPatterns` entry that
 cannot be evaluated within the regex match budget keeps the span rather than dropping it, so a
 pattern that fails never leaves a detected value in the document; the pattern is reported on
 `TextFilterResult.RegexTimeouts`.

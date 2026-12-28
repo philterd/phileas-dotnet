@@ -149,6 +149,9 @@ public class Span
     // different types are. Null uses the span's filter type.
     internal object? CueSource { get; set; }
 
+    // Which of the policy's filters found the span, by its position: two filters can share a type.
+    internal int FilterIndex { get; set; }
+
     // The types this span gives way to when one covers all of it, or null for none. Set on a value found by a cue word.
     internal IReadOnlySet<FilterType>? OutrankedBy { get; set; }
 
@@ -233,6 +236,7 @@ public class Span
             MatchedText = MatchedText,
             Cue = Cue,
             CueSource = CueSource,
+            FilterIndex = FilterIndex,
             OutrankedBy = OutrankedBy
         };
     }
