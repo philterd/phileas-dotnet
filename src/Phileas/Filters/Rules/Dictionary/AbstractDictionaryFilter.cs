@@ -49,20 +49,26 @@ public abstract class AbstractDictionaryFilter : RulesFilter
 
     /// <summary>
     ///     Whether the text at <c>[start, end)</c>, which matched <paramref name="entry" /> in a bundled list, is used as
-    ///     one. Only a county or surname that is also a common word, such as "Cook" or "Brown", can not be.
+    ///     one. Only a city, county, first name, or surname that is also a common word, such as "Call" or "Will", can not be.
     /// </summary>
     protected bool IsUsedAsEntry(string entry, string text, int start, int end)
     {
-        if (FilterType is not (FilterType.LocationCounty or FilterType.Surname)) return true;
+        if (FilterType is not (FilterType.LocationCity or FilterType.LocationCounty or FilterType.FirstName
+            or FilterType.Surname)) return true;
 
         // Punctuation beside a word is part of its n-gram.
         while (start < end && !char.IsLetterOrDigit(text[start])) start++;
         while (end > start && !char.IsLetterOrDigit(text[end - 1])) end--;
         if (start == end) return true;
 
-        if (FilterType == FilterType.Surname) return SurnameCommonWords.IsName(text, start, end);
+        if (FilterType is FilterType.FirstName or FilterType.Surname)
+            return NameCommonWords.IsName(FilterType == FilterType.FirstName, text, start, end);
 
-        // The word itself may be a county close to another, as "Bee" is to "Lee".
+        // The word itself may be a place close to another, as the county "Bee" is to "Lee".
+        if (FilterType == FilterType.LocationCity)
+            return !(CityCommonWords.IsCommonWord(entry) || CityCommonWords.IsCommonWord(text[start..end]))
+                   || CityCommonWords.InLocationContext(text, start, end);
+
         return !(CountyCommonWords.IsCommonWord(entry) || CountyCommonWords.IsCommonWord(text[start..end]))
                || CountyCommonWords.InLocationContext(text, start, end);
     }

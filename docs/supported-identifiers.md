@@ -1064,11 +1064,22 @@ a misspelling that is lowercase, under 5 characters, or itself a common word, su
 report a capitalized word that is not in the list of common words, such as `Monday`. Terms given in `terms`, and custom
 dictionaries, are not compared with the common words. Check the output against your own documents.
 
-#### Counties and surnames that are common words
+#### Entries that are common words
 
-About 270 counties in the bundled list, such as `Cook`, `Lake`, and `Orange`, and 23 surnames, such as `Brown`, `Long`, and
-`Price`, are also common English words. One of these is reported only when it begins with a capital letter and the text
-around it shows that it is used as a county or a name, so `The judge heard it.` and `The price is long.` have none.
+Many entries in the bundled lists are also common English words: about 1,300 cities, such as `Call`, `Oak`, and `Phoenix`, 270
+counties, such as `Cook`, `Lake`, and `Orange`, 1,000 first names, such as `Will`, `May`, and `Grant`, and 23 surnames, such as
+`Brown`, `Long`, and `Price`. One of these is reported only when it begins with a capital letter and the text around it shows
+that it is used as a place or a name, so `Call the clinic.`, `The judge heard it.`, `She may pay the bill.`, and `The price is
+long.` have none.
+
+A **city** needs at least one of these:
+
+- It follows `in`, `from`, `to`, `near`, `outside`, `toward`, `towards`, or `via`, as in `Born in Phoenix.`
+- It is followed by a comma and a state name or two-letter abbreviation, as in `Mobile, Alabama` or `Reading, PA`.
+
+Unlike a county or a name, a city that is a common word is not reported when it is alone on its line or in a table cell, after a
+label such as `City:`, or before a state with no comma, as in `Phoenix AZ`. For text such as address tables, give the cities you
+need as terms of a [custom dictionary](#dictionary).
 
 A **county** needs at least one of these:
 
@@ -1078,21 +1089,23 @@ A **county** needs at least one of these:
 - It is followed by a comma and a state, as in `Bay, Florida` or `Cook Co., IL`.
 - It is alone on its line, or between tabs or vertical bars, as in a table cell.
 
-A **surname** needs at least one of these:
+A **first name** or **surname** needs at least one of these:
 
-- It is not the first word of a sentence, as in `We met Robert Brown.`
-- It comes before another capitalized word, an initial, or a number, as in `Brown Robert signed.`
+- It is not the first word of a sentence, as in `We met Grant yesterday.` or `We met Robert Brown.`
+- It comes before another capitalized word, an initial, or a number, as in `Will Quill signed.` or `Will T. Quill signed.`
 - It comes before a comma and a name in the bundled lists, as in `Brown, Robert`.
 - It follows a title or an initial, as in `Mr. Brown called.` or `J. Brown called.`
 - It is alone on its line.
-- It is usually a name when it is capitalized, such as `Smith`, `Miller`, or `Walker`.
+- It is usually a name when it is capitalized, such as `Rose`, `Mark`, `Smith`, or `Miller`.
 
-A surname in all capitals is reported when it is next to another word in all capitals, as in `ROBERT BROWN`, follows a title
-or a colon, is alone on its line, or is usually a name.
+A name in all capitals is reported when it is next to another word in all capitals, as in `ROBERT BROWN`, follows a title or a
+colon, is alone on its line, or is usually a name. The first names `AB`, `ACE`, `ASA`, and `MI` are also abbreviations, so in all
+capitals they are reported only after a title or next to a name in the bundled lists.
 
-One of these words without such a context is not reported, such as `Cook` in `Cook has a new courthouse.` or `Brown` in
-`Brown called.` To have it reported everywhere, give it as a term of a [custom dictionary](#dictionary). Other entries, such as
-`Cochise` and `Johnson`, are reported wherever they appear, in any case. This applies to exact and fuzzy matches of the
+One of these words without such a context is not reported, such as `Phoenix` in `The Phoenix office is closed.`, `Cook` in
+`Cook has a new courthouse.`, or `Grant` in `Grant called.` An ordinary word can still be reported where a place or a name could
+be, such as `Paradise` in `Welcome to Paradise` or `Grant` in `The Grant Program`. To have it reported everywhere, give it as a term of a [custom dictionary](#dictionary). Other entries, such as
+`Austin`, `Cochise`, `Robert`, and `Johnson`, are reported wherever they appear, in any case. This applies to exact and fuzzy matches of the
 bundled lists, not to `terms`.
 
 When long input is [split](policies.md#splitting), the context has to be in the same piece as the word. With `She is in` at the

@@ -1,6 +1,6 @@
-# First names in first-names.txt that are also common English words. The surname filter uses this list to tell
-# whether the word beside a surname is a name, as in "Brown, Linda". The first name filter does not use it.
-# See SurnameCommonWords.
+# First names in first-names.txt that are also common English words. The first name filter takes one of these as
+# a name only when it begins with a capital letter and the text around it does not say otherwise, so that
+# "She may pay the bill" and "Will you sign?" have no names. See NameCommonWords.
 #
 # Generated from first-names.txt and SCOWL 2020.12.07 (http://wordlist.aspell.net/): the entries of
 # first-names.txt that appear in lowercase in the english-words and american-words lists of size 50 or less.

@@ -47,26 +47,14 @@ internal static class CountyCommonWords
     private static readonly Rx AfterLabel = Pattern(
         @"\b(?i:county|counties|parish|parishes)(?:(?>\s+)(?i:name))?(?>\s*)[:=](?>\s*)[(""']?\z");
 
-    private static readonly HashSet<string> LocationWords =
-        ["in", "from", "to", "near", "outside", "toward", "towards", "via"];
-
-    private static readonly HashSet<string> StateAbbreviations =
-    [
-        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID",
-        "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO",
-        "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA",
-        "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"
-    ];
-
-    private static readonly Lazy<HashSet<string>> States = new(() => CommonWords.Load("states.txt"));
     private static readonly Lazy<HashSet<string>> Words = new(() => CommonWords.Load("county-common-words.txt"));
 
     /// <summary>Whether a county name, in any case, is also a common word.</summary>
     public static bool IsCommonWord(string county) => Words.Value.Contains(county.ToLowerInvariant());
 
     /// <summary>
-    ///     Whether the text at <c>[start, end)</c> begins with a capital letter and is used as a county: it follows a
-    ///     location word, comes before a state, is named as a county, or is alone on its line or in its table cell.
+    ///     Whether the text at <c>[start, end)</c> begins with a capital letter and is used as a county: it is in a
+    ///     city's location context, is named as a county, or is alone on its line or in its table cell.
     /// </summary>
     public static bool InLocationContext(string text, int start, int end)
     {
@@ -74,8 +62,7 @@ internal static class CountyCommonWords
 
         try
         {
-            return LocationWords.Contains(PreviousWord(text, start).ToLowerInvariant())
-                   || FollowedByState(text, end)
+            return CityCommonWords.InLocationContext(text, start, end)
                    || IsNamedAsCounty(text, start, end)
                    || IsAloneInCell(text, start, end);
         }
@@ -88,43 +75,13 @@ internal static class CountyCommonWords
 
     private static Rx Pattern(string pattern) => new(pattern, RegexOptions.CultureInvariant, RegexDefaults.MatchTimeout);
 
-    /// <summary>The letters of the word before <paramref name="start" />, skipping whitespace and an opening mark.</summary>
-    private static string PreviousWord(string text, int start)
-    {
-        var end = start;
-        while (end > 0 && (char.IsWhiteSpace(text[end - 1]) || text[end - 1] is '(' or '"' or '\'')) end--;
-
-        var begin = end;
-        while (begin > 0 && char.IsLetter(text[begin - 1])) begin--;
-
-        return text[begin..end];
-    }
-
-    /// <summary>Whether a comma and a state name or abbreviation come at <paramref name="end" />.</summary>
-    private static bool FollowedByState(string text, int end)
-    {
-        if (end >= text.Length || text[end] != ',') return false;
-
-        var begin = end + 1;
-        while (begin < text.Length && char.IsWhiteSpace(text[begin])) begin++;
-
-        // An abbreviation is two capitals ending the word: "PA", "PA.", but not "PAID".
-        if (EndsWord(text, begin + 2) && StateAbbreviations.Contains(text.Substring(begin, 2))) return true;
-
-        return States.Value.Any(state => EndsWord(text, begin + state.Length)
-            && string.Compare(text, begin, state, 0, state.Length, StringComparison.OrdinalIgnoreCase) == 0);
-    }
-
-    private static bool EndsWord(string text, int end) =>
-        end == text.Length || (end < text.Length && !char.IsLetter(text[end]));
-
     private static bool IsNamedAsCounty(string text, int start, int end)
     {
         var after = text.Substring(end, Math.Min(text.Length - end, Reach));
         if (BeforeCounty.IsMatch(after)) return true;
 
         var company = BeforeCo.Match(after);
-        if (company.Success && FollowedByState(text, end + company.Length)) return true;
+        if (company.Success && CityCommonWords.FollowedByState(text, end + company.Length)) return true;
 
         var from = Math.Max(0, start - Reach);
         var before = text[from..start];

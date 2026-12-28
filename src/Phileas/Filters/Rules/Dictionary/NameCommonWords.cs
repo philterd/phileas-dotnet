@@ -17,10 +17,10 @@
 namespace Phileas.Filters.Rules.Dictionary;
 
 /// <summary>
-///     Surnames in the bundled list that are also common English words, such as "Brown", "Long", and "Price", and the
-///     check for whether one is used as a name. Mirrors the Java <c>NameCommonWords</c>.
+///     First names and surnames in the bundled lists that are also common English words, such as "Will", "Grant", and
+///     "Brown", and the check for whether one is used as a name. Mirrors the Java <c>NameCommonWords</c>.
 /// </summary>
-internal static class SurnameCommonWords
+internal static class NameCommonWords
 {
     private static readonly HashSet<string> Titles =
     [
@@ -32,33 +32,41 @@ internal static class SurnameCommonWords
     private const int MinNameBeforeComma = 4;
 
     // A line of the file is the word, and "name" when a capital letter is enough to take it as a name.
-    private static readonly Lazy<Dictionary<string, bool>> Words = new(() => CommonWords
-        .Load("surname-common-words.txt").Select(line => line.Split(' '))
-        .ToDictionary(parts => parts[0], parts => parts.Length > 1));
+    private static readonly Lazy<Dictionary<string, bool>> FirstNames = new(() => Load("first-name-common-words.txt"));
+    private static readonly Lazy<Dictionary<string, bool>> Surnames = new(() => Load("surname-common-words.txt"));
+
+    // Bundled first names that are abbreviations in all capitals, such as "MI", unless a name is next to them.
+    private static readonly HashSet<string> Abbreviations = ["ab", "ace", "asa", "mi"];
 
     // The bundled names that need no context: every surname, and each first name that is not a common word.
     private static readonly Lazy<HashSet<string>> ListedNames = new(() =>
     {
         var names = CommonWords.Load("first-names.txt");
-        names.ExceptWith(CommonWords.Load("first-name-common-words.txt").Select(line => line.Split(' ')[0]));
-        // Abbreviations, in all capitals.
-        names.ExceptWith(["ab", "ace", "asa", "mi"]);
+        names.ExceptWith(FirstNames.Value.Keys);
+        names.ExceptWith(Abbreviations);
         names.UnionWith(CommonWords.Load("surnames.txt"));
         return names;
     });
 
     /// <summary>
-    ///     Whether the bundled surname at <c>[start, end)</c> is used as a name. One that is not a common word always is.
+    ///     Whether the bundled first name or surname at <c>[start, end)</c> is used as a name. One that is not a common word always is.
     ///     A common word is when it begins with a capital letter and is usually a name when it does, such as "Smith";
     ///     follows a title; is alone on its line; in all capitals, is next to another word in all capitals or follows a
     ///     colon; or otherwise, does not begin a sentence, or comes before another capitalized word or a number.
+    ///     A first name that is an abbreviation in all capitals must follow a title or be next to a bundled name.
     /// </summary>
-    public static bool IsName(string text, int start, int end)
+    public static bool IsName(bool firstName, string text, int start, int end)
     {
         var word = text[start..end];
-        if (!Words.Value.TryGetValue(word.ToLowerInvariant(), out var capitalIsEnough)) return true;
+        var key = word.ToLowerInvariant();
+        var abbreviation = firstName && IsCapitals(word) && Abbreviations.Contains(key);
+        var common = (firstName ? FirstNames : Surnames).Value.TryGetValue(key, out var capitalIsEnough);
+
+        if (!common && !abbreviation) return true;
         if (!char.IsUpper(word[0])) return false;
-        if (capitalIsEnough || FollowsTitle(text, start) || IsAloneOnLine(text, start, end)) return true;
+        if (FollowsTitle(text, start)) return true;
+        if (abbreviation) return IsListedCapitals(WordBefore(text, start)) || IsListedCapitals(WordAfter(text, end));
+        if (capitalIsEnough || IsAloneOnLine(text, start, end)) return true;
 
         if (IsCapitals(word))
             return IsCapitals(WordBefore(text, start)) || IsCapitals(WordAfter(text, end))
@@ -67,11 +75,16 @@ internal static class SurnameCommonWords
         return !BeginsSentence(text, start) || IsBeforeName(text, end);
     }
 
+    private static Dictionary<string, bool> Load(string fileName) => CommonWords.Load(fileName)
+        .Select(line => line.Split(' ')).ToDictionary(parts => parts[0], parts => parts.Length > 1);
+
     /// <summary>Whether a word has two or more letters, all of them capitals.</summary>
     private static bool IsCapitals(string word) =>
         word.Length > 1 && word == word.ToUpperInvariant() && word != word.ToLowerInvariant();
 
     private static bool IsCapitalized(string word) => word.Length > 0 && char.IsUpper(word[0]);
+
+    private static bool IsListedCapitals(string word) => IsCapitals(word) && IsListedName(word);
 
     private static bool IsListedName(string word) => ListedNames.Value.Contains(word.ToLowerInvariant());
 
@@ -96,7 +109,7 @@ internal static class SurnameCommonWords
         if (!IsCapitalized(next)) return false;
         if (next.Length == 1) return begin + 1 < text.Length && text[begin + 1] == '.';
 
-        // In all capitals it can be an abbreviation, as in "Long MRI".
+        // In all capitals it can be an abbreviation, as in "Given ASA".
         return !IsCapitals(next) || IsListedName(next);
     }
 

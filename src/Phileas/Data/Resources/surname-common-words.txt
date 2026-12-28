@@ -1,6 +1,6 @@
 # Surnames in surnames.txt that are also common English words. The surname filter takes one of these as a name
 # only when it begins with a capital letter and the text around it does not say otherwise, so that "The price is
-# long" has no names. See SurnameCommonWords.
+# long" has no names. See NameCommonWords.
 #
 # Generated from surnames.txt and SCOWL 2020.12.07 (http://wordlist.aspell.net/): the entries of surnames.txt
 # that appear in lowercase in the english-words and american-words lists of size 50 or less. SCOWL's copyright
