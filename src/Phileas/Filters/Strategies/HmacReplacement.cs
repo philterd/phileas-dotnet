@@ -53,8 +53,8 @@ internal static class HmacReplacement
     ///             characters from <c>N/A</c> or a masked number would give different values one token.
     ///         </item>
     ///         <item>
-    ///             A driver's license number, passport number, or health plan member ID is upper-cased, with spaces and
-    ///             hyphens removed.
+    ///             A driver's license number, passport number, health plan member ID, or medical record number is upper-cased,
+    ///             with spaces and hyphens removed.
     ///         </item>
     ///         <item>An email address has surrounding whitespace removed and is lowercased.</item>
     ///         <item>
@@ -91,6 +91,7 @@ internal static class HmacReplacement
             case FilterType.DriversLicenseNumber:
             case FilterType.PassportNumber:
             case FilterType.HealthPlanMemberId:
+            case FilterType.MedicalRecordNumber:
                 return Uppercase(nfkc).Replace(" ", "").Replace("-", "");
             case FilterType.EmailAddress:
                 return Lowercase(Trim(nfkc));

@@ -420,6 +420,13 @@ public class FilterService : IFilterService
                 BuildRegexConfig<HealthPlanMemberIdFilterStrategy>(memberId, policy, contextService), memberId.Patterns,
                 memberId.CueWords, memberId.DefaultCueWords));
         }
+        if (IsEnabled(identifiers.MedicalRecordNumber))
+        {
+            var recordNumber = identifiers.MedicalRecordNumber;
+            filters.Add(new MedicalRecordNumberFilter(
+                BuildRegexConfig<MedicalRecordNumberFilterStrategy>(recordNumber, policy, contextService),
+                recordNumber.Patterns, recordNumber.CueWords, recordNumber.DefaultCueWords));
+        }
         if (IsEnabled(identifiers.DeviceIdentifier))
         {
             var device = identifiers.DeviceIdentifier;

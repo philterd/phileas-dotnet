@@ -104,6 +104,10 @@ public class Identifiers
     [JsonPropertyName("healthPlanMemberId")]
     public HealthPlanMemberId? HealthPlanMemberId { get; set; }
 
+    /// <summary>Gets or sets the medical record number filter configuration.</summary>
+    [JsonPropertyName("medicalRecordNumber")]
+    public MedicalRecordNumber? MedicalRecordNumber { get; set; }
+
     /// <summary>Gets or sets the medical device identifier filter configuration.</summary>
     [JsonPropertyName("deviceIdentifier")]
     public DeviceIdentifier? DeviceIdentifier { get; set; }
@@ -268,6 +272,7 @@ public class Identifiers
             FilterType.Date => Date is { Enabled: true },
             FilterType.DeviceIdentifier => DeviceIdentifier is { Enabled: true },
             FilterType.HealthPlanMemberId => HealthPlanMemberId is { Enabled: true },
+            FilterType.MedicalRecordNumber => MedicalRecordNumber is { Enabled: true },
             FilterType.DriversLicenseNumber => DriversLicense is { Enabled: true },
             FilterType.Ein => Ein is { Enabled: true },
             FilterType.EmailAddress => EmailAddress is { Enabled: true },

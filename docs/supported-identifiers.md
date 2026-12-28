@@ -24,6 +24,7 @@ phileas-dotnet ships with a comprehensive set of built-in PII identifier types, 
 | `IpAddress` | `ipAddress` | IPv4 and IPv6 addresses |
 | `Itin` | `itin` | US Individual Taxpayer Identification Numbers (`9XX-XX-XXXX`) |
 | `MacAddress` | `macAddress` | Network MAC addresses |
+| `MedicalRecordNumber` | `medicalRecordNumber` | Medical record numbers after a cue word (e.g. "MRN: 00482913") |
 | `PassportNumber` | `passportNumber` | Passport numbers |
 | `PhoneNumber` | `phoneNumber` | US and international phone numbers |
 | `PhoneNumberExtension` | `phoneNumberExtension` | Phone number extensions (e.g. "ext. 123") |
@@ -121,7 +122,7 @@ The terms are fixed per identifier and cannot be configured:
 | `vin` | vin, car, truck, vehicle, automobile |
 | `zipCode` | zip, zipcode, postal |
 
-The dictionary-backed identifiers, custom identifiers, `healthPlanMemberId`, `deviceIdentifier`, sections, and PhEye have no contextual terms.
+The dictionary-backed identifiers, custom identifiers, `healthPlanMemberId`, `medicalRecordNumber`, `deviceIdentifier`, sections, and PhEye have no contextual terms.
 
 ### Overlapping spans
 
@@ -135,8 +136,8 @@ that is ignored, or whose strategy is `SAME`, changes no text, so it does not hi
 one span is fully inside another, or the spans come from the same filter, one span is kept: the longest, then the one
 with the highest confidence, then the one with the highest priority. There are two exceptions. Of two spans found after a
 [cue word](#custom-regex-identifiers), the one whose cue word is nearer the value is kept, even when it is the
-shorter span, and of two cue words ending at the same place the longer is the nearer. A `healthPlanMemberId` or
-`deviceIdentifier` value found after a cue word gives way to an SSN, phone number, or date that covers it whole; see
+shorter span, and of two cue words ending at the same place the longer is the nearer. A `healthPlanMemberId`,
+`medicalRecordNumber`, or `deviceIdentifier` value found after a cue word gives way to an SSN, phone number, or date that covers it whole; see
 [Cue word options](#cue-word-options).
 
 ---
@@ -614,7 +615,7 @@ Detects health plan member IDs, reported as `health-plan-member-id`: 6 to 20 let
 
 #### Cue word options
 
-`healthPlanMemberId` and `deviceIdentifier` share these options:
+`healthPlanMemberId`, `medicalRecordNumber`, and `deviceIdentifier` share these options:
 
 | Property | JSON key | Default | Description |
 |---|---|---|---|
@@ -707,6 +708,24 @@ Detects network hardware MAC addresses in `XX:XX:XX:XX:XX:XX` or `XX-XX-XX-XX-XX
 
 ```csharp
 Identifiers = new Identifiers { MacAddress = new MacAddress() }
+```
+
+---
+
+### Medical Record Number
+
+Detects medical record numbers, reported as `medical-record-number`: 6 to 12 letters, digits, and hyphens, with at least one digit, after a [cue word](#cue-word-options). In `MRN: 00482913`, only `00482913` is redacted. The default cue words are `MRN`, `MR #`, `med rec #`, `medical record #`, `medical record no.`, `medical record number`, `chart #`, and `chart number`.
+
+Formats differ by hospital, so set `patterns` when yours is known. `patient ID` is not a default cue word, because some systems use it for other IDs; add it with `cueWords` if yours uses it for the medical record number.
+
+```json
+"medicalRecordNumber": {
+  "patterns": ["\\b[0-9]{8}\\b", "\\bMR-[0-9]{6}\\b"],
+  "cueWords": ["patient ID"],
+  "medicalRecordNumberFilterStrategies": [
+    { "strategy": "REDACT" }
+  ]
+}
 ```
 
 ---

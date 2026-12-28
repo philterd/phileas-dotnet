@@ -37,7 +37,6 @@ public class UnsupportedSettingsTests
         { "/config/review/leftoverCheck", """{"config":{"review":{"leftoverCheck":{"mode":"onRequest"}}}}""" },
         { "/identifiers/deaNumber", """{"identifiers":{"deaNumber":{}}}""" },
         { "/identifiers/mbi", """{"identifiers":{"mbi":{}}}""" },
-        { "/identifiers/medicalRecordNumber", """{"identifiers":{"medicalRecordNumber":{}}}""" },
         { "/identifiers/npi", """{"identifiers":{"ssn":{},"npi":{}}}""" }
     };
 

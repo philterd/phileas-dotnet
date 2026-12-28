@@ -141,7 +141,10 @@ public enum FilterType
     HealthPlanMemberId,
 
     /// <summary>Medical device identifiers (UDIs), and serial numbers found after a cue word.</summary>
-    DeviceIdentifier
+    DeviceIdentifier,
+
+    /// <summary>Medical record numbers found after a cue word.</summary>
+    MedicalRecordNumber
 }
 
 /// <summary>
@@ -198,6 +201,7 @@ public static class FilterTypeExtensions
             FilterType.MedicalCondition => "medical-condition",
             FilterType.HealthPlanMemberId => "health-plan-member-id",
             FilterType.DeviceIdentifier => "device-identifier",
+            FilterType.MedicalRecordNumber => "medical-record-number",
             FilterType.Other => "other",
             _ => "unknown"
         };

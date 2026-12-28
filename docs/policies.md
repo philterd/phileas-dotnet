@@ -77,7 +77,7 @@ replacements are applied to that input, so its whitespace is preserved exactly.
 
 Each piece is searched on its own, so splitting can change what is found where a value and the text it
 depends on are in different pieces. The [cue words](supported-identifiers.md#cue-word-options) of a custom identifier,
-`healthPlanMemberId`, or `deviceIdentifier` count only in the same piece as the value: with the `newline` method, a label on the line above its value
+`healthPlanMemberId`, `medicalRecordNumber`, or `deviceIdentifier` count only in the same piece as the value: with the `newline` method, a label on the line above its value
 does not count, and the value is left in the output.
 
 Set `overlap` when an entity could straddle a piece boundary, or when a cue word could be in the piece
@@ -483,7 +483,6 @@ any of these is refused when it is loaded, with or without schema validation:
 | `config.csv` | CSV options |
 | `config.word`, `config.excel` | Word and Excel options |
 | `config.review.leftoverCheck` | Leftover check, unless its `mode` is `off` |
-| `identifiers.medicalRecordNumber` | Medical record numbers |
 | `identifiers.mbi` | Medicare Beneficiary Identifiers |
 | `identifiers.npi`, `identifiers.deaNumber` | NPI and DEA numbers |
 | `shiftKey` on a date strategy | A date shift computed from an identifier |

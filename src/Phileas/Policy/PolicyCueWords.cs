@@ -31,6 +31,7 @@ internal static class PolicyCueWords
     {
         var errors = new List<string>();
         Check(policy.Identifiers?.HealthPlanMemberId, "/identifiers/healthPlanMemberId", errors);
+        Check(policy.Identifiers?.MedicalRecordNumber, "/identifiers/medicalRecordNumber", errors);
         Check(policy.Identifiers?.DeviceIdentifier, "/identifiers/deviceIdentifier", errors);
 
         if (errors.Count > 0)

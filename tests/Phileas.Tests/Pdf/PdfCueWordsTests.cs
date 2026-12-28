@@ -140,4 +140,26 @@ public class PdfCueWordsTests
         Assert.Equal(["control"],
             Filter(policy, (1, "Order"), (1, "Control"), (1, "123456")).Select(span => span.Classification));
     }
+
+    // The filters with cue words of their own (#216, #217) find them across lines too, and not across pages.
+    [Theory]
+    [InlineData("MRN:", "00482913", "medical-record-number")]
+    [InlineData("Member ID", "XYZ123456789", "health-plan-member-id")]
+    [InlineData("Serial No.", "4X2-0091", "device-identifier")]
+    public void AFilterWithItsOwnCueWordsFindsOneOnTheLineBefore(string label, string value, string type)
+    {
+        var policy = new PhileasPolicy
+        {
+            Identifiers = new PolicyIdentifiers
+            {
+                MedicalRecordNumber = new(), HealthPlanMemberId = new(), DeviceIdentifier = new()
+            }
+        };
+
+        var span = Assert.Single(Filter(policy, (1, label), (1, value)));
+
+        Assert.Equal(value, span.Text);
+        Assert.Equal(type, span.FilterType.GetFilterTypeName());
+        Assert.Empty(Filter(policy, (1, label), (2, value)));
+    }
 }

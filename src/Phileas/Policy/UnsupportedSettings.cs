@@ -34,7 +34,6 @@ internal static class UnsupportedSettings
         LeftoverCheck,
         "/identifiers/deaNumber",
         "/identifiers/mbi",
-        "/identifiers/medicalRecordNumber",
         "/identifiers/npi"
     ];
 
