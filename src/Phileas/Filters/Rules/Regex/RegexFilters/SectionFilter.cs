@@ -45,6 +45,6 @@ public class SectionFilter : RegexFilter
     /// <inheritdoc />
     public override Filtered Filter(PhileasPolicy policy, string context, int piece, string input)
     {
-        return new Filtered(context, piece, FindSpans(policy, _analyzer, input, context, piece));
+        return new Filtered(context, piece, PostFilter(FindSpans(policy, _analyzer, input, context, piece), input));
     }
 }

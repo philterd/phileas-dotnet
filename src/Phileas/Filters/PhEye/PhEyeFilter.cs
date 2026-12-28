@@ -140,7 +140,7 @@ public class PhEyeFilter : AbstractFilter, IDisposable
             spans.Add(span);
         }
 
-        return new Filtered(context, piece, Span.DropOverlappingSpans(spans));
+        return new Filtered(context, piece, PostFilter(Span.DropOverlappingSpans(spans), input));
     }
 
     /// <summary>Detects entities locally with the in-process GLiNER model, mapping each to a <see cref="PhEyeSpan" />.</summary>

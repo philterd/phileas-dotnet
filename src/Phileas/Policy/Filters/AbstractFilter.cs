@@ -15,6 +15,7 @@
  */
 
 using System.Text.RegularExpressions;
+using Phileas.Filters.PostFilters;
 using Phileas.Model;
 using Phileas.Policy;
 using Phileas.Services;
@@ -178,6 +179,31 @@ public abstract class AbstractFilter
         }
 
         return false;
+    }
+
+    /// <summary>
+    ///     Applies post-processing rules to refine or remove spans after initial matching.
+    ///     Each span's end is trimmed as <c>config.postFilters</c> says, then ignored spans are dropped.
+    /// </summary>
+    /// <param name="spans">The list of spans produced by the initial matching pass.</param>
+    /// <param name="input">The original input text.</param>
+    /// <returns>The refined list of spans.</returns>
+    protected IList<Span> PostFilter(IList<Span> spans, string input)
+    {
+        var matched = spans.Select(span => (Span: span, span.Text)).ToList();
+        if (PostFiltersConfig.RemoveTrailingNewLines)
+            spans = TrailingNewLinesPostFilter.Apply(spans);
+        if (PostFiltersConfig.RemoveTrailingPeriods)
+            spans = TrailingPeriodPostFilter.Apply(spans);
+        if (PostFiltersConfig.RemoveTrailingSpaces)
+            spans = TrailingSpacePostFilter.Apply(spans);
+        // The replacement was made from the text before it was trimmed. See #345.
+        foreach (var (span, text) in matched)
+            if (!string.IsNullOrEmpty(span.Text) && span.Text != text)
+                span.RemakeReplacement();
+        spans = IgnoredTermsPostFilter.Apply(spans, Ignored);
+        spans = IgnoredPatternsPostFilter.Apply(spans, IgnoredPatterns, RegexTimeout, RecordRegexTimeout);
+        return spans;
     }
 
     /// <summary>

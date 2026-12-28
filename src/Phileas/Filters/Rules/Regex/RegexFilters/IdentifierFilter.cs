@@ -86,7 +86,8 @@ public class IdentifierFilter : RegexFilter
         if (_validator != null)
             spans = spans.Where(span => _validator.Validate(span)).ToList();
 
-        return new Filtered(context, piece, spans);
+        // Trimmed last, so the validator sees the whole match, as in the Java port. See #290.
+        return new Filtered(context, piece, PostFilter(spans, input));
     }
 
     // A match counts only after a cue word. The window ends where the span starts, which is the capture

@@ -14,15 +14,13 @@
  * limitations under the License.
  */
 
-using Phileas.Filters.PostFilters;
 using Phileas.Model;
 
 namespace Phileas.Filters.Rules;
 
 /// <summary>
 ///     Intermediate base class between <see cref="AbstractFilter" /> and concrete rule-based filters.
-///     Provides the <see cref="PostFilter" /> hook that concrete filters can override to refine
-///     detected spans after the initial matching pass.
+///     Provides the contextual-term and n-gram helpers they share.
 /// </summary>
 public abstract class RulesFilter : AbstractFilter
 {
@@ -135,31 +133,6 @@ public abstract class RulesFilter : AbstractFilter
         }
 
         return false;
-    }
-
-    /// <summary>
-    ///     Applies post-processing rules to refine or remove spans after initial matching.
-    ///     The default implementation returns the spans unchanged.
-    /// </summary>
-    /// <param name="spans">The list of spans produced by the initial matching pass.</param>
-    /// <param name="input">The original input text.</param>
-    /// <returns>The refined list of spans.</returns>
-    protected IList<Span> PostFilter(IList<Span> spans, string input)
-    {
-        var matched = spans.Select(span => (Span: span, span.Text)).ToList();
-        if (PostFiltersConfig.RemoveTrailingNewLines)
-            spans = TrailingNewLinesPostFilter.Apply(spans);
-        if (PostFiltersConfig.RemoveTrailingPeriods)
-            spans = TrailingPeriodPostFilter.Apply(spans);
-        if (PostFiltersConfig.RemoveTrailingSpaces)
-            spans = TrailingSpacePostFilter.Apply(spans);
-        // The replacement was made from the text before it was trimmed. See #345.
-        foreach (var (span, text) in matched)
-            if (span.Text.Length > 0 && span.Text != text)
-                span.RemakeReplacement();
-        spans = IgnoredTermsPostFilter.Apply(spans, Ignored);
-        spans = IgnoredPatternsPostFilter.Apply(spans, IgnoredPatterns, RegexTimeout, RecordRegexTimeout);
-        return spans;
     }
 
     /// <summary>

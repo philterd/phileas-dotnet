@@ -404,7 +404,7 @@ var policy = new Policy
 
 ## PostFilters
 
-`PostFilters` (on `Config.PostFilters`) controls what is trimmed from the end of each detected value. A trimmed character stays in the output and is not part of the span, and the replacement is made from the trimmed value, so `Acme Inc.` and `Acme Inc` get the same hash. Values found by a custom identifier, a section, or PhEye are not trimmed.
+`PostFilters` (on `Config.PostFilters`) controls what is trimmed from the end of each detected value. A trimmed character stays in the output and is not part of the span, and the replacement is made from the trimmed value, so `Acme Inc.` and `Acme Inc` get the same hash. This applies to every filter, including custom identifiers, sections, and PhEye. Write ignored terms and patterns to match the trimmed value: the policy-wide `ignored` and `ignoredPatterns` are compared only with it.
 
 | Property | JSON key | Type | Default | Description |
 |---|---|---|---|---|
