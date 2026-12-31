@@ -6,7 +6,7 @@
         <IsPackable>false</IsPackable>
         <!-- The phileas-conformance corpus that the conformance stage runs: a tag or a commit, at the same corpus version as
              Phileas for Java's pom.xml. Move it with corpus_version in Resources/conformance-baseline.json. -->
-        <ConformanceRef>v0.2.0</ConformanceRef>
+        <ConformanceRef>v0.3.0</ConformanceRef>
     </PropertyGroup>
     <ItemGroup>
         <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

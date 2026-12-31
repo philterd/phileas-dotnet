@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "implementation": "phileas-dotnet",
-  "corpus_version": "0.2.0",
+  "corpus_version": "0.3.0",
   "known_failures": [
     {
       "id": "adjacency/unseparated-pair",
