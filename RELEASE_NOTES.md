@@ -6,6 +6,10 @@ All notable changes to Phileas (.NET) are recorded here. Versions follow [Semant
 
 _Unreleased._
 
+### Changed
+
+- **An exact dictionary match finds a term that punctuation joins to other text** ([#356](https://github.com/philterd/phileas-dotnet/issues/356)). **This changes detection for existing policies.** With the custom dictionary term `Smith`, `Name:Smith` was unchanged and is now `Name:{{{REDACTED-custom-dictionary}}}`. The bundled name and location lists match only beside a colon, comma, semicolon, or slash. See [Terms joined to other text](docs/supported-identifiers.md#terms-joined-to-other-text).
+
 ## 1.9.0 - 2026-12-29
 
 ### Added

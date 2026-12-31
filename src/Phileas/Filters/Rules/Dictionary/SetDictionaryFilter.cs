@@ -23,11 +23,13 @@ namespace Phileas.Filters.Rules.Dictionary;
 
 /// <summary>
 ///     Exact (case-insensitive) dictionary filter. Matches whitespace n-grams of the input against a term
-///     set, tolerating leading/trailing punctuation on a token. Mirrors the Java <c>SetDictionaryFilter</c>.
+///     set, tolerating leading/trailing punctuation on a token, then for terms that punctuation joins to other text.
 /// </summary>
 public class SetDictionaryFilter : AbstractDictionaryFilter
 {
     private readonly HashSet<string> _lowerCaseTerms = new();
+    // The lengths of the terms of each number of words, longest first.
+    private readonly Dictionary<int, int[]> _termLengths = new();
     private readonly bool _bundled;
     private int _maxNgramSize;
 
@@ -56,12 +58,16 @@ public class SetDictionaryFilter : AbstractDictionaryFilter
             if (split.Length > _maxNgramSize) _maxNgramSize = split.Length;
             _lowerCaseTerms.Add(NormalizeWhitespace(term).ToLowerInvariant());
         }
+
+        foreach (var group in _lowerCaseTerms.Where(term => term.Length > 0).GroupBy(term => term.Count(c => c == ' ') + 1))
+            _termLengths[group.Key] = group.Select(term => term.Length).Distinct().OrderDescending().ToArray();
     }
 
     /// <inheritdoc />
     public override Filtered Filter(PhileasPolicy policy, string context, int piece, string input)
     {
         var spans = new List<Span>();
+        var boundaries = new JoinedTermBoundaries(input, _bundled);
 
         foreach (var (position, ngram) in GetNgramsUpToLength(input, _maxNgramSize))
         {
@@ -82,26 +88,16 @@ public class SetDictionaryFilter : AbstractDictionaryFilter
                 }
             }
 
-            if (!matched) continue;
+            if (matched)
+            {
+                AddSpan(spans, policy, context, input, position.Start + begin, position.Start + end);
+                continue;
+            }
 
-            var characterStart = position.Start + begin;
-            var characterEnd = position.Start + end;
-            if (_bundled && !IsUsedAsEntry(input[characterStart..characterEnd], input, characterStart, characterEnd)) continue;
-
-            var originalToken = input.Substring(characterStart, characterEnd - characterStart);
-            var isIgnored = IsIgnoredTerm(originalToken);
-            const double confidence = 1.0;
-            var window = GetWindow(input, characterStart, characterEnd);
-            var replacement = GetReplacement(policy, context, originalToken, window, confidence, Classification, null);
-            if (replacement == null) continue; // no strategy's condition was satisfied: leave it
-
-            var span = Span.Make(characterStart, characterEnd, FilterType, context, confidence, originalToken,
-                replacement.Value, replacement.Salt, isIgnored, replacement.Applied, window, Priority,
-                replacement.Color);
-            span.Classification = Classification;
-            span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null,
-                conditionToken: originalToken);
-            spans.Add(span);
+            // Tried last, so a term that contains punctuation, such as "Smith-Jones", matches whole.
+            foreach (var joined in FindJoinedTerms(ngram, position.Start, boundaries))
+                if (!_bundled || !NameCommonWords.IsMonthInDate(input, joined.Start, joined.End))
+                    AddSpan(spans, policy, context, input, joined.Start, joined.End);
         }
 
         // Nothing downstream reads the ignored flag: IgnoredTermsPostFilter drops a span only when its
@@ -112,5 +108,59 @@ public class SetDictionaryFilter : AbstractDictionaryFilter
         // rules all live here. Returning the spans directly meant none of them reached a dictionary
         // filter, while every regex filter honoured them. See philterd/phileas-dotnet#124.
         return new Filtered(context, piece, PostFilter(spans, input));
+    }
+
+    /// <summary>
+    ///     The terms in an n-gram that punctuation joins to other text, as in "Name:Smith" and "Smith/Jones". A term
+    ///     starts in the first word of the n-gram and ends in the last. The longest is taken where several start.
+    /// </summary>
+    private IEnumerable<Position> FindJoinedTerms(string ngram, int offset, JoinedTermBoundaries boundaries)
+    {
+        // Only whitespace between the first and last words is collapsed, so an index in the first word is the same in
+        // both texts, and one in the last word is the same distance from the end.
+        var normalized = NormalizeWhitespace(ngram);
+        var collapsed = ngram.Length - normalized.Length;
+        var firstSpace = normalized.IndexOf(' ');
+        var firstWordEnd = firstSpace < 0 ? normalized.Length : firstSpace;
+        var lastWordStart = normalized.LastIndexOf(' ') + 1;
+        var words = firstSpace < 0 ? 1 : normalized.Count(c => c == ' ') + 1;
+        if (!_termLengths.TryGetValue(words, out var lengths)) yield break;
+
+        for (var start = 0; start < firstWordEnd; start++)
+        {
+            if (!boundaries.CanStart(offset + start)) continue;
+
+            foreach (var length in lengths)
+            {
+                var end = start + length;
+                if (end > normalized.Length || end <= lastWordStart || !boundaries.CanEnd(offset + end + collapsed)) continue;
+                if (!_lowerCaseTerms.Contains(normalized.Substring(start, length).ToLowerInvariant())) continue;
+
+                yield return new Position(offset + start, offset + end + collapsed);
+                start = end - 1;
+                break;
+            }
+        }
+    }
+
+    private void AddSpan(List<Span> spans, PhileasPolicy policy, string context, string input, int characterStart,
+        int characterEnd)
+    {
+        var originalToken = input[characterStart..characterEnd];
+        if (_bundled && !IsUsedAsEntry(originalToken, input, characterStart, characterEnd)) return;
+
+        var isIgnored = IsIgnoredTerm(originalToken);
+        const double confidence = 1.0;
+        var window = GetWindow(input, characterStart, characterEnd);
+        var replacement = GetReplacement(policy, context, originalToken, window, confidence, Classification, null);
+        if (replacement == null) return; // no strategy's condition was satisfied: leave it
+
+        var span = Span.Make(characterStart, characterEnd, FilterType, context, confidence, originalToken,
+            replacement.Value, replacement.Salt, isIgnored, replacement.Applied, window, Priority,
+            replacement.Color);
+        span.Classification = Classification;
+        span.Replacer = token => GetReplacement(policy, context, token, window, confidence, Classification, null,
+            conditionToken: originalToken);
+        spans.Add(span);
     }
 }

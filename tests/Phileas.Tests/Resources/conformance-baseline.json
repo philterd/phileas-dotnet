@@ -331,11 +331,6 @@
       "issue": "https://github.com/philterd/phileas-dotnet/issues/252"
     },
     {
-      "id": "custom-dictionary/possessive",
-      "reason": "not-implemented",
-      "issue": "https://github.com/philterd/phileas-dotnet/issues/353"
-    },
-    {
       "id": "date/day-month-name-two-digit-year-hyphens",
       "reason": "not-implemented",
       "issue": "https://github.com/philterd/phileas-dotnet/issues/259"

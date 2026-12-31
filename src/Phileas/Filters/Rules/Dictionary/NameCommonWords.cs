@@ -28,6 +28,12 @@ internal static class NameCommonWords
         "pt", "rep", "rev", "sen", "sgt"
     ];
 
+    private static readonly HashSet<string> Months =
+    [
+        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec", "january", "february",
+        "march", "april", "june", "july", "august", "september", "october", "november", "december"
+    ];
+
     // The shortest word in all capitals that is taken as a name across a comma, as in "SMITH, LONG".
     private const int MinNameBeforeComma = 4;
 
@@ -75,6 +81,21 @@ internal static class NameCommonWords
         return !BeginsSentence(text, start) || IsBeforeName(text, end);
     }
 
+    /// <summary>
+    ///     Whether the text at <c>[start, end)</c> is a month beside a slash or comma and a number or another month, as in
+    ///     "12/May/2026" and "June/July".
+    /// </summary>
+    public static bool IsMonthInDate(string text, int start, int end)
+    {
+        if (!IsMonth(text[start..end])) return false;
+        if (start > 1 && text[start - 1] is '/' or ',' && (char.IsDigit(text[start - 2]) || IsMonth(WordEndingAt(text, start - 1))))
+            return true;
+
+        return end + 1 < text.Length && text[end] is '/' or ',' && (char.IsDigit(text[end + 1]) || IsMonth(WordStartingAt(text, end + 1)));
+    }
+
+    private static bool IsMonth(string word) => Months.Contains(word.ToLowerInvariant());
+
     private static Dictionary<string, bool> Load(string fileName) => CommonWords.Load(fileName)
         .Select(line => line.Split(' ')).ToDictionary(parts => parts[0], parts => parts.Length > 1);
 
@@ -98,7 +119,7 @@ internal static class NameCommonWords
 
         if (end < text.Length && text[end] == ',')
         {
-            var word = WordAfter(text, end + 1);
+            var word = WordAfterComma(text, end);
             return IsCapitalized(word) && IsListedName(word);
         }
 
@@ -124,7 +145,7 @@ internal static class NameCommonWords
         var before = SkipSpaceBack(text, start);
         if (before > 0 && text[before - 1] == ',' && IsLongCapitals(WordEndingAt(text, before - 1))) return true;
 
-        return end < text.Length && text[end] == ',' && IsLongCapitals(WordAfter(text, end + 1));
+        return end < text.Length && text[end] == ',' && IsLongCapitals(WordAfterComma(text, end));
     }
 
     private static bool IsLongCapitals(string word) => word.Length >= MinNameBeforeComma && IsCapitals(word);
@@ -186,7 +207,14 @@ internal static class NameCommonWords
     private static string WordAfter(string text, int end)
     {
         var begin = SkipSpace(text, end);
-        if (begin == end) return "";
+        return begin == end ? "" : WordStartingAt(text, begin);
+    }
+
+    /// <summary>The word after the comma at <paramref name="comma" />, with or without whitespace between them.</summary>
+    private static string WordAfterComma(string text, int comma) => WordStartingAt(text, SkipSpace(text, comma + 1));
+
+    private static string WordStartingAt(string text, int begin)
+    {
         var finish = begin;
         while (finish < text.Length && IsWordCharacter(text, finish)) finish++;
         return text[begin..finish];
