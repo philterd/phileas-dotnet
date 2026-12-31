@@ -197,9 +197,15 @@ public class DateShiftStrategyTests
     [Fact]
     public void Relative_PhrasesAFutureDateWhenFutureDatesIsOn()
     {
-        Assert.Equal("seen on in 4 months today", RelativeOf(DateTime.Today.AddMonths(4), futureDates: true));
-        Assert.Equal("seen on in 2 years 3 months today",
-            RelativeOf(DateTime.Today.AddYears(2).AddMonths(3), futureDates: true));
+        Assert.Equal("seen on in 4 months today", RelativeOf(MonthsAhead(4), futureDates: true));
+        Assert.Equal("seen on in 2 years 3 months today", RelativeOf(MonthsAhead(27), futureDates: true));
+    }
+
+    // AddMonths gives April 30 for four months after December 31, which is a day short of four whole months.
+    private static DateTime MonthsAhead(int months)
+    {
+        var date = DateTime.Today.AddMonths(months);
+        return date.Day < DateTime.Today.Day ? date.AddDays(1) : date;
     }
 
     private static string RelativeOf(DateTime date, bool futureDates)
