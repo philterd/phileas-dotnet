@@ -469,7 +469,8 @@ A dictionary that is not enabled does not read its files.
 
 A term is found when punctuation joins it to other text with no space between, and the span covers only the term. With the
 term `Smith`, `Name:Smith`, `Smith/Lee`, `Smith-Lee`, and `Smith's` each have `Smith` redacted. A letter, digit, or underscore
-beside the term prevents a match, so `Smith` is not found in `Smithson` or `Smith_2`. A term that contains punctuation, such as
+beside the term prevents a match, so `Smith` is not found in `Smithson` or `Smith_2`. So does an apostrophe and a letter after
+it, as in `Smith'd`, except for a possessive `'s`. A term that contains punctuation, such as
 `O'Brien`, is matched whole first. This also means that a term is found in a web address, email address, or file name, such as
 `smith` in `example.com/smith`. An ignored value has to be the term itself: ignoring `Smith-Lee` does not keep the `Smith` in it.
 
@@ -1331,7 +1332,7 @@ end of one piece and `Cook today` at the start of the next, `Cook` is not report
 #### Entries joined to other text
 
 With `fuzzy` off, an entry in a bundled list is found when a colon, comma, semicolon, or slash joins it to other text, as in
-`Name:John`, `Jones,Boston`, or `John/Jones`. Other punctuation, such as the hyphen in `Smith-Jones` or the period in
+`Name:John`, `Jones,Boston`, or `John/Jones`. A possessive `'s` can follow the entry, as in `John's` and `Name:John's`. Other punctuation, such as the hyphen in `Smith-Jones` or the period in
 `Boston.pdf`, does not separate words, and neither does anything in text that looks like a web address or file path, such as
 `example.com/boston` or `/home/boston`. The lists hold many ordinary words, which would be reported there. An entry that is a
 common word still needs the context described above, and a month in a date, such as `12/May/2026`, is not reported.

@@ -9,6 +9,7 @@ _Unreleased._
 ### Changed
 
 - **An exact dictionary match finds a term that punctuation joins to other text** ([#356](https://github.com/philterd/phileas-dotnet/issues/356)). **This changes detection for existing policies.** With the custom dictionary term `Smith`, `Name:Smith` was unchanged and is now `Name:{{{REDACTED-custom-dictionary}}}`. The bundled name and location lists match only beside a colon, comma, semicolon, or slash. See [Terms joined to other text](docs/supported-identifiers.md#terms-joined-to-other-text).
+- **An exact dictionary match finds a term followed by a possessive `'s` or `’s`** ([#353](https://github.com/philterd/phileas-dotnet/issues/353)), as in Phileas for Java. **This changes detection for existing policies.** With the `firstName` filter, `We met Robert's wife` was unchanged and is now `We met {{{REDACTED-first-name}}}'s wife`, and so is `Name:Robert's`. This applies to custom dictionaries and to the bundled name and location lists. Other endings, as in `Smith'd`, are still not matched.
 
 ## 1.9.0 - 2026-12-29
 

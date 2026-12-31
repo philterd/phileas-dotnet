@@ -20,9 +20,10 @@ namespace Phileas.Filters.Rules.Dictionary;
 
 /// <summary>
 ///     Where a dictionary term can start and end when punctuation joins it to other text. A letter, digit, or
-///     underscore beside a term always prevents a match. For a policy's own terms, any other character is a boundary.
+///     underscore beside a term always prevents a match. For a policy's own terms, any other character is a boundary,
+///     except that an apostrophe before a letter ends a term only in a possessive <c>'s</c>, so not in <c>Smith'd</c>.
 ///     The bundled lists hold many ordinary words, so for them the punctuation must include one of <c>: , ; /</c>, and
-///     a web address or file path is not divided.
+///     a web address or file path is not divided. A possessive <c>'s</c> can come between a term and its boundary.
 /// </summary>
 internal sealed class JoinedTermBoundaries
 {
@@ -65,10 +66,20 @@ internal sealed class JoinedTermBoundaries
         open = true;
         for (var i = end; i > start; i--)
         {
-            _ends[i] = open && (i == end || !IsWordCharacter(text[i]));
+            _ends[i] = (open && (i == end || !IsWordCharacter(text[i])) && !BeginsOtherEnding(text, i, end))
+                       || (IsPossessive(text, i, end) && _ends[i + 2]);
             open = !IsWordCharacter(text[i - 1]) && (open || divides[i - 1 - start]);
         }
     }
+
+    /// <summary>Whether an apostrophe and a letter are at <paramref name="index" />, other than a possessive <c>'s</c>.</summary>
+    private static bool BeginsOtherEnding(string text, int index, int end) =>
+        index + 1 < end && (text[index] is '\'' or '\u2019') && char.IsLetter(text[index + 1]) && !IsPossessive(text, index, end);
+
+    /// <summary>Whether a possessive <c>'s</c> that ends a word is at <paramref name="index" />.</summary>
+    private static bool IsPossessive(string text, int index, int end) =>
+        index + 1 < end && (text[index] is '\'' or '\u2019') && (text[index + 1] is 's' or 'S')
+        && (index + 2 == end || !IsWordCharacter(text[index + 2]));
 
     // A row of a CSV file or a JSON object can be one token, so each of its values is checked for an address alone.
     private static void MarkSeparators(ReadOnlySpan<char> token, bool[] divides)

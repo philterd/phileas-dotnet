@@ -73,9 +73,11 @@ public class JoinedTermTests
     [InlineData("Name:O'Brien", "Name:*")]
     [InlineData("Smith-Jones called", "* called")]
     [InlineData("Name:Smith-Jones", "Name:*")]
+    [InlineData("at St. Mary's today", "at * today")]
+    [InlineData("at:St. Mary's/x", "at:*/x")]
     [InlineData("at:Acme Inc., now", "at:*., now")] // config.postFilters leaves out the period
     public void ATermWithPunctuationMatchesWhole(string text, string expected) =>
-        Assert.Equal(expected, Custom(text, "O'Brien", "Brien", "Smith-Jones", "Smith", "Jones", "Acme Inc."));
+        Assert.Equal(expected, Custom(text, "O'Brien", "Brien", "Smith-Jones", "Smith", "Jones", "Acme Inc.", "St. Mary's", "Mary"));
 
     [Theory]
     [InlineData("Tomlinson")]
@@ -85,6 +87,9 @@ public class JoinedTermTests
     [InlineData("a/x_Tom")]
     [InlineData("a/Tom1")]
     [InlineData("a/Tom\u0301")]
+    [InlineData("Tom'd")]
+    [InlineData("a/Tom\u2019ll")]
+    [InlineData("a/Tom'sx")]
     public void ATermInsideALongerWordIsNotFound(string text) => Assert.Equal(text, Custom(text, "Tom"));
 
     [Fact]
@@ -115,11 +120,30 @@ public class JoinedTermTests
     [InlineData("LONG,SMITH", "*,*")]
     [InlineData("SMITH,LONG", "*,*")]
     [InlineData("Name:May", "Name:*")]
+    [InlineData("Name:John's", "Name:*'s")]
+    [InlineData("Name: John's", "Name: *'s")]
+    [InlineData("Name:John\u2019s car", "Name:*\u2019s car")]
+    [InlineData("Name:JOHN'S.", "Name:*'S.")]
+    [InlineData("John's/Mary's", "*'s/*'s")]
+    [InlineData("City:Boston's,x", "City:*'s,x")]
+    [InlineData("in Cochise's courts", "in *'s courts")]
+    [InlineData("in Texas's courts", "in *'s courts")]
+    [InlineData("Site:Cedars-Sinai Medical Center's", "Site:*'s")]
+    [InlineData("We met Grant's wife.", "We met *'s wife.")]
     public void ABundledEntryIsFoundBesideASeparator(string text, string expected) =>
         Assert.Equal(expected, Bundled(text));
 
     [Theory]
     [InlineData("Smith-Jones")]
+    [InlineData("Mary-John's")]
+    [InlineData("John's-Mary")]
+    [InlineData("Name:John'd")]
+    [InlineData("Name:John'sx")]
+    [InlineData("example.com/john's")]
+    [InlineData("/home/john's")]
+    [InlineData("a will's/may's clause")]
+    [InlineData("12/May's")]
+    [InlineData("She read the bill's terms.")]
     [InlineData("and/or")]
     [InlineData("a will/may clause")]
     [InlineData("Boston.pdf")]
